@@ -35,3 +35,13 @@ Puis ouvrir http://localhost:8000. Aucune compilation.
 Photos et caractéristiques des équipements réseau : [NetBox Device Type Library](https://github.com/netbox-community/devicetype-library), licence CC0. Bibliothèques incluses : three.js (MIT), PDF.js (Apache 2.0), jsPDF, svg2pdf.js, fflate et dxf-parser (MIT), web-ifc (MPL 2.0), police Archivo (OFL).
 
 Les prix sont indicatifs. Les études électriques doivent être validées par un professionnel qualifié et le Consuel.
+
+## Sécurité
+
+- Aucun compte, aucun serveur, aucun traceur : le projet reste dans le navigateur.
+- `js/safe.js` vérifie tout projet ou toute baie avant utilisation (clés, nombres, textes, images, types). Un nouveau champ du projet doit y être ajouté, sinon il est retiré au chargement.
+- Une politique de sécurité du contenu (dans `index.html`) interdit les scripts étrangers au site et tout envoi vers un autre domaine.
+- Le site refuse de s'afficher dans une autre page. La taille des fichiers importés est limitée.
+- Les bibliothèques sont hébergées dans `vendor/` : jsPDF 4.2.1, PDF.js 4.10.38, three.js r170, fflate, dxf-parser, web-ifc, svg2pdf. Contrôlez-les de temps en temps avec `npm audit`.
+
+Pour signaler une faille, utilisez l'onglet Security du dépôt plutôt qu'un ticket public.
