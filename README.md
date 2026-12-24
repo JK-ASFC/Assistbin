@@ -36,6 +36,13 @@ Photos et caractéristiques des équipements réseau : [NetBox Device Type Libra
 
 Les prix sont indicatifs. Les études électriques doivent être validées par un professionnel qualifié et le Consuel.
 
+## Projets, hors ligne et publication
+
+- Les projets et leurs 15 dernières versions sont dans IndexedDB (`js/projects.js`). Une copie du projet ouvert reste dans localStorage en secours.
+- `js/routes.js` calcule les chemins de câbles, `js/net.js` le plan réseau et les configurations, `js/camview.js` l'image des caméras.
+- Le mode hors ligne tient dans `sw.js`. **Avant chaque publication, lancez `python3 tools/hors-ligne.py`** : il met à jour la liste des fichiers gardés.
+- Les prix du catalogue sont des ordres de grandeur. En les révisant, changez `PDATE` dans `js/data/catalog.js`.
+
 ## Sécurité
 
 - Aucun compte, aucun serveur, aucun traceur : le projet reste dans le navigateur.

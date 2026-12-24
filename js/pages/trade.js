@@ -2,7 +2,7 @@ import {$,$$,esc,eur,num,ic,plural,toast,modal,sum,area,uid,ask,inPoly,download}
 import {S,level,snap,changed,undo,save} from '../store.js';
 import {C,CAT,TIER,byType,brands,PANEL,DEVICES} from '../data/catalog.js';
 import {Plan,T,COL,tIcon,ROOMS,items,lvlOf,cable,fovPoly,reach,camSpec,origin} from '../plan.js';
-import * as L from '../logic.js';import {band} from '../intros.js';import {normList} from './normes.js';import {exportPlan,exportDialog,bomTable,BC} from '../io.js';import {bathIssues} from '../conform.js';import {structs} from '../plan.js';import {turn} from '../struct.js';import {GUIDE,COMPAT} from '../data/guides.js';
+import * as L from '../logic.js';import {band} from '../intros.js';import {viewCables} from './cables.js';import {stamp} from './prix.js';import {normList} from './normes.js';import {exportPlan,exportDialog,bomTable,BC} from '../io.js';import {bathIssues} from '../conform.js';import {structs} from '../plan.js';import {turn} from '../struct.js';import {GUIDE,COMPAT} from '../data/guides.js';
 
 export const INFO={
 video:['Vidéosurveillance','Placez les caméras sur votre plan, voyez ce qu’elles couvrent vraiment et combien de câble tirer.'],
@@ -13,14 +13,14 @@ const TYPES={video:['cam','sonnette'],alarme:['centrale','ouverture','mouvement'
 const EXTRA={video:['nvr','disque'],alarme:['telecommande'],elec:['rj45_pan'],ha:[]};
 const TL={nvr:'Enregistreurs',disque:'Disques durs',telecommande:'Télécommandes',rj45_pan:'Coffrets de communication'};
 export const typeName=t=>T[t]?.[0]||TL[t]||t;
-const TABS={video:[['plan','Implantation'],['cat','Matériel'],['norm','Normes'],['guide','Pas à pas']],alarme:[['plan','Implantation'],['cat','Matériel'],['norm','Normes'],['guide','Pas à pas']],elec:[['plan','Implantation'],['tab','Tableau'],['cat','Matériel'],['norm','Normes'],['guide','Pas à pas']],ha:[['plan','Implantation'],['auto','Automatisations'],['compat','Compatibilité'],['cat','Matériel'],['norm','Normes'],['guide','Pas à pas']]};
+const TABS={video:[['plan','Implantation'],['cab','Câbles'],['cat','Matériel'],['norm','Normes'],['guide','Pas à pas']],alarme:[['plan','Implantation'],['cab','Câbles'],['cat','Matériel'],['norm','Normes'],['guide','Pas à pas']],elec:[['plan','Implantation'],['tab','Tableau'],['cab','Câbles'],['cat','Matériel'],['norm','Normes'],['guide','Pas à pas']],ha:[['plan','Implantation'],['cab','Câbles'],['auto','Automatisations'],['compat','Compatibilité'],['cat','Matériel'],['norm','Normes'],['guide','Pas à pas']]};
 const mem={};
 export const tabsHTML=(k,list,cur)=>`<div class="tabs" role="tablist">${list.map(([id,n])=>`<a role="tab" aria-selected="${id===cur}" href="#/${k}/${id}">${n}</a>`).join('')}</div>`;
 export const buyLink=n=>`https://www.google.com/search?tbm=shop&hl=fr&gl=fr&q=${encodeURIComponent(n)}`;
 
 export function trade(k,root,sub){const cur=TABS[k].some(t=>t[0]===sub)?sub:'plan';
   root.innerHTML=band(k,...INFO[k])+tabsHTML(k,TABS[k],cur)+'<div class="body"></div>';const b=$('.body',root);
-  return({plan:viewPlan,cat:viewCat,guide:viewGuide,tab:viewPanel,auto:viewAuto,compat:viewCompat,norm:(k,b)=>normList(b,k)})[cur](k,b)}
+  return({plan:viewPlan,cat:viewCat,guide:viewGuide,tab:viewPanel,auto:viewAuto,compat:viewCompat,cab:viewCables,norm:(k,b)=>normList(b,k)})[cur](k,b)}
 
 /* ---------- implantation ---------- */
 function under(k,ui){return(l,z)=>{if(!ui.show.zone)return'';let s='';const P=p=>p.map(a=>a.x.toFixed(0)+','+a.y.toFixed(0)).join(' ');
@@ -46,7 +46,7 @@ function viewPlan(k,b){
     else if(x=q('[data-lv]')){S.p.lvl=+x.dataset.lv;pl.sel=null;save();tool();pl.fit();side()}
     else if(q('[data-undo]'))undo();else if(q('[data-del]')){pl.del()}
     else if(q('[data-dup]')){const i=S.p.items.find(i=>i.id===pl.sel);snap();const n={...i,id:uid(),x:i.x+50,y:i.y+20,auto:0};S.p.items.push(n);pl.select(n.id);changed()}
-    else if(q('[data-3d]'))open3d(['commun',k]);else if(q('[data-exp]'))exportPlan(INFO[k][0],k,[k],[k]);
+    else if(q('[data-3d]'))open3d(['commun',k]);else if(q('[data-vue]')){const s=pl.sel;import('../camview.js').then(m=>m.camView(s)).catch(e=>{console.error(e);toast('La vue de la caméra n’a pas pu s’ouvrir.')})}else if(q('[data-exp]'))exportPlan(INFO[k][0],k,[k],[k]);
     else if(q('[data-swap]')){const i=S.p.items.find(i=>i.id===pl.sel);choose(i.type,p=>{snap();S.p.sel[i.type]=p.id;i.pid=p.id;delete i.fov;delete i.libre;changed()})}
     else if(x=q('[data-lens]')){const i=S.p.items.find(i=>i.id===pl.sel);snap();i.fov=+x.dataset.lens;delete i.libre;changed()}
     else if(q('[data-fovr]')){const i=S.p.items.find(i=>i.id===pl.sel);snap();delete i.fov;delete i.libre;changed()}
@@ -71,6 +71,7 @@ function inspector(i){const p=C[i.pid],r=L.roomOf(i),c=cable(i),t=T[i.type];let 
   if(p)s+=`<div class="prod"><b>${esc(p.b)} ${esc(p.n)}</b><span>${p.specs.map(esc).join(', ')}</span><span class="pr">${eur(L.price(p))}</span></div><div class="row"><button class="btn sm" data-swap>Changer de modèle</button><button class="btn sm" data-same>Appliquer à tous</button></div>`;
   else if(byType(i.type).length)s+=`<button class="btn" data-swap>Choisir un modèle</button>`;
   if(i.type==='cam'||i.type.startsWith('mouvement')||i.type==='sonnette')s+=`<label class="fld">Orientation <output data-u="°">${i.rot}°</output><input type="range" min="-180" max="180" step="5" value="${((i.rot+540)%360)-180}" data-f="rot"></label>`;
+  if(i.type==='cam')s+=`<button class="btn" data-vue>${ic('oeil')} Voir ce qu’elle filme</button>`;
   if(i.type==='cam'||i.type==='sonnette')s+=(i.type==='cam'?angle(i,p):'')+`<dl class="kv dori">${dori(i)}</dl>`;
   if(i.type==='prise_spe')s+=`<label class="fld">Appareil <input data-f="use" value="${esc(i.use||'')}" list="uses"><datalist id="uses"><option>Four<option>Lave-linge<option>Sèche-linge<option>Lave-vaisselle<option>Congélateur<option>Chaudière</datalist></label>`;
   if(i.type==='radiateur')s+=`<label class="fld">Puissance (W) <input type="number" step="250" min="250" max="3000" data-f="w" value="${i.w||1000}"></label>`;
@@ -109,10 +110,10 @@ export function choose(type,cb){const d=modal(`<h2>${esc(typeName(type))}</h2><d
 export function catalog(el,types,on,act,qty){const f=mem['f'+types.join()]||(mem['f'+types.join()]={type:types[0],brand:'',tier:'',sort:'best'});
   const draw=()=>{let l=byType(f.type).filter(p=>(!f.brand||p.b===f.brand)&&(!f.tier||p.tier==f.tier));l=l.slice().sort(f.sort==='asc'?(a,b)=>L.price(a)-L.price(b):f.sort==='desc'?(a,b)=>L.price(b)-L.price(a):(a,b)=>(b.best?1:0)-(a.best?1:0)||a.tier-b.tier||L.price(a)-L.price(b));
     el.innerHTML=`${types.length>1?`<div class="chips">${types.map(t=>`<button class="chip ${t===f.type?'on':''}" data-t="${t}">${T[t]?ic(tIcon(t),18):''}${typeName(t)}</button>`).join('')}</div>`:''}<div class="filt"><label>Marque <select data-b><option value="">Toutes (${brands(f.type).length})</option>${brands(f.type).map(b=>`<option ${b===f.brand?'selected':''}>${esc(b)}</option>`).join('')}</select></label><label>Gamme <select data-g><option value="">Toutes</option>${[1,2,3].map(t=>`<option value="${t}" ${t==f.tier?'selected':''}>${TIER[t]}</option>`).join('')}</select></label><label>Trier <select data-s><option value="best">Nos choix d’abord</option><option value="asc" ${f.sort==='asc'?'selected':''}>Prix croissant</option><option value="desc" ${f.sort==='desc'?'selected':''}>Prix décroissant</option></select></label></div>
-    <ul class="plist">${l.map(p=>`<li><div class="pi"><b>${esc(p.b)} ${esc(p.n)}</b>${p.best?'<span class="tag-best">Notre choix</span>':''}<span class="sp">${p.specs.map(esc).join(', ')}</span>${p.note?`<span class="nt">${esc(p.note)}</span>`:''}</div><div class="pp"><label class="price"><input type="number" min="0" step="1" value="${Math.round(L.price(p))}" data-pr="${p.id}" aria-label="Prix de ${esc(p.n)}"> €</label><a href="${buyLink(p.b+' '+p.n)}" target="_blank" rel="noopener noreferrer">Comparer les prix</a><button class="btn sm ${qty&&S.p.extra[p.id]?'pri':''}" data-id="${p.id}">${typeof act==='function'?act(p):act}</button></div></li>`).join('')||'<li class="empty">Aucun modèle avec ces filtres.</li>'}</ul>`};
+    <ul class="plist">${l.map(p=>`<li><div class="pi"><b>${esc(p.b)} ${esc(p.n)}</b>${p.best?'<span class="tag-best">Notre choix</span>':''}<span class="sp">${p.specs.map(esc).join(', ')}</span>${p.note?`<span class="nt">${esc(p.note)}</span>`:''}</div><div class="pp"><label class="price"><input type="number" min="0" step="1" value="${Math.round(L.price(p))}" data-pr="${p.id}" aria-label="Prix de ${esc(p.n)}"> €</label>${stamp(p.id)}<a href="${buyLink(p.b+' '+p.n)}" target="_blank" rel="noopener noreferrer">Comparer les prix</a><button class="btn sm ${qty&&S.p.extra[p.id]?'pri':''}" data-id="${p.id}">${typeof act==='function'?act(p):act}</button></div></li>`).join('')||'<li class="empty">Aucun modèle avec ces filtres.</li>'}</ul>`};
   el.onclick=e=>{const t=e.target.closest('[data-t]'),i=e.target.closest('[data-id]');if(t){f.type=t.dataset.t;f.brand='';draw()}if(i){on(C[i.dataset.id]);if(el.isConnected)draw()}};
-  el.onchange=e=>{const t=e.target;if(t.matches('[data-b]')){f.brand=t.value;draw()}if(t.matches('[data-g]')){f.tier=t.value;draw()}if(t.matches('[data-s]')){f.sort=t.value;draw()}if(t.dataset.pr){S.p.prices[t.dataset.pr]=Math.max(0,+t.value);save();toast('Prix enregistré pour ce projet.')}};draw()}
-function viewCat(k,b){const types=[...TYPES[k],...EXTRA[k]].filter(t=>byType(t).length);b.innerHTML=`<p class="lead">Prix indicatifs en euros TTC, relevés ou estimés fin 2026. Corrigez-les : le budget suit.</p>${k==='elec'?elecRange():''}<div class="cat"></div>`;
+  el.onchange=e=>{const t=e.target;if(t.matches('[data-b]')){f.brand=t.value;draw()}if(t.matches('[data-g]')){f.tier=t.value;draw()}if(t.matches('[data-s]')){f.sort=t.value;draw()}if(t.dataset.pr){L.setPrice(t.dataset.pr,t.value);save();draw();toast('Prix enregistré avec la date du jour.')}};draw()}
+function viewCat(k,b){const types=[...TYPES[k],...EXTRA[k]].filter(t=>byType(t).length);b.innerHTML=`<p class="lead">Prix indicatifs en euros TTC : des ordres de grandeur fixés en décembre 2026, pas des tarifs de boutique. Corrigez-les : la date est notée et le budget suit.</p>${k==='elec'?elecRange():''}<div class="cat"></div>`;
   catalog($('.cat',b),types,p=>{if(T[p.type]){S.p.sel[p.type]=p.id;save();toast(`Modèle retenu : il sera posé la prochaine fois. Placez-le depuis Implantation.`)}else{if(S.p.extra[p.id])delete S.p.extra[p.id];else{if(p.type==='nvr')for(const x in S.p.extra)if(C[x]?.type==='nvr')delete S.p.extra[x];S.p.extra[p.id]=1}changed();toast(S.p.extra[p.id]?'Ajouté au budget.':'Retiré du budget.')}},p=>T[p.type]?(S.p.sel[p.type]===p.id?'Modèle retenu':'Retenir ce modèle'):(S.p.extra[p.id]?'Retirer du budget':'Ajouter au budget'),true);
   b.addEventListener('change',e=>{if(e.target.dataset.e){S.p.elec[e.target.dataset.e]=e.target.value;changed();viewCat(k,b)}})}
 function elecRange(){const E=S.p.elec;const tb=Object.entries(PANEL).map(([id,p])=>{const o=E.brand;E.brand=id;const t=L.total(L.bom('elec').filter(x=>x.grp==='Tableau'));E.brand=o;return[id,p,t]}),mn=Math.min(...tb.map(x=>x[2]));const n={};items('elec').forEach(i=>n[i.type]=(n[i.type]||0)+1);

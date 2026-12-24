@@ -1,9 +1,13 @@
 import {S} from './store.js';
-import {C,CAT,PANEL,DEVICES,WIRE,byType} from './data/catalog.js';
+import {chain,trip,setCircuits} from './routes.js';import {C,CAT,PANEL,DEVICES,WIRE,byType,PDATE} from './data/catalog.js';
 import {T,ROOMS,OUT,OPEN,segs,isIn,roomAt,outer,items,addItem,cable,lvlOf,sees,fovPoly,camSpec,reach} from './plan.js';
 import {inPoly,center,area,perim,dist,sum,segDist,slug,bbox,num} from './util.js';
 export const price=p=>S.p.prices[p.id??p]??p.price??0;
 export const priceK=(k,d)=>S.p.prices[k]??d;
+/* prix datés : ceux de l'utilisateur portent leur date, les autres celle du catalogue ; au-delà de six mois, à revérifier */
+export const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+export function setPrice(k,v){if(v===''||v==null){delete S.p.prices[k];delete S.p.pdate[k];return}S.p.prices[k]=Math.max(0,+v||0);S.p.pdate[k]=today()}
+export function priceInfo(k){const own=S.p.prices[k]!==undefined,d=own?S.p.pdate[k]:PDATE;return{own,date:d,old:!d||Date.now()-new Date(d)>183*864e5,txt:!d?'sans date':own?new Date(d).toLocaleDateString('fr-FR'):new Date(d).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}}
 export const rooms=()=>S.p.levels.flatMap(l=>l.rooms.map(r=>({...r,l})));
 export const rname=r=>r?(r.name||ROOMS[r.type][0]):'Extérieur';
 export const roomOf=i=>roomAt(lvlOf(i),i.x,i.y);
@@ -87,7 +91,7 @@ export function autoElec({comfort=1,heat=false,volets=true,ev=true,ecs=true,pac=
   if(gate){const q=ext.find(q=>q.o.type==='garage')||ext[0];if(q)g('portail',{x:q.o.x-q.s.n.x*40,y:q.o.y-q.s.n.y*40},l0,{pid:pick('portail',{tier:2}).id})}
   if(!S.p.items.some(i=>i.type==='tableau'))g('tableau',at(tech,5),tech.l,{auto:0});if(!S.p.items.some(i=>i.type==='baie'))g('baie',at(tech,6),tech.l,{auto:0})}
 const tab=()=>S.p.items.find(i=>i.type==='tableau');
-function runLen(a){if(!a.length)return 0;const t=tab(),h=l=>l.height;const d=(p,q)=>Math.abs(p.x-q.x)+Math.abs(p.y-q.y)+(p.lvl!==q.lvl?280:0);let o=a.slice(),cur=t||a[0],L=0,first=true;while(o.length){o.sort((p,q)=>d(cur,p)-d(cur,q));const n=o.shift();L+=d(cur,n)+(first&&t?(250-t.h)+(250-n.h):2*(250-n.h)*.9);cur=n;first=false}return Math.ceil(L/100*1.08+1)}
+const runLen=a=>a.length?chain(a).m:0;
 export function circuits(){const L=[],el=items('elec'),E=S.p.elec;const order=(a,b)=>S.p.levels.findIndex(l=>l.id===a.lvl)-S.p.levels.findIndex(l=>l.id===b.lvl);
   const group=(arr,max)=>{const by=new Map();for(const i of arr.slice().sort(order)){const r=roomOf(i),k=r?r.id:'ext'+i.lvl;if(!by.has(k))by.set(k,[]);by.get(k).push(i)}const out=[];let cur=[];for(const g of by.values()){let q=g.slice();while(q.length){if(cur.length+q.length<=max){cur.push(...q);q=[]}else if(q.length<=max&&cur.length){out.push(cur);cur=[]}else{cur.push(...q.splice(0,max-cur.length));out.push(cur);cur=[]}}}if(cur.length)out.push(cur);return out};
   const names=a=>[...new Set(a.map(i=>rname(roomOf(i))))].join(', ');const add=(o)=>L.push({id:'c'+L.length,need:'AC',own:false,p:0,...o,len:o.items?runLen(o.items):o.len||0});
@@ -106,7 +110,7 @@ export function circuits(){const L=[],el=items('elec'),E=S.p.elec;const order=(a
   for(const i of of('portail'))add({k:'spe',label:'Portail / porte de garage',cal:16,sec:'1.5',items:[i],max:1,p:300});
   const b=S.p.items.find(i=>i.type==='baie');if(b&&el.length)add({k:'spe',label:'Baie réseau',cal:20,sec:'2.5',items:[b],max:1,p:300});
   for(const x of E.extra)add({k:'spe',label:x.label,cal:x.cal,sec:x.sec,len:x.len,need:x.need||'AC',p:x.p||0,extra:x.id,max:1});
-  const t0=tab();for(const c of L){const I=c.k==='lum'?(c.items.length*.5):c.k==='pri'?16:Math.min(c.cal,c.p/230||c.cal);c.far=c.items&&t0?Math.max(...c.items.map(i=>(Math.abs(i.x-t0.x)+Math.abs(i.y-t0.y)+(i.lvl!==t0.lvl?280:0)+(250-t0.h)+(250-i.h))/100*1.05)):c.len;c.du=2*.0225*c.far*I/+c.sec/230*100;c.lim=c.k==='lum'?3:5}
+  const t0=tab();for(const c of L){const I=c.k==='lum'?(c.items.length*.5):c.k==='pri'?16:Math.min(c.cal,c.p/230||c.cal);c.far=c.items&&t0?Math.max(...c.items.map(i=>i.id===t0.id?0:trip(t0,i).m*1.05)):c.len;c.du=2*.0225*c.far*I/+c.sec/230*100;c.lim=c.k==='lum'?3:5}
   return L}
 export function panel(){const E=S.p.elec,cs=circuits(),own=cs.filter(c=>c.own),rest=cs.filter(c=>!c.own),W=c=>(['cha','ecs','pac'].includes(c.k)?1:.5)*c.cal;let G=[];
   if(rest.length){const nF=rest.some(c=>c.need==='F')?1:0;let n=Math.max(2,Math.ceil(rest.length/8));const mk=()=>{const t=[];for(let i=0;i<n;i++)t.push({type:E.allA!==false||i===0?'A':'AC',c:[],load:0});if(nF)t[t.length-1].type='F';return t};
@@ -296,3 +300,5 @@ linky:['Délestage du véhicule','Met la recharge en pause si la puissance dépa
       target: { entity_id: switch.recharge_voiture }
 `]};
 export function yaml(){const rs=rooms().filter(r=>!OUT(r.type)),R={hall:eid(rname(rs.find(r=>r.type==='entree'))),clim:rs.filter(r=>['sejour','chambre','bureau'].includes(r.type)).map(r=>eid(rname(r))),wet:rs.filter(r=>['sdb','buanderie','cuisine'].includes(r.type)).map(r=>eid(rname(r))),cine:eid(rname(rs.find(r=>r.type==='cinema')||rs.find(r=>r.type==='sejour')))};return Object.keys(SCEN).filter(k=>S.p.ha.scen[k]).map(k=>SCEN[k][2](R)).join('\n')}
+
+setCircuits(circuits);

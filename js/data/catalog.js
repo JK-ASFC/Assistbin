@@ -1,5 +1,7 @@
 import {slug} from '../util.js';
 /* Prix : ordres de grandeur TTC en euros, France, fin 2026. L'utilisateur peut les remplacer dans l'interface. */
+/* mois où l'ensemble des prix indicatifs a été fixé */
+export const PDATE='2026-12-01';
 export const C={}; export const CAT=[];
 function add(trade,type,rows,fn){for(const r of rows){const o={trade,type,...fn(r)};o.id=slug([type,o.b,o.n].join('-'));CAT.push(o);C[o.id]=o}}
 export const TIER={1:'Économique',2:'Équilibré',3:'Haut de gamme'};

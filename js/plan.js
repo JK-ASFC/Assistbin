@@ -1,5 +1,5 @@
 import {$,$$,esc,uid,clamp,ic,icPath,area,center,bbox,inPoly,segDist,dist,rayHit,toast,modal,num,sum} from './util.js';
-import {S,level,snap,changed,save} from './store.js';
+import {wired,route,powerLegs} from './routes.js';import {S,level,snap,changed,save} from './store.js';
 import {C} from './data/catalog.js';
 import {arc,sagitta,V,sync,mid,turn,ST,draw2,newSt,isStair,label2,sizeStair} from './struct.js';
 
@@ -11,7 +11,7 @@ cam:['Caméra','cam',280,'video','Cat6'],sonnette:['Sonnette vidéo','sonnette',
 centrale:['Centrale','centrale',150,'alarme','Cat6'],clavier:['Clavier','clavier',140,'alarme',null],ouverture:['Contact d’ouverture','ouverture',200,'alarme',null],mouvement:['Détecteur de mouvement','mouvement',220,'alarme',null],mouvement_ext:['Détecteur extérieur','mouvement_ext',110,'alarme',null],sirene_int:['Sirène intérieure','sirene_int',220,'alarme',null],sirene_ext:['Sirène extérieure','sirene_ext',300,'alarme',null],fumee:['Détecteur de fumée','fumee',250,'alarme',null],eau:['Détecteur de fuite','eau',2,'alarme',null],bris:['Bris de vitre','bris',220,'alarme',null],
 prise:['Prise 16 A','prise',30,'elec','2.5'],prise_spe:['Prise spécialisée','prise_spe',30,'elec','2.5'],sortie32:['Plaque 32 A','sortie32',30,'elec','6'],lumiere:['Point lumineux','lumiere',250,'elec','1.5'],applique:['Applique','applique',200,'elec','1.5'],inter:['Interrupteur','inter',110,'elec','1.5'],rj45:['Prise RJ45','rj45',30,'elec','Cat6'],volet:['Volet roulant','volet',220,'elec','1.5'],vmc:['VMC','vmc',250,'elec','1.5'],chauffe_eau:['Chauffe-eau','chauffe_eau',120,'elec','2.5'],radiateur:['Radiateur électrique','radiateur',30,'elec','2.5'],borne:['Recharge véhicule','borne',120,'elec','10'],pac:['Pompe à chaleur / clim','pac',30,'elec','2.5'],portail:['Portail / garage motorisé','portail',60,'elec','1.5'],
 hub:['Serveur Home Assistant','hub',100,'ha','Cat6'],coordinateur:['Antenne Zigbee / Thread','coordinateur',180,'ha',null],wifi:['Borne Wi-Fi','wifi',250,'ha','Cat6'],temp:['Température','temp',150,'ha',null],presence:['Présence','presence',210,'ha',null],relais:['Relais lumière','relais',110,'ha',null],volet_co:['Commande de volet','volet_co',110,'ha',null],ampoule:['Ampoule connectée','ampoule',240,'ha',null],vanne:['Vanne / pilote chauffage','vanne',50,'ha',null],prise_co:['Prise connectée','prise_co',30,'ha',null],compteur:['Suivi d’énergie','compteur',150,'ha',null],serrure:['Serrure connectée','serrure',105,'ha',null],voix:['Assistant vocal','voix',100,'ha',null],
-tableau:['Tableau électrique','tableau',140,'commun',null],baie:['Baie / coffret réseau','baie',100,'commun',null]};
+tableau:['Tableau électrique','tableau',140,'commun',null],baie:['Baie / coffret réseau','baie',100,'commun',null],passage:['Passage entre étages','passage',100,'commun',null]};
 const ICO={nvr:'baie',coordinateur:'wifi',volet_co:'volet'};
 export const tIcon=t=>ICO[t]||T[t][1];
 export const COL={video:'#0b7a80',alarme:'#c42d52',elec:'#b97a00',ha:'#16803f',commun:'#17263c',cinema:'#6a3fa3',rack:'#2553c9'};
@@ -37,12 +37,9 @@ export const items=(trade,l)=>S.p.items.filter(i=>(!l||i.lvl===l.id)&&(trade?T[i
 export function addItem(type,x,y,o={},l=level()){const i={id:uid(),lvl:l.id,type,x:Math.round(x),y:Math.round(y),rot:0,h:T[type][2],pid:S.p.sel[type]||null,...o};S.p.items.push(i);return i}
 
 /* ---------- câblage ---------- */
-export function origin(i){const c=T[i.type][4],want=c==='Cat6'?'baie':'tableau';return S.p.items.find(x=>x.type===want)}
-export function cable(i){const p=C[i.pid];let c=T[i.type][4];if(!c)return null;if((i.type==='cam'||i.type==='sonnette')&&p&&!p.poe)return null;
-  const o=origin(i);if(!o||o.id===i.id)return{kind:c,len:0};
-  const L=S.p.levels,ai=L.indexOf(lvlOf(i)),ao=L.indexOf(lvlOf(o)),hc=lvlOf(i).height;
-  let m=(Math.abs(i.x-o.x)+Math.abs(i.y-o.y)+Math.abs(hc-i.h)+Math.abs(lvlOf(o).height-o.h)+Math.abs(ai-ao)*280)/100;
-  return{kind:c,len:Math.ceil(m*1.1+1.5),o}}
+export const origin=i=>S.p.items.find(x=>x.type===(T[i.type][4]==='Cat6'?'baie':'tableau'));
+/* longueur à acheter : trajet réel le long des murs, 10 % de marge et 1,5 m de mou */
+export function cable(i){const kind=wired(i);if(!kind)return null;const r=route(i);return r?{kind,len:Math.ceil(r.m*1.1+1.5),o:r.o,r}:{kind,len:0}}
 
 /* ---------- vision des caméras ---------- */
 export const lensName=i=>{const p=C[i.pid];if(!p||!i.fov)return'';const l=!i.libre&&p.lens?.find(x=>x[1]===i.fov);return l?l[0]:p.vf&&!i.libre?`réglée à ${i.fov}°`:`champ ${i.fov}°`};
@@ -75,7 +72,14 @@ export function drawHouse(l,{sel,names=true,bg=true,k=1}={}){
   return s}
 export function drawItem(i,k,sel,col){const t=T[i.type],r=clamp(11*k,9,34),c=col||COL[t[3]];
   return`<g transform="translate(${i.x} ${i.y})" data-item="${i.id}" class="it"><circle r="${r*1.55}" fill="transparent"/>${sel?`<circle r="${r*1.45}" fill="none" stroke="${c}" stroke-width="${2*k}" stroke-dasharray="${5*k} ${3*k}"/>`:''}<circle r="${r}" fill="#fff" stroke="${c}" stroke-width="${1.7*k}"/><path transform="scale(${r/16}) translate(-12 -12)" d="${icPath(tIcon(i.type))}" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></g>`}
-export function drawRoute(i,c,k){const q=cable(i);if(!q||!q.o)return'';const o=q.o;if(lvlOf(o)!==lvlOf(i))return'';return`<path d="M${i.x} ${i.y}H${o.x}V${o.y}" fill="none" stroke="${c}" stroke-width="${1.6*k}" stroke-dasharray="${q.kind==='Cat6'?`${7*k} ${4*k}`:'none'}" opacity=".6" pointer-events="none"/>`}
+/* tracé des câbles d'un niveau : l'épaisseur suit le nombre de câbles qui passent au même endroit */
+export function drawRoutes(l,trades,k,hi){const B=new Map(),add=(legs,c,dash)=>{for(const g of legs)if(g.lvl===l.id)for(let i=0;i<g.pts.length-1;i++){let a=g.pts[i],b=g.pts[i+1];if(dist(a,b)<2)continue;const q=[a,b].map(p=>Math.round(p.x/6)+','+Math.round(p.y/6)).sort().join('|')+c,e=B.get(q);if(e)e.n++;else B.set(q,{a,b,c,dash,n:1})}};
+  for(const i of S.p.items)if(trades.includes(T[i.type][3])&&wired(i)==='Cat6'){const r=route(i);if(r)add(r.legs,COL[T[i.type][3]],1)}
+  if(trades.includes('elec'))for(const legs of powerLegs())add(legs,COL.elec,0);
+  let s=[...B.values()].sort((a,b)=>a.dash-b.dash).map(e=>`<path d="M${e.a.x.toFixed(1)} ${e.a.y.toFixed(1)}L${e.b.x.toFixed(1)} ${e.b.y.toFixed(1)}" stroke="${e.c}" stroke-width="${((1.5+Math.min(5,(e.n-1)*.45))*k).toFixed(2)}" ${e.dash?`stroke-dasharray="${6*k} ${3.5*k}"`:''}/>`).join('');
+  s=[...B.values()].map(e=>`<path d="M${e.a.x.toFixed(1)} ${e.a.y.toFixed(1)}L${e.b.x.toFixed(1)} ${e.b.y.toFixed(1)}" stroke="#fff" stroke-opacity="1" stroke-linecap="round" stroke-width="${((4.6+Math.min(5,(e.n-1)*.45))*k).toFixed(2)}"/>`).join('')+s;
+  for(const g of hi||[])if(g.lvl===l.id)s+=`<path d="M${g.pts.map(p=>p.x.toFixed(1)+' '+p.y.toFixed(1)).join('L')}" stroke="#d6246e" stroke-width="${5*k}" stroke-linejoin="round" stroke-linecap="round" stroke-opacity=".85"/>`;
+  return`<g fill="none" stroke-opacity="1" pointer-events="none">${s}</g>`}
 
 /* garde portes et fenêtres accrochées à leur mur quand il bouge ou se courbe */
 export function pin(l,o){const E=()=>o.a?[arc(o.a,o.b,o.arc)]:V(o).map((a,i)=>arc(a,V(o)[(i+1)%V(o).length],o.arc?.[i])),L=[];const e0=E();for(const q of l.openings){let b=null;e0.forEach((P,i)=>{let s=0;const T=P.slice(1).reduce((t,p,k)=>t+dist(P[k],p),0);for(let k=0;k<P.length-1;k++){const h=segDist(q,P[k],P[k+1]),d=dist(P[k],P[k+1]);if(h.d<14&&(!b||h.d<b.d))b={d:h.d,i,t:(s+h.t*d)/T};s+=d}});if(b)L.push([q,b])}
@@ -160,8 +164,9 @@ export class Plan{
     if(this.o.build)for(const x of l.walls)s+=`<path data-wall="${x.id}" d="M${arc(x.a,x.b,x.arc).map(q=>q.x+' '+q.y).join('L')}" fill="none" stroke="${this.sel===x.id?'#2553c9':'transparent'}" stroke-opacity=".6" stroke-width="${Math.max(24,16*k)}"/>`;
     if(this.o.under)s+=this.o.under(l,k,this);
     const list=(this.o.trades||[]).flatMap(t=>items(t,l));
-    if(this.show.cable)for(const i of list)s+=drawRoute(i,COL[T[i.type][3]],k);
+    if(this.show.cable||this.hiLegs)s+=drawRoutes(l,this.show.cable?this.o.trades||[]:[],k,this.hiLegs);
     for(const i of list)s+=drawItem(i,k,this.sel===i.id);
+    if(this.show.ids)for(const i of list)if(i.cn&&wired(i)==='Cat6')s+=`<text x="${i.x}" y="${i.y-17*k}" text-anchor="middle" class="dim" font-size="${11*k}">R${String(i.cn).padStart(3,'0')}</text>`;
     const it=list.find(i=>i.id===this.sel);
     if(it&&(it.type==='cam'||it.type==='sonnette'||it.type.startsWith('mouvement'))){const a=it.rot*Math.PI/180,r=46*k;s+=`<line x1="${it.x}" y1="${it.y}" x2="${it.x+Math.cos(a)*r}" y2="${it.y+Math.sin(a)*r}" stroke="#2553c9" stroke-width="${1.5*k}"/><circle data-h="rot" cx="${it.x+Math.cos(a)*r}" cy="${it.y+Math.sin(a)*r}" r="${20*k}" fill="transparent"/><circle data-h="rot" cx="${it.x+Math.cos(a)*r}" cy="${it.y+Math.sin(a)*r}" r="${8*k}" fill="#2553c9"/>`}
     const H=(h,i,x,y,c)=>`<circle data-h="${h}" data-i="${i}" cx="${x}" cy="${y}" r="${18*k}" fill="transparent"/>`+(c?`<rect data-h="${h}" data-i="${i}" x="${x-6*k}" y="${y-6*k}" width="${12*k}" height="${12*k}" transform="rotate(45 ${x} ${y})" fill="#f0b429" stroke="#17263c" stroke-width="${1.5*k}"/>`:`<circle data-h="${h}" data-i="${i}" cx="${x}" cy="${y}" r="${7*k}" fill="#fff" stroke="#2553c9" stroke-width="${2*k}"/>`);
