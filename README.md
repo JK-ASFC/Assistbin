@@ -18,6 +18,12 @@ Puis ouvrir http://localhost:8000. Aucune compilation.
 - Export : PDF à l'échelle, PNG, SVG, DXF, IFC4, SH3D, GLB, OBJ, STL, CSV NetBox, partage WhatsApp
 - Le DWG et le SKP sont des formats propriétaires : passer par DXF ou IFC
 
+## Outils et annotations
+
+Chaque onglet a une page « Outils » (`#/onglet/outils`), 181 au total. Un outil est une ligne `tool(onglet, id, titre, description, champs, calcul)` dans `js/tools/` : le calcul renvoie des blocs (tableau, liste, dessin, code) que `js/outils.js` affiche en échappant tout le texte. Les réponses vont dans `projet.tools[id]`.
+
+Les annotations du plan (terrain, réseaux, notes, photos, état des murs, zones de détection) sont dans `niveau.ann` et décrites par `ANN` dans `js/ann.js`. Un nouveau champ de projet doit être ajouté à `js/safe.js`, sinon il est retiré au chargement.
+
 ## Organisation
 
 - `js/plan.js` : éditeur de plan, champs de vision, câblage

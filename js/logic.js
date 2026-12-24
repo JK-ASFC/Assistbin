@@ -6,7 +6,7 @@ export const price=p=>S.p.prices[p.id??p]??p.price??0;
 export const priceK=(k,d)=>S.p.prices[k]??d;
 /* prix datés : ceux de l'utilisateur portent leur date, les autres celle du catalogue ; au-delà de six mois, à revérifier */
 export const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
-export function setPrice(k,v){if(v===''||v==null){delete S.p.prices[k];delete S.p.pdate[k];return}S.p.prices[k]=Math.max(0,+v||0);S.p.pdate[k]=today()}
+export function setPrice(k,v){if(v===''||v==null){delete S.p.prices[k];delete S.p.pdate[k];return}S.p.prices[k]=Math.max(0,+v||0);S.p.pdate[k]=today();const h=((S.p.ph=S.p.ph||{})[k]=S.p.ph[k]||[]),n=[today(),S.p.prices[k]];if(h.length&&h[h.length-1][0]===n[0])h[h.length-1]=n;else h.push(n);if(h.length>60)h.shift()}
 export function priceInfo(k){const own=S.p.prices[k]!==undefined,d=own?S.p.pdate[k]:PDATE;return{own,date:d,old:!d||Date.now()-new Date(d)>183*864e5,txt:!d?'sans date':own?new Date(d).toLocaleDateString('fr-FR'):new Date(d).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}}
 export const rooms=()=>S.p.levels.flatMap(l=>l.rooms.map(r=>({...r,l})));
 export const rname=r=>r?(r.name||ROOMS[r.type][0]):'Extérieur';

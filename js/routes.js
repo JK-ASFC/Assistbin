@@ -19,6 +19,7 @@ function dijkstra(G,s){const D=G.N.map(()=>Infinity),P=[],done=[];D[s]=0;for(;;)
   return{D,path:t=>{const o=[];for(let n=t;n!==undefined;n=P[n])o.push(G.N[n]);return o}}}
 
 let memo=null;const keep=()=>{if(!memo){memo={};queueMicrotask(()=>memo=null)}return memo};
+export const reset=()=>{memo=null};
 /* passage vertical : celui que l'utilisateur a posé, sinon le mur de l'autre étage le plus proche du tableau ou de la baie */
 const risers=()=>S.p.items.filter(i=>i.type==='passage');
 const auto=()=>{const M=keep();if(M.auto)return M.auto;const o={};for(const t of['baie','tableau']){const s=S.p.items.find(i=>i.type===t);if(!s)continue;for(const l of S.p.levels){let b=null;for(const w of walls(l)){const h=segDist(s,w.a,w.b);if(!b||h.d<b.d)b=h}const p=b&&b.d>30?b:s;o[s.id+l.id]={id:s.id+l.id,x:p.x,y:p.y}}}return M.auto=o};

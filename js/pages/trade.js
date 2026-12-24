@@ -1,3 +1,4 @@
+import {toolsPage} from '../outils.js';import {annById,annPanel,annChange,annClick,mountSnd,multiPanel,multiAct,ANN} from '../ann.js';import {sync} from '../struct.js';
 import {$,$$,esc,eur,num,ic,plural,toast,modal,sum,area,uid,ask,inPoly,download} from '../util.js';
 import {S,level,snap,changed,undo,save} from '../store.js';
 import {C,CAT,TIER,byType,brands,PANEL,DEVICES} from '../data/catalog.js';
@@ -13,14 +14,14 @@ const TYPES={video:['cam','sonnette'],alarme:['centrale','ouverture','mouvement'
 const EXTRA={video:['nvr','disque'],alarme:['telecommande'],elec:['rj45_pan'],ha:[]};
 const TL={nvr:'Enregistreurs',disque:'Disques durs',telecommande:'Télécommandes',rj45_pan:'Coffrets de communication'};
 export const typeName=t=>T[t]?.[0]||TL[t]||t;
-const TABS={video:[['plan','Implantation'],['cab','Câbles'],['cat','Matériel'],['norm','Normes'],['guide','Pas à pas']],alarme:[['plan','Implantation'],['cab','Câbles'],['cat','Matériel'],['norm','Normes'],['guide','Pas à pas']],elec:[['plan','Implantation'],['tab','Tableau'],['cab','Câbles'],['cat','Matériel'],['norm','Normes'],['guide','Pas à pas']],ha:[['plan','Implantation'],['cab','Câbles'],['auto','Automatisations'],['compat','Compatibilité'],['cat','Matériel'],['norm','Normes'],['guide','Pas à pas']]};
+const TABS={video:[['plan','Implantation'],['cab','Câbles'],['cat','Matériel'],['norm','Normes'],['outils','Outils'],['guide','Pas à pas']],alarme:[['plan','Implantation'],['cab','Câbles'],['cat','Matériel'],['norm','Normes'],['outils','Outils'],['guide','Pas à pas']],elec:[['plan','Implantation'],['tab','Tableau'],['cab','Câbles'],['cat','Matériel'],['norm','Normes'],['outils','Outils'],['guide','Pas à pas']],ha:[['plan','Implantation'],['cab','Câbles'],['auto','Automatisations'],['compat','Compatibilité'],['cat','Matériel'],['norm','Normes'],['outils','Outils'],['guide','Pas à pas']]};
 const mem={};
 export const tabsHTML=(k,list,cur)=>`<div class="tabs" role="tablist">${list.map(([id,n])=>`<a role="tab" aria-selected="${id===cur}" href="#/${k}/${id}">${n}</a>`).join('')}</div>`;
 export const buyLink=n=>`https://www.google.com/search?tbm=shop&hl=fr&gl=fr&q=${encodeURIComponent(n)}`;
 
 export function trade(k,root,sub){const cur=TABS[k].some(t=>t[0]===sub)?sub:'plan';
   root.innerHTML=band(k,...INFO[k])+tabsHTML(k,TABS[k],cur)+'<div class="body"></div>';const b=$('.body',root);
-  return({plan:viewPlan,cat:viewCat,guide:viewGuide,tab:viewPanel,auto:viewAuto,compat:viewCompat,cab:viewCables,norm:(k,b)=>normList(b,k)})[cur](k,b)}
+  return({plan:viewPlan,cat:viewCat,guide:viewGuide,tab:viewPanel,auto:viewAuto,compat:viewCompat,cab:viewCables,norm:(k,b)=>normList(b,k),outils:(k,b)=>toolsPage(b,k)})[cur](k,b)}
 
 /* ---------- implantation ---------- */
 function under(k,ui){return(l,z)=>{if(!ui.show.zone)return'';let s='';const P=p=>p.map(a=>a.x.toFixed(0)+','+a.y.toFixed(0)).join(' ');
@@ -35,14 +36,16 @@ function under(k,ui){return(l,z)=>{if(!ui.show.zone)return'';let s='';const P=p=
 function viewPlan(k,b){
   if(!S.p.levels.some(l=>l.rooms.length||l.bg)){b.innerHTML=`<div class="empty big"><h2>Il faut d’abord un plan</h2><p>Dessinez vos pièces, importez une photo ou un PDF, ou essayez avec la maison d’exemple.</p><div class="row"><a class="btn pri" href="#/plan">Créer mon plan</a><button class="btn" data-demo>Ouvrir la maison d’exemple</button></div></div>`;return}
   const show=mem[k+'show']||(mem[k+'show']={cable:false,zone:true});
-  b.innerHTML=`<div class="tool"><div class="lv"></div><button class="btn pri c-${k}" data-auto>${ic('wand')} Proposer une implantation</button><button class="btn tog" data-sh="cable">Câbles</button>${k==='elec'?'<button class="btn tog" data-sh="cmd">Commandes</button>':'<button class="btn tog" data-sh="zone">'+({video:'Champ de vision',alarme:'Zones',ha:'Couverture Wi-Fi'}[k])+'</button>'}${k==='ha'?'<button class="btn tog" data-sh="g24">2,4 GHz</button>':''}<button class="btn" data-3d>${ic('cube')} 3D</button><button class="btn" data-exp>${ic('up')} Exporter</button><button class="btn ico" data-undo aria-label="Annuler">${ic('undo')}</button></div>
+  b.innerHTML=`<div class="tool"><div class="lv"></div><button class="btn pri c-${k}" data-auto>${ic('wand')} Proposer une implantation</button><button class="btn tog" data-sh="cable">Câbles</button>${k==='elec'?'<button class="btn tog" data-sh="cmd">Commandes</button>':'<button class="btn tog" data-sh="zone">'+({video:'Champ de vision',alarme:'Zones',ha:'Couverture Wi-Fi'}[k])+'</button>'}${k==='ha'?'<button class="btn tog" data-sh="g24">2,4 GHz</button>':''}${k==='video'&&S.p.levels.some(l=>(l.st||[]).some(e=>e.k==='arbre'))?`<button class="btn tog" data-hiver aria-pressed="${!!S.p.vue?.hiver}">Arbres sans feuilles</button>`:''}<button class="btn" data-3d>${ic('cube')} 3D</button><button class="btn" data-exp>${ic('up')} Exporter</button><button class="btn ico" data-undo aria-label="Annuler">${ic('undo')}</button></div>
   <div class="pal" role="toolbar" aria-label="Éléments à poser"></div><div class="work"><div class="cv"></div><aside class="side"></aside></div>`;
   const ui={show};if(k==='elec')ui.circ=L.circuits();
-  const pl=new Plan($('.cv',b),{trades:['commun',k],show,under:under(k,ui),onSelect:()=>side(),onTool:t=>pal()});pl.show=show;
-  const pal=()=>{$('.pal',b).innerHTML=[...TYPES[k],...(k==='elec'?['tableau','baie']:['baie'])].map(t=>`<button class="chip ${pl.tool==='put:'+t?'on':''}" data-put="${t}">${ic(tIcon(t),18)}${T[t][0]}</button>`).join('')};
+  const pl=new Plan($('.cv',b),{trades:['commun',k],show,under:under(k,ui),onSelect:()=>side(),onTool:t=>{pal();side()},onPts:()=>side()});pl.show=show;
+  const pal=()=>{$('.pal',b).innerHTML=[...TYPES[k],...(k==='elec'?['tableau','baie']:['baie'])].map(t=>`<button class="chip ${pl.tool==='put:'+t?'on':''}" data-put="${t}">${ic(tIcon(t),18)}${T[t][0]}</button>`).join('')+(k==='video'?['zone','ligne'].map(t=>`<button class="chip ${pl.tool==='ann:'+t?'on':''}" data-ann-t="${t}">${ic(ANN[t][1],18)}${ANN[t][0]}</button>`).join(''):'')+`<button class="chip ${pl.tool==='multi'?'on':''}" data-multi>${ic('fit',18)}Sélection multiple</button>`};
   const tool=()=>{$('.lv',b).innerHTML=S.p.levels.length>1?S.p.levels.map((l,i)=>`<button class="${i===S.p.lvl?'on':''}" data-lv="${i}">${esc(l.name)}</button>`).join(''):'';$$('[data-sh]',b).forEach(e=>e.setAttribute('aria-pressed',!!show[e.dataset.sh]))};
-  const side=()=>{const i=S.p.items.find(x=>x.id===pl.sel);$('.side',b).innerHTML=i?inspector(i):synth(k,ui)};
-  b.onclick=async e=>{const q=s=>e.target.closest(s);let x;
+  const side=()=>{const i=S.p.items.find(x=>x.id===pl.sel),a=!i&&pl.sel?annById(pl.sel):null;if(pl.isPoly&&pl.annK){$('.side',b).innerHTML=`<h2>${ANN[pl.annK][0]}</h2><p>Touchez chaque point sur le plan.</p><p class="mut">${plural(pl.pts.length,'point')}</p><div class="row"><button class="btn sm" data-back>Retirer le dernier point</button><button class="btn pri sm" data-close0>Terminer</button></div>`;return}$('.side',b).innerHTML=pl.multi.size?multiPanel(pl):i?inspector(i):a?annPanel(a):synth(k,ui);if(a)mountSnd($('.side',b),a)};
+  b.onclick=async e=>{const q=s=>e.target.closest(s);let x;const an=pl.sel&&annById(pl.sel);if(an&&q('.side')&&await annClick(e,an))return;
+    if(x=q('[data-ann-t]')){const t=x.dataset.annT;pl.tool==='ann:'+t?pl.setTool('select'):pl.setTool('ann:'+t,t==='zone'?'Touchez chaque coin de la zone, puis le premier point pour fermer.':'Touchez le début, puis la fin de la ligne, et Terminer.');return}
+    if(x=q('[data-hiver]')){S.p.vue={...S.p.vue,hiver:!S.p.vue?.hiver};x.setAttribute('aria-pressed',S.p.vue.hiver);save();pl.draw();side();return}if(q('[data-multi]')){pl.tool==='multi'?pl.setTool('select'):pl.setTool('multi','Faites glisser un cadre autour des éléments.');return}if(x=q('[data-mu]'))return multiAct(pl,x.dataset.mu,b,sync);if(q('[data-back]')){pl.pts.pop();pl.draw();side();return}if(q('[data-close0]'))return pl.endPoly();
     if(x=q('[data-put]')){const t=x.dataset.put;if(pl.tool==='put:'+t)pl.setTool('select');else{if(['tableau','baie'].includes(t)&&S.p.items.some(i=>i.type===t)){toast(T[t][0]+' déjà posé : déplacez-le sur le plan.');const i=S.p.items.find(i=>i.type===t);S.p.lvl=S.p.levels.indexOf(lvlOf(i));pl.fit();tool();pl.select(i.id);return}if(T[t][3]!=='commun'&&!S.p.sel[t]&&byType(t).length)S.p.sel[t]=(byType(t).find(p=>p.best)||byType(t)[0]).id;pl.setTool('put:'+t,`Touchez le plan pour poser : ${T[t][0].toLowerCase()}.`)}}
     else if(x=q('[data-sh]')){show[x.dataset.sh]=!show[x.dataset.sh];tool();pl.draw();side()}
     else if(x=q('[data-lv]')){S.p.lvl=+x.dataset.lv;pl.sel=null;save();tool();pl.fit();side()}
@@ -56,7 +59,7 @@ function viewPlan(k,b){
     else if(q('[data-auto]'))assistant(k,()=>{pl.fit()});
     else if(x=q('[data-hi]')){ui.hi=ui.hi===x.dataset.hi?null:x.dataset.hi;const c=ui.circ.find(c=>c.id===ui.hi);if(c?.items?.length){S.p.lvl=S.p.levels.indexOf(lvlOf(c.items[0]));tool()}pl.draw();side()}
     else if(x=q('[data-go]')){pl.select(null)}};
-  b.onchange=e=>{const t=e.target,i=S.p.items.find(i=>i.id===pl.sel);if(t.dataset.libre!=null&&i){const v=Math.round(+t.value);if(!(v>=2&&v<=360))return toast('Saisissez un angle entre 2 et 360°.');snap();i.fov=v;i.libre=1;changed();return}
+  b.onchange=e=>{const t=e.target,i=S.p.items.find(i=>i.id===pl.sel);if(t.dataset.an!=null||t.dataset.aimg!=null){const a=annById(pl.sel);if(a)annChange(t,a);return}if(t.dataset.libre!=null&&i){const v=Math.round(+t.value);if(!(v>=2&&v<=360))return toast('Saisissez un angle entre 2 et 360°.');snap();i.fov=v;i.libre=1;changed();return}
     if(t.dataset.mask!=null&&i){snap();i.mask=t.checked;changed();return}
     if(t.dataset.ctl&&i){snap();const c=new Set(lampsOf(i).map(x=>x.id));t.checked?c.add(t.dataset.ctl):c.delete(t.dataset.ctl);i.ctl=[...c];changed();return}
     if(t.dataset.f==='fov')delete i.libre;if(t.dataset.f&&i){snap();i[t.dataset.f]=t.type==='number'||t.type==='range'?+t.value:t.value;changed()}

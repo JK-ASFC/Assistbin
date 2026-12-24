@@ -2,6 +2,14 @@
    Rien d'inconnu n'est conservé tel quel : clés, nombres, textes, images et types sont vérifiés. */
 const NUM=new Set('x y z w d h u n p t max rot height slab tExt tInt ar op fov tour ht g core bw L W H seat seats subs furn diag kva mods days margin rate rk lvlIndex len ang cn tilt'.split(' '));
 const TXT=new Set(['name','label','use','b','n','note']);
+const SND=/^data:audio\/(webm|mp4|ogg|aac|mpeg);base64,[A-Za-z0-9+/=]+$/;const free=(s,n)=>String(s).replace(/[\u0000-\u0009\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ').slice(0,n);
+/* réponses données aux outils : textes libres, nombres, cases, lignes de tableau. L'affichage échappe tout. */
+const val=(v,n=60000)=>typeof v==='number'?(Number.isFinite(v)?Math.max(-1e12,Math.min(1e12,v)):0):typeof v==='boolean'?v:typeof v==='string'?(v.startsWith('data:')?(v.length<4e6&&IMG.test(v)?v:''):free(v,n)):'';
+function safeTools(t){const o={};for(const[id,v]of Object.entries(obj(t)?t:{}).slice(0,400)){if(!/^[a-z0-9-]{1,40}$/.test(id)||KEYBAD.test(id)||!obj(v))continue;const r=o[id]={};for(const[k,x]of Object.entries(v).slice(0,80)){if(!/^\w{1,40}$/.test(k)||KEYBAD.test(k))continue;r[k]=Array.isArray(x)?x.slice(0,500).filter(obj).map(q=>Object.fromEntries(Object.entries(q).slice(0,30).filter(([a])=>/^\w{1,20}$/.test(a)&&!KEYBAD.test(a)).map(([a,b])=>[a,val(b,2000)]))):val(x)}}return o}
+/* annotations du plan */
+const MAT_=new Set(['','placo','brique','parpaing','beton','pierre','bois','vitre']);
+function safeAnn(a,id){if(!obj(a)||!has(known.ann||{},a.k))return null;const f=known.ann[a.k][2],r={id:id(a.id),k:a.k};if('la'.includes(f)){r.pts=list(a.pts,p=>{p=pt(p);return p&&{x:p.x,y:p.y}},300);if(r.pts.length<(f==='a'?3:2))return null}else{const p=pt(a);if(!p)return null;r.x=p.x;r.y=p.y}
+  if(typeof a.txt==='string')r.txt=free(a.txt,2000);if(nb(a.h)!==null)r.h=nb(a.h,-500,2000);if(a.pl===true)r.pl=true;if(typeof a.cam==='string'&&/^[\w-]{0,40}$/.test(a.cam))r.cam=a.cam;if(MAT_.has(a.m))r.m=a.m;if(['','demo','neuf'].includes(a.s))r.s=a.s;if(['','porteur','cloison','doublage'].includes(a.r))r.r=a.r;if(typeof a.src==='string'&&a.src.length<5e6&&IMG.test(a.src))r.src=a.src;if(typeof a.snd==='string'&&a.snd.length<2e6&&SND.test(a.snd))r.snd=a.snd;return r}
 const KEYBAD=/^(__proto__|prototype|constructor|toString|valueOf|hasOwnProperty)$|[<>"&`\u0000-\u001f]/;
 const IMG=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),obj=v=>v&&typeof v==='object'&&!Array.isArray(v);
@@ -38,11 +46,12 @@ export function safeProject(raw,blank,uid){
   if(!obj(raw)||!Array.isArray(raw.levels)||!raw.levels.length||!Array.isArray(raw.items))throw Error('format');
   const o=clean(raw,'',0),b=blank(),seen=new Set(),id=v=>{const k=typeof v==='string'&&/^[\w-]{1,40}$/.test(v)&&!seen.has(v)&&!KEYBAD.test(v)?v:uid();seen.add(k);return k};
   const p={...b,name:String(o.name||b.name)};
-  p.levels=list(o.levels,l=>{if(!obj(l))return null;const r={...scal(l),id:id(l.id),name:String(l.name||'Niveau')};nums(r);r.height=nb(l.height,150,1000)||250;
-    r.rooms=list(l.rooms,m=>{if(!obj(m)||!is('rooms',m.type))return null;const q={...scal(m),id:id(m.id),pts:list(m.pts,pt)};if(q.pts.length<3)return null;const vx=list(m.vx,pt);if(vx.length>2){q.vx=vx;q.arc=vx.map((_,i)=>nb(m.arc?.[i],-355,355)||0)}if('name'in q)q.name=String(q.name??'');return nums(q)},500);
+  p.levels=list(o.levels,(l,li)=>{if(!obj(l))return null;const r={...scal(l),id:id(l.id),name:String(l.name||'Niveau')};nums(r);r.height=nb(l.height,150,1000)||250;
+    r.rooms=list(l.rooms,m=>{if(!obj(m)||!is('rooms',m.type))return null;const q={...scal(m),id:id(m.id),pts:list(m.pts,pt)};if(q.pts.length<3)return null;delete q.arc;delete q.vx;const vx=list(m.vx,pt);if(vx.length>2){q.vx=vx;q.arc=vx.map((_,i)=>nb(m.arc?.[i],-355,355)||0)}if('name'in q)q.name=String(q.name??'');return nums(q)},500);
     r.walls=list(l.walls,w=>{if(!obj(w)||!pt(w.a)||!pt(w.b))return null;return nums({...scal(w),id:id(w.id),a:pt(w.a),b:pt(w.b)})},4000);
     r.openings=list(l.openings,e=>pt(e)&&is('open',e.type)?nums({...scal(e),...{x:nb(e.x),y:nb(e.y)},rot:nb(e.rot)||0,w:nb(e.w,10,2000)||80,id:id(e.id)}):null,2000);
-    r.st=list(l.st,e=>pt(e)&&is('st',e.k)?nums({...scal(e),x:nb(e.x),y:nb(e.y),w:nb(e.w,1,5000)||50,d:nb(e.d,1,5000)||50,h:nb(e.h,0,2000)||0,z:nb(e.z,-500,2000)||0,rot:nb(e.rot)||0,...('n'in e?{n:Math.round(nb(e.n,1,60)||12)}:{}),id:id(e.id)}):null,2000);
+    r.st=list(l.st,e=>pt(e)&&is('st',e.k)?nums({...scal(e),x:nb(e.x),y:nb(e.y),w:nb(e.w,1,5000)||50,d:nb(e.d,1,5000)||50,h:nb(e.h,0,2000)||0,z:nb(e.z,-500,2000)||0,rot:nb(e.rot)||0,...('n'in e?{n:Math.round(nb(e.n,1,60)||12)}:{}),...(/^esc_/.test(e.k)?{n:Math.round(nb(e.n,3,60)||14),ht:nb(e.ht,30,1500)||270,g:nb(e.g,0,60)??25,...(e.k==='esc_colim'?{tour:nb(e.tour,30,1440)||330,core:nb(e.core,1,100)||10}:{})}:{}),id:id(e.id)}):null,2000);
+    {const R0=obj(raw.levels[li])?raw.levels[li]:{};r.ann=list(R0.ann,a=>safeAnn(a,id),2000)}
     const g=l.bg;r.bg=obj(g)&&g.src?{src:g.src,x:nb(g.x)||0,y:nb(g.y)||0,w:nb(g.w,1,1e5)||1200,ar:nb(g.ar,.01,100)||1,op:nb(g.op,0,1)??.85}:null;
     return r},20);
   if(!p.levels.length)throw Error('format');
@@ -53,6 +62,8 @@ export function safeProject(raw,blank,uid){
   for(const k of['pdate','plink'])p[k]={};
   for(const[k,v]of Object.entries(obj(o.pdate)?o.pdate:{}))if(k in p.prices&&/^\d{4}-\d\d-\d\d$/.test(v))p.pdate[k]=v;
   for(const[k,v]of Object.entries(obj(raw.plink)?raw.plink:{}).slice(0,5000))if(!KEYBAD.test(k)&&k.length<201&&typeof v==='string'&&/^https:\/\/[^\s<>"'`\\]{4,400}$/.test(v))p.plink[k]=v;
+  p.ph={};for(const[k,v]of Object.entries(obj(o.ph)?o.ph:{}))if(Array.isArray(v)){const h=v.filter(x=>Array.isArray(x)&&/^\d{4}-\d\d-\d\d$/.test(x[0])&&nb(x[1])!==null).map(x=>[x[0],nb(x[1],0,1e7)]).slice(-60);if(h.length)p.ph[k]=h}
+  p.tools=safeTools(raw.tools);
   p.net=safeNet(o.net);
   for(const k in p.extra)p.extra[k]=nb(p.extra[k],0,999)??1;
   for(const k of['elec','video','budget','roof']){p[k]={...b[k],...scal(o[k])};nums(p[k],k==='roof'?'t':'');for(const q in b[k])if(typeof b[k][q]!==typeof p[k][q]&&typeof b[k][q]!=='object')p[k][q]=b[k][q]}
@@ -62,5 +73,5 @@ export function safeProject(raw,blank,uid){
   p.mode=is('modes',o.mode)?o.mode:b.mode;p.racks=list(o.racks,r=>safeRack(r,id,id),40);p.rk=Math.min(Math.max(0,p.racks.length-1),Math.max(0,Math.round(nb(o.rk)||0)));
   p.ctx=scal(o.ctx);p.phase={};for(const[k,v]of Object.entries(scal(o.phase)))if(v===2||v===3)p.phase[k]=v;p.vue=scal(o.vue);if(p.budget.cap!=null)p.budget.cap=nb(p.budget.cap,0,1e8);
   p.nord=o.nord==null?null:nb(o.nord,-360,360);{const t=list(o.terrain,pt,200);p.terrain=t.length>2?t.map(a=>({x:a.x,y:a.y})):null}
-  const c=o.cinema;p.cinema=obj(c)&&nb(c.L)&&nb(c.W)&&nb(c.H)&&obj(c.mat)&&obj(c.sel)&&typeof c.lay==='string'&&is('lay',c.lay)?{...nums(scal(c)),L:nb(c.L,1,40),W:nb(c.W,1,40),H:nb(c.H,1,12),seat:nb(c.seat,.1,1)??.62,seats:Math.round(nb(c.seats,0,30)??3),subs:Math.round(nb(c.subs,0,4)??1),diag:nb(c.diag,20,300)??110,furn:nb(c.furn,0,3)??1,mat:Object.fromEntries(['sol','plafond','avant','arriere','cotes'].map(k=>[k,typeof c.mat[k]==='string'&&is('mat',c.mat[k])?c.mat[k]:k==='sol'?'parquet':'placo'])),sel:scal(c.sel),ac:Object.fromEntries(Object.entries(obj(c.ac)?c.ac:{}).map(([k,v])=>[k,nb(v,0,500)||0]))}:null;
+  const c=o.cinema;p.cinema=obj(c)&&nb(c.L)&&nb(c.W)&&nb(c.H)&&obj(c.mat)&&obj(c.sel)&&typeof c.lay==='string'&&is('lay',c.lay)?{...nums(scal(c)),L:nb(c.L,1,40),W:nb(c.W,1,40),H:nb(c.H,1,12),seat:nb(c.seat,.1,1)??.62,seats:Math.round(nb(c.seats,0,30)??3),subs:Math.round(nb(c.subs,0,4)??1),diag:nb(c.diag,20,300)??110,furn:nb(c.furn,0,3)??1,mat:Object.fromEntries(['sol','plafond','avant','arriere','cotes'].map(k=>[k,typeof c.mat[k]==='string'&&is('mat',c.mat[k])?c.mat[k]:k==='sol'?'parquet':'placo'])),sel:scal(c.sel),...(obj(c.mv)?{mv:Object.fromEntries(Object.entries(c.mv).filter(([k,v])=>/^[A-Za-z]{1,5}$/.test(k)&&Array.isArray(v)&&nb(v[0])!==null&&nb(v[1])!==null).map(([k,v])=>[k,[nb(v[0],0,40),nb(v[1],0,40)]]))}:{}),ac:Object.fromEntries(Object.entries(obj(c.ac)?c.ac:{}).map(([k,v])=>[k,nb(v,0,500)||0]))}:null;
   return p}
