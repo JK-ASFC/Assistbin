@@ -1,7 +1,7 @@
 /* Import / export : DXF, IFC, SH3D, OBJ, STL, GLB, SVG, PNG, PDF, WhatsApp */
 import {$,$$,esc,uid,num,eur,sum,dist,bbox,area,center,inPoly,segDist,download,modal,toast,ic,slug,plural} from './util.js';
 import {S,level,snap,changed} from './store.js';import {C} from './data/catalog.js';
-import {ROOMS,OPEN,OUT,T,COL,items,structs,walls,segs,snapWall,drawHouse,drawItem,drawRoute,importPlan,setBg,TX,TI,tIcon,fovPoly,camSpec,reach} from './plan.js';
+import {ROOMS,OPEN,OUT,T,COL,items,structs,lensName,walls,segs,snapWall,drawHouse,drawItem,drawRoute,importPlan,setBg,TX,TI,tIcon,fovPoly,camSpec,reach} from './plan.js';
 import {arc,V,sync,prims,ST,isStair,turn,newSt,stair,sizeStair} from './struct.js';import {bom,total,panel} from './logic.js';
 const fold=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,''),fname=(s,x)=>`${slug(S.p.name)||'plan'}-${slug(s)}.${x}`,R2=n=>Math.round(n*1000)/1000;
 
@@ -109,7 +109,7 @@ export async function pdf(pages,{fmt='a4'}={}){await lib();const{jsPDF}=window.j
     else if(p.table){let[W,H]=P('portrait');const X=[],tw=W-24;let a=12;for(const c of p.cols){X.push([a,c[1]*tw]);a+=c[1]*tw}let y=0;const head=()=>{foot(W,H,p.title,p.note);y=16;doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setFillColor(228,234,243);doc.rect(10,11,W-20,7,'F');p.cols.forEach((c,i)=>doc.text(lat(c[0]),c[2]?X[i][0]+X[i][1]-2:X[i][0],y,c[2]?{align:'right'}:{}));y+=6.5;doc.setFont('helvetica','normal')};head();
       for(const r of p.table){if(r.length===1){if(y>H-34){P('portrait');head()}y+=2.5;doc.setFont('helvetica','bold');doc.text(lat(r[0]),12,y);doc.setFont('helvetica','normal');y+=5.5;continue}const cells=r.map((c,i)=>doc.splitTextToSize(lat(c),X[i][1]-3)),n=Math.max(...cells.map(c=>c.length));if(y+n*4>H-25){P('portrait');head()}cells.forEach((c,i)=>doc.text(c,p.cols[i][2]?X[i][0]+X[i][1]-2:X[i][0],y,p.cols[i][2]?{align:'right'}:{}));y+=n*4+1.6;doc.setDrawColor(211,219,231);doc.setLineWidth(.15);doc.line(10,y-3.4,W-10,y-3.4)}}}
   return doc.output('blob')}
-export const legend=(l,trades)=>{const m={};trades.flatMap(t=>items(t,l)).forEach(i=>{const k=i.type+(i.pid||'');m[k]=m[k]||{i,n:0};m[k].n++});return Object.values(m).map(({i,n})=>[T[i.type][0],C[i.pid]?C[i.pid].b+' '+C[i.pid].n:'',String(n)])};
+export const legend=(l,trades)=>{const m={};trades.flatMap(t=>items(t,l)).forEach(i=>{const k=i.type+(i.pid||'')+(i.fov||'');m[k]=m[k]||{i,n:0};m[k].n++});return Object.values(m).map(({i,n})=>[T[i.type][0],C[i.pid]?C[i.pid].b+' '+C[i.pid].n+(lensName(i)?', '+lensName(i):''):'',String(n)])};
 export const bomTable=L=>L.map(x=>[x.name,num(x.qty)+(x.unit==='u'?'':' '+x.unit),x.nop?'à saisir':eur(x.pu),x.nop?'':eur(x.qty*x.pu)]);
 export const BC=[['Désignation',.55],['Quantité',.13,1],['Prix unitaire',.16,1],['Total',.16,1]];
 export async function share(blob,name,text){const f=new File([blob],name,{type:blob.type});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:name,text});return}catch(e){if(e.name==='AbortError')return}}download(name,blob);open('https://wa.me/?text='+encodeURIComponent(text+' (fichier téléchargé, à joindre au message)'),'_blank','noopener');toast('Fichier téléchargé : joignez-le dans la conversation WhatsApp.')}

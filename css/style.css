@@ -85,3 +85,4 @@ fieldset{border:0;padding:0;margin:.8rem 0 0}legend{font-weight:600;font-size:.9
 @media(max-width:1000px) and (min-width:821px){#nav a{padding:.35rem .32rem .3rem;font-size:.74rem}.logo span{display:none}}
 .body h2{margin-top:1.5rem}.body>h2:first-child,.side h2,.ctrl h2:first-child,.btop h2,.guide h2,.empty h2,.rcat h2,section>h2:first-child{margin-top:0}.guide h2{margin-top:.6rem}
 @media(max-width:820px){.nr{grid-template-columns:22px 1fr}.nr>i,.nr>.cb{grid-column:2;text-align:left}.ideas summary{grid-template-columns:1fr}.ideas .no summary span{text-align:left}#nav a{padding:.5rem .2rem .45rem}.nsum b{font-size:1.5rem}.nsum div{padding:.7rem .6rem;font-size:.9rem}}
+.ang{border-top:1px solid var(--line);margin-top:1rem;padding-top:.7rem}.ang .seg{display:flex;flex-wrap:wrap}.ang .seg button{flex:1;justify-content:center;white-space:nowrap;font-size:.86rem;padding:.4rem .5rem}.ang .edges{margin-top:.4rem;border:0;padding:0}

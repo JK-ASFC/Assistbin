@@ -45,7 +45,8 @@ export function cable(i){const p=C[i.pid];let c=T[i.type][4];if(!c)return null;i
   return{kind:c,len:Math.ceil(m*1.1+1.5),o}}
 
 /* ---------- vision des caméras ---------- */
-export function camSpec(i){const p=C[i.pid]||{res:2560,fov:90,ir:30};return{res:p.res||2560,fov:i.fov||p.fov||90,ir:p.ir||10}}
+export const lensName=i=>{const p=C[i.pid];if(!p||!i.fov)return'';const l=!i.libre&&p.lens?.find(x=>x[1]===i.fov);return l?l[0]:p.vf&&!i.libre?`réglée à ${i.fov}°`:`champ ${i.fov}°`};
+export function camSpec(i){const p=C[i.pid]||{res:2560,fov:90,ir:30};return{res:(!i.libre&&i.fov&&p.lens?.find(x=>x[1]===i.fov)?.[2])||p.res||2560,fov:i.fov?(p.vf&&!i.libre?clamp(i.fov,p.vf[0],p.vf[1]):i.fov):p.fov||90,ir:p.ir||10}}
 export function fovPoly(l,i,max,sg=segs(l)){const{fov}=camSpec(i),n=Math.max(12,Math.ceil(fov/3)),pts=[];
   for(let k=0;k<=n;k++){const a=(i.rot-fov/2+fov*k/n)*Math.PI/180,dx=Math.cos(a),dy=Math.sin(a);let t=max;for(const s of sg){const h=rayHit(i.x,i.y,dx,dy,s);if(h<t)t=h}pts.push({x:i.x+dx*t,y:i.y+dy*t})}return pts}
 export const reach=(i,ppm)=>{const{res,fov}=camSpec(i);return res/(ppm*2*Math.tan(Math.min(fov,150)/2*Math.PI/180))*100}; // cm pour ppm pixels/mètre

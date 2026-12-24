@@ -5,6 +5,11 @@ function add(trade,type,rows,fn){for(const r of rows){const o={trade,type,...fn(
 export const TIER={1:'Économique',2:'Équilibré',3:'Haut de gamme'};
 
 /* ================= VIDÉOSURVEILLANCE ================= */
+// objectifs au choix [libellé, champ horizontal] : fiches techniques Hikvision et Dahua
+const LENS={'DS-2CD2043G2-I':[['2,8 mm',103],['4 mm',84],['6 mm',52]],'DS-2CD2143G2-I':[['2,8 mm',103],['4 mm',84]],'DS-2CD2347G2-LU ColorVu':[['2,8 mm',112],['4 mm',95],['6 mm',58]],'DS-2CD2087G2-LU ColorVu':[['2,8 mm',102],['4 mm',88],['6 mm',54]],'IPC-HFW2449S-S-IL':[['2,8 mm',95],['3,6 mm',78]],'IPC-HDW3849H-AS-PV TiOC':[['2,8 mm',106],['3,6 mm',85]],'TrackMix PoE':[['Grand angle',104],['Téléobjectif',38,1920]]};
+// zoom optique : champ au zoom maximal, publié ; sinon calculé d'après le grossissement
+const TELE={'RLC-811A':31,'IPC-HFW2831T-ZS':31},NOZ=['TrackMix PoE','SoloCam S340'];
+const vf=(n,f,z)=>z>1&&!NOZ.includes(n)?[TELE[n]||Math.max(2,Math.round(2*Math.atan(Math.tan(f*Math.PI/360)/z)*180/Math.PI)),f]:null;
 // marque, modèle, prix, gamme, forme, résolution H, MP, champ°, zoom, IR m, alim, W, IP, note
 add('video','cam',[
 ['Reolink','RLC-510A',60,1,'bullet',2560,5,80,0,30,'PoE',8,'IP66','Le ticket d’entrée filaire'],
@@ -35,8 +40,8 @@ add('video','cam',[
 ['Hikvision','DS-2CD2087G2-LU ColorVu',210,2,'bullet',3840,8,102,0,60,'PoE',10,'IP67','4K couleur de nuit','best'],
 ['Hikvision','DS-2CD2387G2P-LSU/SL',290,3,'pano',5120,8,180,0,30,'PoE',14,'IP67','Panoramique 180° avec alarme sonore'],
 ['Hikvision','DS-2DE4425IW-DE',520,3,'ptz',2560,4,57,25,100,'PoE+',18,'IP66','PTZ zoom ×25'],
-['Dahua','IPC-HFW2449S-S-IL',95,1,'bullet',2688,4,104,0,30,'PoE',6,'IP67','WizSense, double éclairage'],
-['Dahua','IPC-HFW2831T-ZS',129,2,'bullet',3840,8,108,5,60,'PoE',11,'IP67','8 MP varifocale motorisée','best'],
+['Dahua','IPC-HFW2449S-S-IL',95,1,'bullet',2688,4,95,0,30,'PoE',6,'IP67','WizSense, double éclairage'],
+['Dahua','IPC-HFW2831T-ZS',129,2,'bullet',3840,8,113,5,60,'PoE',11,'IP67','8 MP varifocale motorisée','best'],
 ['Dahua','IPC-HDW3849H-AS-PV TiOC',185,2,'dome',3840,8,106,0,30,'PoE',10,'IP67','Lumière et sirène dissuasives'],
 ['Dahua','IPC-HDBW3841E-AS',170,2,'dome',3840,8,105,0,30,'PoE',8,'IK10','Dôme antivandale 4K'],
 ['Dahua','SD49425DB-HNY',480,3,'ptz',2560,4,57,25,100,'PoE+',20,'IP66','PTZ zoom ×25'],
@@ -59,7 +64,7 @@ add('video','cam',[
 ['Google Nest','Cam extérieure ou intérieure',180,2,'bullet',1920,2,130,0,6,'Batterie Wi-Fi',0,'IP54','Intégrée à Google Home, historique sur abonnement'],
 ['Ring','Stick Up Cam Pro',180,2,'bullet',2560,4,140,0,10,'Batterie Wi-Fi',0,'IPX5','Historique sur abonnement'],
 ['Ajax','BulletCam 8 Mp / 2.8 mm',210,2,'bullet',3840,8,110,0,35,'PoE',8,'IP65','S’affiche dans l’application de l’alarme Ajax'],
-],r=>({b:r[0],n:r[1],price:r[2],tier:r[3],form:r[4],res:r[5],mp:r[6],fov:r[7],zoom:r[8],ir:r[9],pow:r[10],w:r[11],ip:r[12],note:r[13],best:r[14],poe:r[10].startsWith('PoE'),specs:[r[6]+' MP','champ '+r[7]+'°','nuit '+r[9]+' m',r[10],r[12],...(r[8]>1?['zoom ×'+String(r[8]).replace('.',',')]:[])]}));
+],r=>({b:r[0],n:r[1],price:r[2],tier:r[3],form:r[4],res:r[5],mp:r[6],fov:r[7],zoom:r[8],ir:r[9],pow:r[10],w:r[11],ip:r[12],note:r[13],best:r[14],lens:LENS[r[1]],vf:vf(r[1],r[7],r[8]),vfCalc:r[8]>1&&!TELE[r[1]],poe:r[10].startsWith('PoE'),specs:[r[6]+' MP','champ '+(LENS[r[1]]?LENS[r[1]].map(x=>x[1]).join(', ')+'° au choix':vf(r[1],r[7],r[8])?vf(r[1],r[7],r[8]).join(' à ')+'° réglable':r[7]+'°'),'nuit '+r[9]+' m',r[10],r[12],...(r[8]>1?['zoom ×'+String(r[8]).replace('.',',')]:[])]}));
 add('video','sonnette',[
 ['Reolink','Video Doorbell PoE',120,2,2560,5,135,'PoE',8,'Filaire, enregistrement local','best'],
 ['Ubiquiti UniFi','G4 Doorbell Pro PoE',420,3,1600,5,140,'PoE',12,'Deuxième caméra pour les colis'],

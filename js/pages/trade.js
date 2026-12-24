@@ -47,21 +47,31 @@ function viewPlan(k,b){
     else if(q('[data-undo]'))undo();else if(q('[data-del]')){pl.del()}
     else if(q('[data-dup]')){const i=S.p.items.find(i=>i.id===pl.sel);snap();const n={...i,id:uid(),x:i.x+50,y:i.y+20,auto:0};S.p.items.push(n);pl.select(n.id);changed()}
     else if(q('[data-3d]'))open3d(['commun',k]);else if(q('[data-exp]'))exportPlan(INFO[k][0],k,[k],[k]);
-    else if(q('[data-swap]')){const i=S.p.items.find(i=>i.id===pl.sel);choose(i.type,p=>{snap();S.p.sel[i.type]=p.id;i.pid=p.id;changed()})}
-    else if(q('[data-same]')){const i=S.p.items.find(i=>i.id===pl.sel);snap();S.p.items.forEach(o=>{if(o.type===i.type)o.pid=i.pid});changed();toast('Modèle appliqué partout.')}
+    else if(q('[data-swap]')){const i=S.p.items.find(i=>i.id===pl.sel);choose(i.type,p=>{snap();S.p.sel[i.type]=p.id;i.pid=p.id;delete i.fov;delete i.libre;changed()})}
+    else if(x=q('[data-lens]')){const i=S.p.items.find(i=>i.id===pl.sel);snap();i.fov=+x.dataset.lens;delete i.libre;changed()}
+    else if(q('[data-fovr]')){const i=S.p.items.find(i=>i.id===pl.sel);snap();delete i.fov;delete i.libre;changed()}
+    else if(q('[data-same]')){const i=S.p.items.find(i=>i.id===pl.sel);snap();S.p.items.forEach(o=>{if(o.type===i.type){o.pid=i.pid;if(i.type==='cam'){if(i.fov)o.fov=i.fov;else delete o.fov;if(i.libre)o.libre=1;else delete o.libre}}});changed();toast('Modèle appliqué partout.')}
     else if(q('[data-auto]'))assistant(k,()=>{pl.fit()});
     else if(x=q('[data-hi]')){ui.hi=ui.hi===x.dataset.hi?null:x.dataset.hi;const c=ui.circ.find(c=>c.id===ui.hi);if(c?.items?.length){S.p.lvl=S.p.levels.indexOf(lvlOf(c.items[0]));tool()}pl.draw();side()}
     else if(x=q('[data-go]')){pl.select(null)}};
-  b.onchange=e=>{const t=e.target,i=S.p.items.find(i=>i.id===pl.sel);if(t.dataset.f&&i){snap();i[t.dataset.f]=t.type==='number'||t.type==='range'?+t.value:t.value;changed()}
+  b.onchange=e=>{const t=e.target,i=S.p.items.find(i=>i.id===pl.sel);if(t.dataset.libre!=null&&i){const v=Math.round(+t.value);if(!(v>=2&&v<=360))return toast('Saisissez un angle entre 2 et 360°.');snap();i.fov=v;i.libre=1;changed();return}
+    if(t.dataset.f==='fov')delete i.libre;if(t.dataset.f&&i){snap();i[t.dataset.f]=t.type==='number'||t.type==='range'?+t.value:t.value;changed()}
     if(t.dataset.days){S.p.video.days=+t.value;changed()}if(t.dataset.nvr!=null){for(const x in S.p.extra)if(C[x]?.type==='nvr')delete S.p.extra[x];if(t.value)S.p.extra[t.value]=1;changed()}};
-  b.oninput=e=>{const t=e.target,i=S.p.items.find(i=>i.id===pl.sel);if(t.type==='range'&&t.dataset.f&&i){i[t.dataset.f]=+t.value;const o=t.parentElement.querySelector('output');if(o)o.textContent=t.value+(o.dataset.u||'');pl.draw()}};
+  b.oninput=e=>{const t=e.target,i=S.p.items.find(i=>i.id===pl.sel);if(t.type==='range'&&t.dataset.f&&i){if(t.dataset.f==='fov')delete i.libre;i[t.dataset.f]=+t.value;const dr=$('.dori',b);if(dr&&t.dataset.f==='fov')dr.innerHTML=dori(i);const o=t.parentElement.querySelector('output');if(o)o.textContent=t.value+(o.dataset.u||'');pl.draw()}};
   pal();tool();side();return{refresh(){if(k==='elec')ui.circ=L.circuits();tool();pl.draw();side()},destroy(){pl.destroy()}}}
 
+const dori=i=>{const q=v=>num(Math.min(reach(i,v)/100,99));return`<dt>Identifier un inconnu</dt><dd>${q(250)} m</dd><dt>Reconnaître un proche</dt><dd>${q(125)} m</dd><dt>Voir une présence</dt><dd>${q(62)} m</dd><dt>Portée de nuit annoncée</dt><dd>${camSpec(i).ir} m</dd>`};
+/* angle de vision : objectifs du modèle, zoom optique, ou saisie libre */
+function angle(i,p){const f=camSpec(i).fov,auto=i.fov&&i.fov!==p?.fov;let s='<fieldset class="ang"><legend>Angle de vision</legend>';
+  if(p?.lens)s+=`<div class="seg">${p.lens.map(l=>`<button type="button" data-lens="${l[1]}" class="${!i.libre&&l[1]===f?'on':''}" aria-pressed="${!i.libre&&l[1]===f}">${l[0]}, ${l[1]}°</button>`).join('')}</div><p class="mut">${p.form==='ptz'?'Cette caméra a deux objectifs : choisissez celui à afficher.':'L’objectif se choisit à l’achat et ne se change plus ensuite.'}</p>`;
+  else if(p?.vf)s+=`<label class="fld">${num(p.vf[0])}° (zoom) à ${p.vf[1]}° (large) <output data-u="°">${f}°</output><input type="range" min="${p.vf[0]}" max="${p.vf[1]}" step="1" value="${Math.min(f,p.vf[1])}" data-f="fov"></label><p class="mut">Zoom optique : réglable après la pose.${p.vfCalc?' L’angle au zoom maximal est calculé, pas publié.':''}</p>`;
+  else s+=`<p>${p?`${p.fov}°, objectif fixe sur ce modèle.`:'Choisissez un modèle pour connaître ses angles.'}</p>`;
+  return s+`<p class="mut">Plus l’angle est serré, plus la caméra voit loin.</p><details class="edges" ${i.libre?'open':''}><summary>Saisir un autre angle</summary><label class="fld">Champ horizontal (°) <input type="number" min="2" max="360" data-libre value="${f}"></label><p class="mut">Pour une variante absente de la liste. Vérifiez-la sur la fiche du fabricant.</p></details>${auto?'<button type="button" class="lnk" data-fovr>Revenir à l’angle d’origine</button>':''}</fieldset>`}
 function inspector(i){const p=C[i.pid],r=L.roomOf(i),c=cable(i),t=T[i.type];let s=`<h2>${ic(tIcon(i.type))} ${t[0]}</h2><p class="mut">${esc(L.rname(r))}, ${esc(lvlOf(i).name)}</p>`;
   if(p)s+=`<div class="prod"><b>${esc(p.b)} ${esc(p.n)}</b><span>${p.specs.map(esc).join(', ')}</span><span class="pr">${eur(L.price(p))}</span></div><div class="row"><button class="btn sm" data-swap>Changer de modèle</button><button class="btn sm" data-same>Appliquer à tous</button></div>`;
   else if(byType(i.type).length)s+=`<button class="btn" data-swap>Choisir un modèle</button>`;
   if(i.type==='cam'||i.type.startsWith('mouvement')||i.type==='sonnette')s+=`<label class="fld">Orientation <output data-u="°">${i.rot}°</output><input type="range" min="-180" max="180" step="5" value="${((i.rot+540)%360)-180}" data-f="rot"></label>`;
-  if(i.type==='cam'||i.type==='sonnette'){const q=v=>num(Math.min(reach(i,v)/100,99));s+=`<dl class="kv"><dt>Identifier un inconnu</dt><dd>${q(250)} m</dd><dt>Reconnaître un proche</dt><dd>${q(125)} m</dd><dt>Voir une présence</dt><dd>${q(62)} m</dd><dt>Portée de nuit annoncée</dt><dd>${camSpec(i).ir} m</dd></dl>`}
+  if(i.type==='cam'||i.type==='sonnette')s+=(i.type==='cam'?angle(i,p):'')+`<dl class="kv dori">${dori(i)}</dl>`;
   if(i.type==='prise_spe')s+=`<label class="fld">Appareil <input data-f="use" value="${esc(i.use||'')}" list="uses"><datalist id="uses"><option>Four<option>Lave-linge<option>Sèche-linge<option>Lave-vaisselle<option>Congélateur<option>Chaudière</datalist></label>`;
   if(i.type==='radiateur')s+=`<label class="fld">Puissance (W) <input type="number" step="250" min="250" max="3000" data-f="w" value="${i.w||1000}"></label>`;
   s+=`<label class="fld">Hauteur de pose (cm) <input type="number" min="0" max="600" data-f="h" value="${i.h}"></label><label class="fld">Nom <input data-f="label" value="${esc(i.label||'')}" placeholder="Facultatif"></label>`;

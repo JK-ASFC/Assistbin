@@ -141,8 +141,8 @@ export function autoHA({tier=2,light=true,shutter=true,heat=true,energy=true,pre
 /* ================= NOMENCLATURES ================= */
 const line=(k,name,qty,unit,pu,trade,grp)=>({k,name,qty,unit,pu:priceK(k,pu),trade,grp});
 export function bom(trade){const L=[],m=new Map();
-  const push=p=>{const e=m.get(p.id);if(e)e.qty++;else m.set(p.id,line(p.id,p.b+' '+p.n,1,'u',p.price,trade,'Équipement'))};
-  if(trade!=='elec')for(const i of items(trade))if(C[i.pid])push(C[i.pid]);
+  const push=(p,i)=>{const l=p.lens&&i?.fov&&i.fov!==p.fov&&!i.libre?p.lens.find(x=>x[1]===i.fov):null,k=p.id+(l?'@'+l[1]:''),e=m.get(k);if(e)e.qty++;else m.set(k,line(k,p.b+' '+p.n+(l?', objectif '+l[0]:''),1,'u',price(p),trade,'Équipement'))};
+  if(trade!=='elec')for(const i of items(trade))if(C[i.pid])push(C[i.pid],i);
   if(trade==='elec'){const E=S.p.elec,D=DEVICES[E.range],P=panel(),pr=PANEL[E.brand],cnt={};for(const i of items('elec')){if(C[i.pid]){push(C[i.pid]);continue}cnt[i.type]=(cnt[i.type]||0)+1}
     const dv={prise:'Prise 16 A',inter:'Interrupteur',rj45:'Prise RJ45 grade 3',volet:'Commande de volet'};
     if(cnt.prise_spe)cnt.prise=(cnt.prise||0)+cnt.prise_spe;
