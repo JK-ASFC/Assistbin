@@ -14,11 +14,13 @@ export function pick(type,{tier=2,brand,f=()=>true}={}){let L=byType(type).filte
 const clearAuto=(trade,types)=>{S.p.items=S.p.items.filter(i=>!(i.auto&&T[i.type][3]===trade&&(!types||types.includes(i.type))))};
 const inward=(r,a,b,x,y,d=16)=>{const L=dist(a,b)||1,n={x:-(b.y-a.y)/L,y:(b.x-a.x)/L};return inPoly(r.pts,x+n.x*d,y+n.y*d)?n:{x:-n.x,y:-n.y}};
 const rotOf=n=>Math.round(Math.atan2(n.y,n.x)*180/Math.PI);
+/* moins de 60 cm d'une baignoire ou d'une douche */
+const wet=(l,p)=>(l.st||[]).some(e=>{if(!/baignoire|douche/.test(e.k))return false;const r=-e.rot*Math.PI/180,x=p.x-e.x,y=p.y-e.y,u=x*Math.cos(r)-y*Math.sin(r),v=x*Math.sin(r)+y*Math.cos(r);return Math.hypot(Math.max(0,Math.abs(u)-e.w/2),Math.max(0,Math.abs(v)-e.d/2))<63});
 /* positions libres le long des murs d'une pièce */
-export function wallSpots(l,r,n,skip=[]){const c=[];r.pts.forEach((a,i)=>{const b=r.pts[(i+1)%r.pts.length],L=dist(a,b);for(let t=35;t<=L-35;t+=15){const x=a.x+(b.x-a.x)*t/L,y=a.y+(b.y-a.y)*t/L;if(l.openings.some(o=>Math.hypot(o.x-x,o.y-y)<o.w/2+18))continue;const m=inward(r,a,b,x,y);const p={x:x+m.x*16,y:y+m.y*16,rot:rotOf(m)};if(skip.some(s=>dist(s,p)<45))continue;c.push(p)}});
+export function wallSpots(l,r,n,skip=[]){const c=[];r.pts.forEach((a,i)=>{const b=r.pts[(i+1)%r.pts.length],L=dist(a,b);for(let t=35;t<=L-35;t+=15){const x=a.x+(b.x-a.x)*t/L,y=a.y+(b.y-a.y)*t/L;if(l.openings.some(o=>Math.hypot(o.x-x,o.y-y)<o.w/2+18))continue;const m=inward(r,a,b,x,y);const p={x:x+m.x*16,y:y+m.y*16,rot:rotOf(m)};if(skip.some(s=>dist(s,p)<45)||wet(l,p))continue;c.push(p)}});
   if(!c.length)return[];const o=[];for(let k=0;k<n;k++)o.push(c[Math.floor((k+.5)*c.length/n)%c.length]);return o}
-const doorsOf=(l,r,ty=['entree','porte','garage','baie'])=>l.openings.filter(o=>ty.includes(o.type)&&r.pts.some((a,i)=>segDist(o,a,r.pts[(i+1)%r.pts.length]).d<10));
-function byDoor(l,r,o,d=24){let best=null;r.pts.forEach((a,i)=>{const b=r.pts[(i+1)%r.pts.length],h=segDist(o,a,b);if(h.d>10)return;const L=dist(a,b),u={x:(b.x-a.x)/L,y:(b.y-a.y)/L},n=inward(r,a,b,h.x,h.y);for(const s of[1,-1]){const k=o.w/2+d,x=h.x+u.x*s*k,y=h.y+u.y*s*k,q={x:x+n.x*16,y:y+n.y*16,rot:rotOf(n)};if(inPoly(r.pts,q.x,q.y)&&!best)best=q}});return best}
+const doorsOf=(l,r,ty=['entree','porte','garage','baie'])=>l.openings.filter(o=>ty.includes(o.type)&&r.pts.some((a,i)=>segDist(o,a,r.pts[(i+1)%r.pts.length]).d<(r.nw?26:10)));
+function byDoor(l,r,o,d=24){let best=null;r.pts.forEach((a,i)=>{const b=r.pts[(i+1)%r.pts.length],h=segDist(o,a,b);if(h.d>(r.nw?26:10))return;const L=dist(a,b),u={x:(b.x-a.x)/L,y:(b.y-a.y)/L},n=inward(r,a,b,h.x,h.y);for(const s of[1,-1]){const k=o.w/2+d,x=h.x+u.x*s*k,y=h.y+u.y*s*k,q={x:x+n.x*16,y:y+n.y*16,rot:rotOf(n)};if(inPoly(r.pts,q.x,q.y)&&!best&&!wet(l,q))best=q}});return best}
 
 /* ================= VIDÉO ================= */
 export const extOpen=l=>l.openings.map(o=>({o,s:outer(l,o)})).filter(q=>q.s);

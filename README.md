@@ -12,16 +12,26 @@ python3 -m http.server 8000
 
 Puis ouvrir http://localhost:8000. Aucune compilation.
 
+## Import et export
+
+- Import : image, PDF, SVG, DXF, IFC, Sweet Home 3D (.sh3d), projet JSON
+- Export : PDF à l'échelle, PNG, SVG, DXF, IFC4, SH3D, GLB, OBJ, STL, CSV NetBox, partage WhatsApp
+- Le DWG et le SKP sont des formats propriétaires : passer par DXF ou IFC
+
 ## Organisation
 
 - `js/plan.js` : éditeur de plan, champs de vision, câblage
 - `js/logic.js` : propositions d'implantation, circuits et tableau NF C 15-100, nomenclatures
+- `js/struct.js`, `js/solids.js` : murs courbes, escaliers, poutres, mobilier et volumes 3D
+- `js/io.js` : tous les imports et exports
+- `js/data/normes.js`, `js/conform.js` : textes et contrôles automatiques
+- `js/data/diy.js` : mode Système D et services auto-hébergés
 - `js/pages/` : un fichier par onglet (`trade.js` regroupe vidéo, alarme, électricité et Home Assistant)
 - `js/data/catalog.js` : produits et prix indicatifs, à compléter librement
 - `js/data/rack-devices.json` et `img/rack/` : équipements réseau et photos avant/arrière
 
 ## Sources
 
-Photos et caractéristiques des équipements réseau : [NetBox Device Type Library](https://github.com/netbox-community/devicetype-library), licence CC0. Bibliothèques incluses : three.js (MIT), PDF.js (Apache 2.0), police Archivo (OFL).
+Photos et caractéristiques des équipements réseau : [NetBox Device Type Library](https://github.com/netbox-community/devicetype-library), licence CC0. Bibliothèques incluses : three.js (MIT), PDF.js (Apache 2.0), jsPDF, svg2pdf.js, fflate et dxf-parser (MIT), web-ifc (MPL 2.0), police Archivo (OFL).
 
 Les prix sont indicatifs. Les études électriques doivent être validées par un professionnel qualifié et le Consuel.
