@@ -32,7 +32,7 @@ export function safeRack(v,ids,nid){v=clean(v,'',1);if(!obj(v)||!Array.isArray(v
 /* plan réseau : préfixe, VLAN, et affectations par appareil */
 function safeNet(n){if(!obj(n))return null;const vl=list(n.vl,v=>obj(v)&&nb(v.id)?{...scal(v),id:Math.round(nb(v.id,2,254)),n:String(v.n||'VLAN'),k:String(v.k||'')}:null,30);const ids=new Set();const V=vl.filter(v=>!ids.has(v.id)&&ids.add(v.id));if(!V.length)return null;
   const as={};for(const[k,a]of Object.entries(obj(n.as)?n.as:{}))if(obj(a))as[k]={...(nb(a.vl)?{vl:Math.round(nb(a.vl,2,254))}:{}),...(nb(a.ip)?{ip:Math.round(nb(a.ip,2,254))}:{}),...(typeof a.sw==='string'?{sw:a.sw}:{}),...(nb(a.po)?{po:Math.round(nb(a.po,1,200))}:{})};
-  return{base:/^(10\.\d{1,3}|172\.(1[6-9]|2\d|3[01])|192\.168)$/.test(n.base)&&+n.base.split('.')[1]<256?n.base:'192.168',vl:V,as}}
+  return{base:/^(10\.\d{1,3}|172\.(1[6-9]|2\d|3[01])|192\.168)$/.test(n.base)&&+n.base.split('.')[1]<256?n.base:'192.168',vl:V,as,poe:Object.fromEntries(Object.entries(scal(n.poe)).map(([k,v])=>[k,nb(v,0,5000)||0]))}}
 
 export function safeProject(raw,blank,uid){
   if(!obj(raw)||!Array.isArray(raw.levels)||!raw.levels.length||!Array.isArray(raw.items))throw Error('format');
@@ -47,7 +47,7 @@ export function safeProject(raw,blank,uid){
     return r},20);
   if(!p.levels.length)throw Error('format');
   p.lvl=Math.min(p.levels.length-1,Math.max(0,Math.round(nb(o.lvl)||0)));const lv=new Set(p.levels.map(l=>l.id));
-  p.items=list(o.items,i=>pt(i)&&is('items',i.type)&&lv.has(i.lvl)?nums({...scal(i),x:nb(i.x),y:nb(i.y),rot:nb(i.rot)||0,id:id(i.id),pid:typeof i.pid==='string'&&is('prod',i.pid)?i.pid:null,...(i.fov!=null?{fov:nb(i.fov,2,360)||90}:{})}):null,5000);
+  p.items=list(o.items,i=>pt(i)&&is('items',i.type)&&lv.has(i.lvl)?nums({...scal(i),x:nb(i.x),y:nb(i.y),rot:nb(i.rot)||0,id:id(i.id),...(Array.isArray(i.ctl)?{ctl:i.ctl.filter(x=>typeof x==='string').slice(0,60)}:{}),pid:typeof i.pid==='string'&&is('prod',i.pid)?i.pid:null,...(i.fov!=null?{fov:nb(i.fov,2,360)||90}:{})}):null,5000);
   for(const k of['sel','prices','done','extra','state','own','diy'])p[k]=scal(o[k]);
   for(const k in p.prices){const n=nb(p.prices[k],0,1e7);if(n===null)delete p.prices[k];else p.prices[k]=n}
   for(const k of['pdate','plink'])p[k]={};
@@ -60,5 +60,7 @@ export function safeProject(raw,blank,uid){
   p.budget.labor=scal(o.budget?.labor);p.ha={...b.ha,...scal(o.ha),scen:scal(o.ha?.scen)};
   p.host=obj(o.host)?{...scal(o.host),...Object.fromEntries(Object.entries(o.host).filter(e=>obj(e[1])).map(e=>[e[0],scal(e[1])]))}:{};
   p.mode=is('modes',o.mode)?o.mode:b.mode;p.racks=list(o.racks,r=>safeRack(r,id,id),40);p.rk=Math.min(Math.max(0,p.racks.length-1),Math.max(0,Math.round(nb(o.rk)||0)));
+  p.ctx=scal(o.ctx);p.phase={};for(const[k,v]of Object.entries(scal(o.phase)))if(v===2||v===3)p.phase[k]=v;p.vue=scal(o.vue);if(p.budget.cap!=null)p.budget.cap=nb(p.budget.cap,0,1e8);
+  p.nord=o.nord==null?null:nb(o.nord,-360,360);{const t=list(o.terrain,pt,200);p.terrain=t.length>2?t.map(a=>({x:a.x,y:a.y})):null}
   const c=o.cinema;p.cinema=obj(c)&&nb(c.L)&&nb(c.W)&&nb(c.H)&&obj(c.mat)&&obj(c.sel)&&typeof c.lay==='string'&&is('lay',c.lay)?{...nums(scal(c)),L:nb(c.L,1,40),W:nb(c.W,1,40),H:nb(c.H,1,12),seat:nb(c.seat,.1,1)??.62,seats:Math.round(nb(c.seats,0,30)??3),subs:Math.round(nb(c.subs,0,4)??1),diag:nb(c.diag,20,300)??110,furn:nb(c.furn,0,3)??1,mat:Object.fromEntries(['sol','plafond','avant','arriere','cotes'].map(k=>[k,typeof c.mat[k]==='string'&&is('mat',c.mat[k])?c.mat[k]:k==='sol'?'parquet':'placo'])),sel:scal(c.sel),ac:Object.fromEntries(Object.entries(obj(c.ac)?c.ac:{}).map(([k,v])=>[k,nb(v,0,500)||0]))}:null;
   return p}

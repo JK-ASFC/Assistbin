@@ -7,7 +7,7 @@ export const colV=v=>COLV[v?.k]||'#8a4b2d';
 /* de quel réseau vers quel réseau ; '' interdit, 'ok' tout, sinon explication */
 export const FLOW={home:{net:'ok',iot:'ok',cam:'ok',srv:'ok',adm:'ok'},iot:{net:'ok',srv:'Home Assistant seulement'},cam:{},guest:{net:'ok'},srv:{net:'ok',iot:'ok',cam:'ok'},adm:{net:'ok'}};
 const wifiProto=/Wi-?Fi/i;
-export const ns=()=>S.p.net||(S.p.net={base:'192.168',vl:DEF.map(({d,...v})=>({...v})),as:{}});
+export const ns=()=>S.p.net||(S.p.net={poe:{},base:'192.168',vl:DEF.map(({d,...v})=>({...v})),as:{}});
 const roleOf=i=>i.type==='cam'||i.type==='sonnette'?'cam':i.type==='wifi'?'adm':i.type==='hub'?'srv':i.type==='rj45'?'home':'iot';
 export function build(){number();const N=ns(),by=k=>N.vl.find(v=>v.k===k)||N.vl[0],as=N.as,E=[],sw=[];
   const add=o=>{const a=as[o.key]||(as[o.key]={}),v=N.vl.find(v=>v.id===a.vl)||by(o.role);E.push({...o,a,v})};

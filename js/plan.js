@@ -44,8 +44,15 @@ export function cable(i){const kind=wired(i);if(!kind)return null;const r=route(
 /* ---------- vision des caméras ---------- */
 export const lensName=i=>{const p=C[i.pid];if(!p||!i.fov)return'';const l=!i.libre&&p.lens?.find(x=>x[1]===i.fov);return l?l[0]:p.vf&&!i.libre?`réglée à ${i.fov}°`:`champ ${i.fov}°`};
 export function camSpec(i){const p=C[i.pid]||{res:2560,fov:90,ir:30};return{res:(!i.libre&&i.fov&&p.lens?.find(x=>x[1]===i.fov)?.[2])||p.res||2560,fov:i.fov?(p.vf&&!i.libre?clamp(i.fov,p.vf[0],p.vf[1]):i.fov):p.fov||90,ir:p.ir||10}}
-export function fovPoly(l,i,max,sg=segs(l)){const{fov}=camSpec(i),n=Math.max(12,Math.ceil(fov/3)),pts=[];
+export function fovPoly(l,i,max,sg=segs(l)){if(i.mask&&S.p.terrain)sg=sg.concat(tseg());const{fov}=camSpec(i),n=Math.max(12,Math.ceil(fov/3)),pts=[];
   for(let k=0;k<=n;k++){const a=(i.rot-fov/2+fov*k/n)*Math.PI/180,dx=Math.cos(a),dy=Math.sin(a);let t=max;for(const s of sg){const h=rayHit(i.x,i.y,dx,dy,s);if(h<t)t=h}pts.push({x:i.x+dx*t,y:i.y+dy*t})}return pts}
+/* limite du terrain et vie privée */
+const tseg=()=>(S.p.terrain||[]).map((a,i,t)=>({a,b:t[(i+1)%t.length]}));
+export const drawTerrain=k=>S.p.terrain?`<polygon points="${P(S.p.terrain)}" fill="none" stroke="#8a4b2d" stroke-width="${2.4*k}" stroke-dasharray="${16*k} ${5*k} ${3*k} ${5*k}" pointer-events="none"/>`:'';
+/* surface filmée hors du terrain, en m² : là où une personne reste reconnaissable */
+export function outside(i){const t=S.p.terrain;if(!t||i.mask||!inPoly(t,i.x,i.y))return 0;const p=fovPoly(lvlOf(i),i,Math.min(reach(i,125),camSpec(i).ir*100));let s=0;for(let k=0;k<p.length-1;k++){const m={x:(p[k].x+p[k+1].x)/2,y:(p[k].y+p[k+1].y)/2},A=Math.abs((p[k].x-i.x)*(p[k+1].y-i.y)-(p[k].y-i.y)*(p[k+1].x-i.x))/2/1e4;for(let j=0;j<20;j++){const u=(j+.5)/20;if(!inPoly(t,i.x+(m.x-i.x)*u,i.y+(m.y-i.y)*u))s+=A*((j+1)**2-j**2)/400}}return s}
+export const drawNorth=(x,y,k)=>S.p.nord==null?'':`<g transform="translate(${x} ${y}) rotate(${S.p.nord}) scale(${k})" pointer-events="none"><circle r="20" fill="#fff" stroke="#17263c" stroke-width="1.4"/><path d="M0 -15L5 6L0 2L-5 6Z" fill="#c42d52"/><text y="-22" text-anchor="middle" font-size="12" class="dim2">N</text></g>`;
+export function drawDims(l,k){return walls(l).filter(w=>!w.curve&&dist(w.a,w.b)>60).map(w=>{const L=dist(w.a,w.b),nx=-(w.b.y-w.a.y)/L,ny=(w.b.x-w.a.x)/L,mx=(w.a.x+w.b.x)/2,my=(w.a.y+w.b.y)/2,s=isIn(l,mx+nx*30,my+ny*30)?-1:1,o=w.t/2+(w.ext?13:9)*k;let g=Math.atan2(w.b.y-w.a.y,w.b.x-w.a.x)*180/Math.PI;if(g>91||g<-89)g+=180;return`<text transform="translate(${(mx+nx*s*o).toFixed(1)} ${(my+ny*s*o).toFixed(1)}) rotate(${g.toFixed(1)})" text-anchor="middle" dominant-baseline="middle" font-size="${10.5*k}" class="dim" pointer-events="none">${num(L/100,2)}</text>`}).join('')}
 export const reach=(i,ppm)=>{const{res,fov}=camSpec(i);return res/(ppm*2*Math.tan(Math.min(fov,150)/2*Math.PI/180))*100}; // cm pour ppm pixels/mètre
 export function sees(l,i,x,y,ppm=125,sg=segs(l)){const{fov,ir}=camSpec(i),dx=x-i.x,dy=y-i.y,d=Math.hypot(dx,dy);if(d>Math.min(reach(i,ppm),ir*100))return false;
   let a=Math.atan2(dy,dx)*180/Math.PI-i.rot;a=((a+540)%360)-180;if(Math.abs(a)>fov/2)return false;if(d<30)return true;return!sg.some(s=>rayHit(i.x,i.y,dx/d,dy/d,s)<d-14)}
@@ -92,12 +99,17 @@ export class Plan{
     this.svg=$('svg.plan-svg',el);this.view={x:-100,y:-100,w:1400};this.ptr=new Map();
     const v=this.svg;v.addEventListener('pointerdown',e=>this.down(e));v.addEventListener('pointermove',e=>this.move(e));for(const n of['pointerup','pointercancel'])v.addEventListener(n,e=>this.up(e));
     v.addEventListener('wheel',e=>{e.preventDefault();this.zoom(e.deltaY>0?1.12:1/1.12,this.at(e))},{passive:false});
-    v.addEventListener('dblclick',()=>{if(this.tool==='poly')this.endPoly()});
+    v.addEventListener('dblclick',()=>{if(this.isPoly)this.endPoly()});
     v.addEventListener('keydown',e=>this.key(e));
     $('.zoom',el).onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;const c={x:this.view.x+this.view.w/2,y:this.view.y+this.vh()/2};b.dataset.z==='fit'?this.fit():this.zoom(b.dataset.z==='in'?1/1.3:1.3,c)};
     this.ro=new ResizeObserver(()=>{if(!this.did&&el.clientWidth){this.did=1;this.fit()}else this.draw()});this.ro.observe(el)}
   destroy(){this.ro.disconnect()}
   vh(){return this.view.w*(this.el.clientHeight||1)/(this.el.clientWidth||1)}
+  get isPoly(){return this.tool==='poly'||this.tool==='terrain'}
+  /* angle droit ou 45 degrés quand on en est proche */
+  ortho(a,q){const d=dist(a,q);if(d<15)return q;const g=Math.atan2(q.y-a.y,q.x-a.x),s=Math.round(g/(Math.PI/4))*Math.PI/4;return Math.abs(g-s)<.075?{x:Math.round(a.x+Math.cos(s)*d*Math.cos(g-s)),y:Math.round(a.y+Math.sin(s)*d*Math.cos(g-s))}:q}
+  /* ajoute un point à une longueur (cm) et un angle (degrés, 0 vers la droite, 90 vers le haut) */
+  step(L,g){const a=this.pts[this.pts.length-1];if(!a||!(L>0))return;this.pts.push({x:Math.round(a.x+Math.cos(g*Math.PI/180)*L),y:Math.round(a.y-Math.sin(g*Math.PI/180)*L)});this.hov=null;this.draw();this.o.onPts?.()}
   get k(){return this.view.w/(this.el.clientWidth||800)}
   at(e){const r=this.svg.getBoundingClientRect();return{x:this.view.x+(e.clientX-r.left)*this.k,y:this.view.y+(e.clientY-r.top)*this.k}}
   zoom(f,c){const w=clamp(this.view.w*f,150,12000);f=w/this.view.w;this.view.x=c.x-(c.x-this.view.x)*f;this.view.y=c.y-(c.y-this.view.y)*f;this.view.w=w;this.draw()}
@@ -108,11 +120,11 @@ export class Plan{
   snapPt(p,skip){const g=5;let q={x:Math.round(p.x/g)*g,y:Math.round(p.y/g)*g};const th=12*this.k;let bx=th,by=th;
     for(const r of level().rooms){if(r.id===skip)continue;for(const a of r.pts){if(Math.abs(a.x-p.x)<bx){bx=Math.abs(a.x-p.x);q.x=a.x}if(Math.abs(a.y-p.y)<by){by=Math.abs(a.y-p.y);q.y=a.y}}}
     for(const w of level().walls)for(const a of[w.a,w.b]){if(Math.abs(a.x-p.x)<bx){bx=Math.abs(a.x-p.x);q.x=a.x}if(Math.abs(a.y-p.y)<by){by=Math.abs(a.y-p.y);q.y=a.y}}return q}
-  key(e){if((e.key==='Delete'||e.key==='Backspace')&&this.sel){e.preventDefault();this.del()}if(e.key==='Escape')this.setTool('select');if(e.key==='Enter'&&this.tool==='poly')this.endPoly();
+  key(e){if((e.key==='Delete'||e.key==='Backspace')&&this.sel){e.preventDefault();this.del()}if(e.key==='Escape')this.setTool('select');if(e.key==='Enter'&&this.isPoly)this.endPoly();
     const d={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,-5],ArrowDown:[0,5]}[e.key],i=S.p.items.find(x=>x.id===this.sel);if(d&&i){e.preventDefault();i.x+=d[0];i.y+=d[1];changed()}}
   del(){const l=level(),id=this.sel;if(!id)return;snap();S.p.items=S.p.items.filter(i=>i.id!==id);l.rooms=l.rooms.filter(i=>i.id!==id);l.walls=l.walls.filter(i=>i.id!==id);l.openings=l.openings.filter(i=>i.id!==id);l.st=structs(l).filter(i=>i.id!==id);this.select(null);changed()}
-  endPoly(){if(this.pts.length>2){snap();const r={id:uid(),type:this.o.roomType?.()||'sejour',name:'',pts:this.pts.filter((p,i,a)=>!i||dist(p,a[i-1])>4)};level().rooms.push(r);this.setTool('select');this.select(r.id);changed()}else this.setTool('select')}
-  down(e){this.svg.focus({preventScroll:true});try{this.svg.setPointerCapture(e.pointerId)}catch{}this.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  endPoly(){if(this.pts.length>2){snap();if(this.tool==='terrain'){S.p.terrain=this.pts.map(p=>({x:p.x,y:p.y}));this.setTool('select');changed();toast('Limite du terrain enregistrée.');return}const r={id:uid(),type:this.o.roomType?.()||'sejour',name:'',pts:this.pts.filter((p,i,a)=>!i||dist(p,a[i-1])>4)};level().rooms.push(r);this.setTool('select');this.select(r.id);changed()}else this.setTool('select')}
+  down(e){if(S.mark){S.mark=null;this.draw()}this.svg.focus({preventScroll:true});try{this.svg.setPointerCapture(e.pointerId)}catch{}this.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(this.ptr.size===2){const[a,b]=[...this.ptr.values()];this.pin={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2};this.drag=null;this.ghost=null;return}
     const p=this.at(e),l=level(),t=this.tool;this.moved=false;this.start={x:e.clientX,y:e.clientY};
     if(t==='select'||e.button===1){
@@ -126,7 +138,7 @@ export class Plan{
     if(t==='room'||t==='wall'){const q=this.snapPt(p);this.drag={k:t,a:q};this.ghost={a:q,b:q}}
     else if(t==='calib'){this.drag={k:'calib',a:p};this.ghost={a:p,b:p}}
     else this.drag={k:'tap'}}
-  move(e){if(!this.ptr.has(e.pointerId)){if(this.tool==='poly'&&this.pts.length){this.hov=this.snapPt(this.at(e));this.draw()}return}
+  move(e){if(!this.ptr.has(e.pointerId)){if(this.isPoly&&this.pts.length){this.hov=this.ortho(this.pts[this.pts.length-1],this.snapPt(this.at(e)));this.draw()}return}
     this.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(this.ptr.size===2&&this.pin){const[a,b]=[...this.ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;this.view.x-=(mx-this.pin.mx)*this.k;this.view.y-=(my-this.pin.my)*this.k;const r=this.svg.getBoundingClientRect();this.zoom(this.pin.d/d,{x:this.view.x+(mx-r.left)*this.k,y:this.view.y+(my-r.top)*this.k});this.pin={d,mx,my};return}
     const g=this.drag;if(!g)return;if(!this.moved){if(Math.hypot(e.clientX-this.start.x,e.clientY-this.start.y)<5)return;this.moved=true;if(['item','open','mv','st','mw'].includes(g.k))snap()}
@@ -140,7 +152,7 @@ export class Plan{
     else if(g.k==='mv'){const q=this.snapPt({x:g.o[0].x+p.x-g.p.x,y:g.o[0].y+p.y-g.p.y},g.r.id),dx=q.x-g.o[0].x,dy=q.y-g.o[0].y;const od=g.last||{x:0,y:0};this.carry(l,g.r,dx-od.x,dy-od.y);g.r.vx=g.o.map(a=>({x:a.x+dx,y:a.y+dy}));sync(g.r);g.last={x:dx,y:dy}}
     else if(g.k==='pt'){const r=l.rooms.find(x=>x.id===this.sel);r.vx=V(r);const a=r.vx[g.i],n=r.vx.length,q=this.snapPt(p,r.id),old={...a};const sq=n===4&&r.vx.every((v,i)=>{const w=r.vx[(i+1)%4];return Math.abs(v.x-w.x)<1||Math.abs(v.y-w.y)<1});
       if(sq&&!r.free)for(const b of r.vx){if(b!==a){if(Math.abs(b.x-old.x)<1)b.x=q.x;if(Math.abs(b.y-old.y)<1)b.y=q.y}}a.x=q.x;a.y=q.y;sync(r)}
-    else if(this.ghost)this.ghost.b=g.k==='calib'?p:this.snapPt(p);
+    else if(this.ghost)this.ghost.b=g.k==='calib'?p:g.k==='wall'?this.ortho(this.ghost.a,this.snapPt(p)):this.snapPt(p);
     g.pin?.();
     this.draw()}
   carry(l,r,dx,dy){if(!dx&&!dy)return;for(const o of l.openings)if(r.pts.some((a,i)=>segDist(o,a,r.pts[(i+1)%r.pts.length]).d<6)&&!l.rooms.some(q=>q!==r&&!OUT(q.type)&&q.pts.some((a,i)=>segDist(o,a,q.pts[(i+1)%q.pts.length]).d<6))){o.x+=dx;o.y+=dy}
@@ -151,7 +163,7 @@ export class Plan{
     if(g.k==='wall'){const{a,b}=this.ghost;this.ghost=null;if(dist(a,b)>20){if(Math.abs(a.x-b.x)<dist(a,b)*.08)b.x=a.x;if(Math.abs(a.y-b.y)<dist(a,b)*.08)b.y=a.y;snap();l.walls.push({id:uid(),a,b});changed()}this.draw();return}
     if(g.k==='calib'){const{a,b}=this.ghost;this.ghost=null;this.draw();if(dist(a,b)>5)this.o.onCalib?.(a,b);return}
     if(g.k==='tap'){if(this.moved)return this.draw();
-      if(this.tool==='poly'){const q=this.snapPt(p);if(this.pts.length>2&&dist(q,this.pts[0])<14*this.k)return this.endPoly();this.pts.push(q);this.draw();return}
+      if(this.isPoly){let q=this.snapPt(p);if(this.pts.length>2&&dist(q,this.pts[0])<14*this.k)return this.endPoly();if(this.pts.length)q=this.ortho(this.pts[this.pts.length-1],q);this.pts.push(q);this.draw();this.o.onPts?.();return}
       if(this.tool.startsWith('open:')){const ty=this.tool.slice(5),s=snapWall(l,p.x,p.y,120);if(!s)return toast('Touchez un mur pour y poser l’ouverture.');snap();const o={id:uid(),type:ty,x:s.x,y:s.y,rot:s.rot,w:OPEN[ty][1]};l.openings.push(o);this.select(o.id);changed();return}
       if(this.tool.startsWith('st:')){snap();const e=putSt(l,this.tool.slice(3),p);this.setTool('select');this.select(e.id);changed();return}
       if(this.tool.startsWith('put:')){const ty=this.tool.slice(4);snap();const i=placeSmart(l,ty,p);this.select(i.id);changed();return}}
@@ -160,7 +172,8 @@ export class Plan{
     this.draw()}
   draw(){const l=level(),k=this.k,w=this.el.clientWidth||1,h=this.el.clientHeight||1,v=this.svg;v.setAttribute('viewBox',`${this.view.x} ${this.view.y} ${this.view.w} ${this.vh()}`);
     const g=this.view.w>4000?500:100;let s=`<defs><pattern id="gr" width="${g}" height="${g}" patternUnits="userSpaceOnUse"><path d="M${g} 0H0V${g}" fill="none" stroke="#d5dde8" stroke-width="${k}"/></pattern></defs><rect x="${this.view.x}" y="${this.view.y}" width="${this.view.w}" height="${this.vh()}" fill="url(#gr)"/>`;
-    s+=drawHouse(l,{sel:this.sel,k});
+    const li=S.p.levels.indexOf(l);if(this.o.build&&S.p.vue?.below&&li>0)s+=`<g opacity=".28" pointer-events="none">${drawHouse(S.p.levels[li-1],{names:false,bg:false,k}).replace(/ data-(room|open|st)="[^"]*"/g,'')}</g>`;
+    s+=drawHouse(l,{sel:this.sel,k})+drawTerrain(k)+(this.o.build&&S.p.vue?.dim?drawDims(l,k):'')+drawNorth(this.view.x+34*k,this.view.y+36*k,k);
     if(this.o.build)for(const x of l.walls)s+=`<path data-wall="${x.id}" d="M${arc(x.a,x.b,x.arc).map(q=>q.x+' '+q.y).join('L')}" fill="none" stroke="${this.sel===x.id?'#2553c9':'transparent'}" stroke-opacity=".6" stroke-width="${Math.max(24,16*k)}"/>`;
     if(this.o.under)s+=this.o.under(l,k,this);
     const list=(this.o.trades||[]).flatMap(t=>items(t,l));
@@ -177,6 +190,7 @@ export class Plan{
     if(this.ghost){const{a,b}=this.ghost;s+=this.drag?.k==='room'?`<rect x="${Math.min(a.x,b.x)}" y="${Math.min(a.y,b.y)}" width="${Math.abs(a.x-b.x)}" height="${Math.abs(a.y-b.y)}" fill="#2553c9" fill-opacity=".12" stroke="#2553c9" stroke-width="${2*k}"/><text class="dim" x="${(a.x+b.x)/2}" y="${(a.y+b.y)/2}" text-anchor="middle" font-size="${14*k}">${num(Math.abs(a.x-b.x)/100,2)} × ${num(Math.abs(a.y-b.y)/100,2)} m</text>`:`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#2553c9" stroke-width="${4*k}"/><text class="dim" x="${(a.x+b.x)/2}" y="${(a.y+b.y)/2-10*k}" text-anchor="middle" font-size="${14*k}">${num(dist(a,b)/100,2)} m</text>`}
     if(this.pts.length){const q=this.hov?[...this.pts,this.hov]:this.pts;s+=`<polyline points="${P(q)}" fill="#2553c9" fill-opacity=".1" stroke="#2553c9" stroke-width="${3*k}"/>`+this.pts.map((a,i)=>`<circle cx="${a.x}" cy="${a.y}" r="${(i?5:9)*k}" fill="${i?'#2553c9':'#fff'}" stroke="#2553c9" stroke-width="${2*k}"/>`).join('')}
     const u=[10,20,50,100,200,500,1000,2000].find(x=>x/k>60)||5000;s+=`<g transform="translate(${this.view.x+14*k} ${this.view.y+(h-18)*k})" pointer-events="none"><path d="M0 ${-5*k}V0H${u}V${-5*k}" fill="none" stroke="#17263c" stroke-width="${1.5*k}"/><text x="${u/2}" y="${-7*k}" text-anchor="middle" font-size="${11*k}" class="dim2">${u/100} m</text></g>`;
+    for(const m of S.mark||[])if(m.lvl===l.id)s+=`<circle class="mark" cx="${m.x}" cy="${m.y}" r="${30*k}" fill="none" stroke="#d6246e" stroke-width="${5*k}" pointer-events="none"/>`;
     v.innerHTML=s}
 }
 export function putSt(l,ty,p){const d=ST[ty],e=newSt(ty,l,{id:uid(),x:Math.round(p.x),y:Math.round(p.y)});if(d[7]){const s=snapWall(l,p.x,p.y,130);if(s){let n={x:p.x-s.x,y:p.y-s.y},q=Math.hypot(n.x,n.y);if(q>1){n.x/=q;n.y/=q;const o=e.d/2+wallT(l,s)/2;e.x=Math.round(s.x+n.x*o);e.y=Math.round(s.y+n.y*o);e.rot=Math.round(Math.atan2(n.y,n.x)*180/Math.PI-90)}}}structs(l).push(e);return e}

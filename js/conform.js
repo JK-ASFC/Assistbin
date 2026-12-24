@@ -1,5 +1,5 @@
 /* Contrôles automatiques du projet. Chaque fonction renvoie [état, message] : 1 conforme, 0 à corriger, null à vérifier soi-même */
-import {S} from './store.js';import {T,OUT,ROOMS,items,structs,OPEN,lvlOf,cable} from './plan.js';import {isStair,stair,stairChecks,turn} from './struct.js';import {rooms,rname,normCheck,panel,surface,videoStats,roomOf} from './logic.js';import {area,num,sum,inPoly,plural} from './util.js';import {C} from './data/catalog.js';import {checks} from './pages/cinema.js';
+import {S} from './store.js';import {T,OUT,ROOMS,items,structs,OPEN,lvlOf,cable,outside} from './plan.js';import {isStair,stair,stairChecks,turn} from './struct.js';import {rooms,rname,normCheck,panel,surface,videoStats,roomOf} from './logic.js';import {area,num,sum,inPoly,plural} from './util.js';import {C} from './data/catalog.js';import {checks} from './pages/cinema.js';
 const all=()=>S.p.levels.flatMap((l,i)=>structs(l).map(e=>({e,l,i}))),drawn=()=>rooms().some(r=>!OUT(r.type));
 /* distance d'un point au rectangle d'un objet */
 const gap=(e,x,y)=>{const r=-e.rot*Math.PI/180,dx=x-e.x,dy=y-e.y,u=dx*Math.cos(r)-dy*Math.sin(r),v=dx*Math.sin(r)+dy*Math.cos(r);return Math.hypot(Math.max(0,Math.abs(u)-e.w/2),Math.max(0,Math.abs(v)-e.d/2))};
@@ -27,7 +27,7 @@ gtl(){return[null,S.p.items.some(i=>i.type==='tableau')?'Réservez cet emplaceme
 rj(){const b=normCheck().filter(x=>x.miss.some(m=>m.k==='rj45'));return items('elec').length?[+!b.length,b.map(x=>rname(x.r)).join(', ')]:[null]},
 spd(){return[S.p.elec.spd?1:null,S.p.elec.spd?'':'Vérifiez votre zone, puis cochez Parafoudre dans l’onglet Tableau.']},
 irve(){const b=items('elec').filter(i=>i.type==='borne'&&!/3,7/.test(C[i.pid]?.n||''));return b.length?[null,'Votre borne de 7,4 kW doit être posée par un installateur IRVE.']:[null,'Pas de borne de plus de 3,7 kW.']},
-rue(){const n=items('video').filter(i=>i.type==='cam').length;return[null,n?'Contrôlez l’image de chaque caméra et masquez la rue et les voisins.':'']},
+rue(){const L=items('video').filter(i=>i.type==='cam'),n=L.length;if(n&&S.p.terrain){const b=L.filter(i=>outside(i)>1);return[+!b.length,b.length?`${plural(b.length,'caméra')} ${b.length>1?'filment':'filme'} hors de votre terrain.`:'Aucune caméra ne reconnaît quelqu’un hors de votre terrain.']}return[null,n?'Contrôlez l’image de chaque caméra et masquez la rue et les voisins.':'']},
 jours(){const d=S.p.video.days;return items('video').length?[+(d<=30),`${d} jours réglés.`]:[null]},
 fumee(){return drawn()?[+items('alarme').some(i=>i.type==='fumee'),items('alarme').some(i=>i.type==='fumee')?'':'Aucun détecteur sur le plan.']:[null]},
 fumee2(){const b=S.p.levels.filter(l=>l.rooms.length&&!items('alarme',l).some(i=>i.type==='fumee'));return drawn()?[+!b.length,b.map(l=>l.name).join(', ')]:[null]},

@@ -1,0 +1,16 @@
+/* Pour les règles non respectées : où regarder sur le plan, et la correction quand elle est sans risque */
+import {S,snap,changed} from './store.js';import {T,items,structs,OPEN,OUT,addItem,cable,outside} from './plan.js';import {isStair} from './struct.js';import {normCheck,wallSpots,rooms,pick} from './logic.js';import {bathIssues} from './conform.js';import {center} from './util.js';
+const at=(l,p)=>({lvl:l.id||l,x:p.x,y:p.y}),it=i=>at(i.lvl,i);
+const badH=()=>items('elec').filter(i=>(i.type==='inter'&&(i.h<90||i.h>130))||(i.type==='prise'&&(i.h<5||i.h>130))||(i.type==='sortie32'&&i.h<12));
+const noSmoke=()=>S.p.levels.filter(l=>l.rooms.some(r=>!OUT(r.type))&&!items('alarme',l).some(i=>i.type==='fumee'));
+const all=()=>S.p.levels.flatMap((l,i)=>structs(l).map(e=>({e,l,i})));
+export const WHERE={bain:()=>['elec',bathIssues().map(b=>it(b.i))],haut:()=>['elec',badH().map(it)],min:()=>['elec',normCheck().filter(x=>x.miss.length).map(x=>at(x.r.l,center(x.r.pts)))],rj:()=>['elec',normCheck().filter(x=>x.miss.some(m=>m.k==='rj45')).map(x=>at(x.r.l,center(x.r.pts)))],
+gc:()=>['plan',all().filter(q=>q.e.k==='garde_corps'&&q.e.h<100||q.e.k==='tremie'||isStair(q.e.k)).map(q=>at(isStair(q.e.k)&&S.p.levels[q.i+1]||q.l,q.e))],stairs:()=>['plan',all().filter(q=>isStair(q.e.k)).map(q=>at(q.l,q.e))],
+allege:()=>['plan',S.p.levels.slice(1).flatMap(l=>l.openings.filter(o=>/fenetre|baie/.test(o.type)&&(o.z0??OPEN[o.type][2])<90).map(o=>at(l,o)))],fumee:()=>['alarme',noSmoke().map(l=>at(l,center(l.rooms[0].pts)))],fumee2:()=>['alarme',noSmoke().map(l=>at(l,center((l.rooms.find(r=>r.type==='entree')||l.rooms[0]).pts)))],
+vmc:()=>['elec',rooms().filter(r=>['cuisine','sdb','wc'].includes(r.type)).map(r=>at(r.l,center(r.pts)))],cat:()=>['elec',S.p.items.filter(i=>{const c=cable(i);return c?.kind==='Cat6'&&c.len>90}).map(it)],rue:()=>['video',items('video').filter(i=>i.type==='cam'&&outside(i)>1).map(it)]};
+export const places=k=>{try{return WHERE[k]?WHERE[k]()[1]:[]}catch{return[]}};
+export function show(k){const[p,L]=WHERE[k]();if(!L.length)return;S.mark=L;S.p.lvl=Math.max(0,S.p.levels.findIndex(l=>l.id===L[0].lvl));const h='#/'+p;if(location.hash===h)changed();else location.hash=h}
+const smoke=()=>{for(const l of noSmoke()){const r=l.rooms.find(r=>r.type==='entree')||l.rooms.find(r=>!OUT(r.type)),c=center(r.pts);addItem('fumee',c.x+30,c.y+30,{pid:S.p.sel.fumee||pick('fumee',{tier:1})?.id||null},l)}};
+export const FIX={haut:['Remettre les bonnes hauteurs',()=>badH().forEach(i=>i.h=T[i.type][2])],fumee:['Ajouter les détecteurs manquants',smoke],fumee2:['Ajouter les détecteurs manquants',smoke],jours:['Limiter à 30 jours',()=>S.p.video.days=30],rue:['Masquer hors du terrain',()=>items('video').forEach(i=>{if(i.type==='cam'&&outside(i)>1)i.mask=true})],
+min:['Ajouter ce qui manque',()=>{for(const x of normCheck())for(const m of x.miss){const l=x.r.l,n=m.need-m.n,c=center(x.r.pts);if(m.k==='lumiere'){for(let i=0;i<n;i++)addItem('lumiere',c.x+i*40,c.y,{},l);continue}if(!['prise','rj45','inter'].includes(m.k))continue;const S2=S.p.items.filter(i=>i.lvl===l.id);wallSpots(l,x.r,n,S2).forEach(s=>addItem(m.k,s.x,s.y,{rot:s.rot},l))}}]};
+export function fix(k){snap();FIX[k][1]();changed()}
