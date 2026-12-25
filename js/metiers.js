@@ -1,0 +1,11 @@
+/* Métiers retenus pour le projet : seuls ceux-là comptent dans le menu, le budget et les contrôles.
+   S.p.scope vaut null (tout) ou la liste des clés choisies. Rien n'est effacé quand un métier est retiré. */
+import {S,save} from './store.js';import {$,$$,ic,modal,toast} from './util.js';
+export const MET={video:['Vidéosurveillance','video'],alarme:['Alarme','alarme'],elec:['Électricité','elec'],cinema:['Home cinéma','cinema'],rack:['Baie serveur','rack'],ha:['Domotique','ha'],systemd:['Système D','dtool'],bati:['Bâtiment : escaliers, aération','plan']};
+const ALL=Object.keys(MET),BUD=ALL.slice(0,6);
+export const active=k=>!S.p.scope||S.p.scope.includes(k);
+export const setScope=L=>{const o=ALL.filter(k=>L.includes(k));if(!o.length)return false;S.p.scope=o.length===ALL.length?null:o;save();dispatchEvent(new Event('metiers'));return true};
+export const toggle=k=>{const L=ALL.filter(active),n=L.includes(k)?L.filter(x=>x!==k):[...L,k];if(!n.some(x=>BUD.includes(x))){toast('Gardez au moins un métier.');return false}return setScope(n)};
+export const chips=()=>`<div class="scope" role="group" aria-label="Métiers comptés dans ce budget">${BUD.map(k=>`<button class="chip ${active(k)?'on':''}" aria-pressed="${active(k)}" data-met="${k}">${ic(MET[k][1],18)}${MET[k][0]}</button>`).join('')}</div>`;
+export function scopeDialog(done){const all=!S.p.scope,d=modal(`<h2>Que voulez-vous faire ?</h2><p>Seuls les métiers cochés apparaissent dans le menu, le budget et les contrôles. Vous pouvez changer d’avis à tout moment : rien n’est effacé.</p><div class="scg">${ALL.map(k=>`<label class="cb"><input type="checkbox" value="${k}" ${active(k)?'checked':''}> ${ic(MET[k][1],20)} ${MET[k][0]}</label>`).join('')}</div><div class="row"><button class="btn sm" data-a="1">Tout cocher</button><button class="btn sm" data-a="0">Tout décocher</button></div><div class="row end"><button class="btn pri" data-ok>Valider</button></div>`,'sm'),I=$$('input[type=checkbox]',d);
+  d.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a)I.forEach(i=>i.checked=a.dataset.a==='1');if(e.target.closest('[data-ok]')){const L=I.filter(i=>i.checked).map(i=>i.value);if(!L.some(k=>BUD.includes(k)))return toast('Cochez au moins un métier.');setScope(L);d.close();done?.()}})}

@@ -113,3 +113,8 @@ fieldset{border:0;padding:0;margin:.8rem 0 0}legend{font-weight:600;font-size:.9
 @media(max-width:820px){.tw{grid-template-columns:minmax(0,1fr)}.tools{grid-template-columns:1fr}}
 .tr .kv{max-width:560px}
 .tl .tbl input:not([type]){min-width:150px}
+/* métiers retenus */
+.scope{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1rem}.scope .chip:not(.on){color:var(--mut);text-decoration:line-through}.scg{display:grid;gap:.1rem;margin:.8rem 0}.scg .cb{padding:.55rem 0;border-top:1px solid var(--line)}.offmet{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:0;padding:.7rem 1.2rem;background:#fff3d6;color:#4a3300}
+#nav button{display:flex;align-items:center;gap:.4rem;padding:.6rem .55rem;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);font:550 .95rem inherit;font-family:inherit;white-space:nowrap;cursor:pointer}#nav button:hover{background:var(--bg)}
+@media(max-width:1500px) and (min-width:821px){#nav button{flex-direction:column;gap:.1rem;padding:.35rem .5rem .3rem;font-size:.8rem}}@media(max-width:1000px) and (min-width:821px){#nav button{padding:.35rem .3rem .3rem;font-size:.74rem}}
+@media(max-width:820px){#nav button{flex:1 0 74px;flex-direction:column;justify-content:center;gap:.2rem;padding:.5rem .2rem .45rem;font-size:.75rem}}
