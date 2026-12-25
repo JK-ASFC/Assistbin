@@ -3,7 +3,7 @@
 import * as THREE from '../vendor/three.js';import {S,snap,changed} from './store.js';import {C} from './data/catalog.js';
 import {camSpec,isIn,lvlOf,items} from './plan.js';import {model,elev} from './solids.js';import {stage} from './view3d.js';import {modal,ic,$,num,esc,download,slug,toast} from './util.js';
 const LV=[[250,'Identifiable : on reconnaît un inconnu','y'],[125,'Reconnaissable si vous connaissez la personne','p'],[62,'Une silhouette, sans plus','p'],[0,'Trop loin : à peine un mouvement','n']];
-function person(){const G=new THREE.Group(),m=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8}),add=(g,c,x,y,z)=>{const o=new THREE.Mesh(g,m(c));o.position.set(x,y,z);G.add(o);return o};const J=0x2f4a8a,K=0x2a2f3a,P=0xd9a07c;
+export function person(){const G=new THREE.Group(),m=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8}),add=(g,c,x,y,z)=>{const o=new THREE.Mesh(g,m(c));o.position.set(x,y,z);G.add(o);return o};const J=0x2f4a8a,K=0x2a2f3a,P=0xd9a07c;
   for(const s of[-1,1]){add(new THREE.CapsuleGeometry(.075,.62,4,10),K,s*.1,.42,0);add(new THREE.BoxGeometry(.1,.07,.26),0x1a1d24,s*.1,.035,.04);add(new THREE.CapsuleGeometry(.05,.52,4,8),J,s*.265,1.13,0).rotation.z=s*.09;add(new THREE.SphereGeometry(.05,10,8),P,s*.295,.8,0)}
   add(new THREE.CapsuleGeometry(.17,.34,6,14),J,0,1.15,0).scale.z=.7;add(new THREE.CylinderGeometry(.055,.06,.1,10),P,0,1.47,0);const h=add(new THREE.SphereGeometry(.105,24,18),P,0,1.62,0);h.scale.set(.92,1.2,1);
   const hair=add(new THREE.SphereGeometry(.112,20,14,0,Math.PI*2,0,Math.PI*.42),0x3b2a20,0,1.645,-.012);hair.scale.set(.96,1.15,1.03);

@@ -56,7 +56,7 @@ export function safeProject(raw,blank,uid){
     return r},20);
   if(!p.levels.length)throw Error('format');
   p.lvl=Math.min(p.levels.length-1,Math.max(0,Math.round(nb(o.lvl)||0)));const lv=new Set(p.levels.map(l=>l.id));
-  p.items=list(o.items,i=>pt(i)&&is('items',i.type)&&lv.has(i.lvl)?nums({...scal(i),x:nb(i.x),y:nb(i.y),rot:nb(i.rot)||0,id:id(i.id),...(Array.isArray(i.ctl)?{ctl:i.ctl.filter(x=>typeof x==='string').slice(0,60)}:{}),pid:typeof i.pid==='string'&&is('prod',i.pid)?i.pid:null,...(i.fov!=null?{fov:nb(i.fov,2,360)||90}:{})}):null,5000);
+  p.items=list(o.items,i=>pt(i)&&is('items',i.type)&&lv.has(i.lvl)?nums({...scal(i),x:nb(i.x),y:nb(i.y),rot:nb(i.rot)||0,id:id(i.id),...(Array.isArray(i.ctl)?{ctl:i.ctl.filter(x=>typeof x==='string').slice(0,60)}:{}),pid:typeof i.pid==='string'&&is('prod',i.pid)?i.pid:null,...(i.fov!=null?{fov:nb(i.fov,2,360)||90}:{}),...(i.recj!=null?{recj:Math.round(nb(i.recj,1,365)||15)}:{}),...(Array.isArray(i.mk)?{mk:list(i.mk,m=>{const q=list(m,p=>Array.isArray(p)&&nb(p[0])!==null&&nb(p[1])!==null?[nb(p[0],0,1),nb(p[1],0,1)]:null,60);return q.length>2?q:null},20)}:{}),...(i.recm!=null&&!['c','m','n'].includes(i.recm)?{recm:'c'}:{})}):null,5000);
   for(const k of['sel','prices','done','extra','state','own','diy'])p[k]=scal(o[k]);
   for(const k in p.prices){const n=nb(p.prices[k],0,1e7);if(n===null)delete p.prices[k];else p.prices[k]=n}
   for(const k of['pdate','plink'])p[k]={};

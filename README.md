@@ -20,7 +20,9 @@ Puis ouvrir http://localhost:8000. Aucune compilation.
 
 ## Outils et annotations
 
-Chaque onglet a une page « Outils » (`#/onglet/outils`), 181 au total. Un outil est une ligne `tool(onglet, id, titre, description, champs, calcul)` dans `js/tools/` : le calcul renvoie des blocs (tableau, liste, dessin, code) que `js/outils.js` affiche en échappant tout le texte. Les réponses vont dans `projet.tools[id]`.
+Chaque onglet a une page « Outils » (`#/onglet/outils`), 218 au total. Un outil est une ligne `tool(onglet, id, titre, description, champs, calcul)` dans `js/tools/` : le calcul renvoie des blocs (tableau, liste, dessin, code) que `js/outils.js` affiche en échappant tout le texte. Les réponses vont dans `projet.tools[id]`. Un dernier argument facultatif `{g,w,e,v}` donne le groupe, le texte « À quoi ça sert », un exemple et les valeurs que le bouton « Charger cet exemple » remplit.
+
+L’onglet Vidéo s’appuie sur `js/cam.js` (ce que chaque caméra voit, note de protection, placement) et `js/studio.js` (images simulées en 3D).
 
 Les annotations du plan (terrain, réseaux, notes, photos, état des murs, zones de détection) sont dans `niveau.ann` et décrites par `ANN` dans `js/ann.js`. Un nouveau champ de projet doit être ajouté à `js/safe.js`, sinon il est retiré au chargement.
 

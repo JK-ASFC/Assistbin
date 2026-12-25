@@ -15,7 +15,7 @@ export const surface=()=>sum(rooms().filter(r=>!OUT(r.type)&&r.type!=='garage'),
 /* meilleur produit pour un type, une gamme et une marque */
 export function pick(type,{tier=2,brand,f=()=>true}={}){let L=byType(type).filter(f);if(brand&&L.some(p=>p.b===brand))L=L.filter(p=>p.b===brand);
   return L.slice().sort((a,b)=>(Math.abs(a.tier-tier)*3-(a.best?1:0))-(Math.abs(b.tier-tier)*3-(b.best?1:0))||a.price-b.price)[0]}
-const clearAuto=(trade,types)=>{S.p.items=S.p.items.filter(i=>!(i.auto&&T[i.type][3]===trade&&(!types||types.includes(i.type))))};
+const clearAuto=(trade,types)=>{S.p.items=S.p.items.filter(i=>!(i.auto&&!i.lock&&T[i.type][3]===trade&&(!types||types.includes(i.type))))};
 const inward=(r,a,b,x,y,d=16)=>{const L=dist(a,b)||1,n={x:-(b.y-a.y)/L,y:(b.x-a.x)/L};return inPoly(r.pts,x+n.x*d,y+n.y*d)?n:{x:-n.x,y:-n.y}};
 const rotOf=n=>Math.round(Math.atan2(n.y,n.x)*180/Math.PI);
 /* moins de 60 cm d'une baignoire ou d'une douche */
@@ -44,7 +44,9 @@ export function autoVideo({tier=2,brand,max=6,bell=true,indoor=false,wifi=false}
   autoNvr(brand||C[main.id].b,tier,wifi);return n}
 export function autoNvr(brand,tier=2,wifi){for(const k in S.p.extra)if(C[k]?.type==='nvr'||C[k]?.type==='disque')delete S.p.extra[k];const n=items('video').length;if(!n)return;const f=p=>p.ch>=n;const p=pick('nvr',{tier,brand,f:q=>f(q)&&(wifi||q.ports>=n)})||pick('nvr',{tier,brand,f})||pick('nvr',{tier,f});if(p)S.p.extra[p.id]=1}
 const MB={2:2.5,3:3,4:4,5:5,8:8,12:12,16:16};
-export function videoStats(){const it=items('video').filter(i=>C[i.pid]),mb=sum(it,i=>MB[C[i.pid].mp]||4),to=mb*10.8*S.p.video.days/1000,w=sum(it.filter(i=>C[i.pid].poe),i=>C[i.pid].w);return{n:it.length,mb,to,w,poe:it.filter(i=>C[i.pid].poe).length}}
+/* disque d'une caméra en To : continu, sur détection (part du temps estimée) ou sans enregistrement */
+export const camTo=i=>i.recm==='n'?0:(MB[C[i.pid]?.mp]||4)*10.8*(i.recj||S.p.video.days)/1000*(i.recm==='m'?(S.p.video.part||20)/100:1);
+export function videoStats(){const it=items('video').filter(i=>C[i.pid]),mb=sum(it,i=>MB[C[i.pid].mp]||4),to=sum(it,i=>camTo(i)),w=sum(it.filter(i=>C[i.pid].poe),i=>C[i.pid].w);return{n:it.length,mb,to,w,poe:it.filter(i=>C[i.pid].poe).length}}
 
 /* ================= ALARME ================= */
 export function autoAlarme({tier=2,brand='Ajax',bris=false,out=false,fire=true,water=true,up=false}){clearAuto('alarme');const g=(t,x,y,l,o={})=>{const p=pick(t,{tier,brand});addItem(t,x,y,{pid:p.id,auto:1,...o},l)};let hall;
