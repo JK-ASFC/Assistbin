@@ -20,7 +20,7 @@ Puis ouvrir http://localhost:8000. Aucune compilation.
 
 ## Outils et annotations
 
-Chaque onglet a une page « Outils » (`#/onglet/outils`), 218 au total. Un outil est une ligne `tool(onglet, id, titre, description, champs, calcul)` dans `js/tools/` : le calcul renvoie des blocs (tableau, liste, dessin, code) que `js/outils.js` affiche en échappant tout le texte. Les réponses vont dans `projet.tools[id]`. Un dernier argument facultatif `{g,w,e,v}` donne le groupe, le texte « À quoi ça sert », un exemple et les valeurs que le bouton « Charger cet exemple » remplit.
+Chaque onglet a une page « Outils » (`#/onglet/outils`), 268 au total. Un outil est une ligne `tool(onglet, id, titre, description, champs, calcul)` dans `js/tools/` : le calcul renvoie des blocs (tableau, liste, dessin, code) que `js/outils.js` affiche en échappant tout le texte. Les réponses vont dans `projet.tools[id]`. Un dernier argument facultatif `{g,w,e,v}` donne le groupe, le texte « À quoi ça sert », un exemple et les valeurs que le bouton « Charger cet exemple » remplit.
 
 L’onglet Vidéo s’appuie sur `js/cam.js` (ce que chaque caméra voit, note de protection, placement) et `js/studio.js` (images simulées en 3D).
 
@@ -60,3 +60,9 @@ Les prix sont indicatifs. Les études électriques doivent être validées par u
 - Les bibliothèques sont hébergées dans `vendor/` : jsPDF 4.2.1, PDF.js 4.10.38, three.js r170, fflate, dxf-parser, web-ifc, svg2pdf. Contrôlez-les de temps en temps avec `npm audit`.
 
 Pour signaler une faille, utilisez l'onglet Security du dépôt plutôt qu'un ticket public.
+
+## Électronique
+
+`#/electro` va du schéma à la carte : `js/symtron.js` (composants, montages types), `js/spice.js` (simulation), `js/fp.js` (empreintes), `js/pcb.js` (placement, routage, contrôle, Gerber, KiCad), `js/pcbview.js` (dessin et 3D), `js/fiche.js` (fiche technique A4), `js/pages/electro.js` (pages).
+
+Limites : modèles de simulation simplifiés, empreintes à vérifier avec la fiche du fabricant, pas d'export STEP. Les fichiers Gerber et KiCad n'ont été relus que par les outils du site.
