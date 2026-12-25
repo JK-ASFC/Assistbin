@@ -8,21 +8,23 @@ import * as L from '../logic.js';import {band} from '../intros.js';import {viewC
 export const INFO={
 video:['Vidéosurveillance','Placez les caméras sur votre plan, voyez ce qu’elles couvrent vraiment et combien de câble tirer.'],
 alarme:['Alarme','Protégez chaque accès, vérifiez les points faibles et composez votre système.'],
-elec:['Électricité','Du plan des prises au tableau complet, selon la NF C 15‑100.'],
+elec:['Électricité','De la prise 16 A à l’usine en triphasé : plan, calculs, schémas, armoires et dossier.'],
 ha:['Home Assistant','Reliez lumières, volets, chauffage, caméras et alarme dans une maison qui fonctionne en local.']};
-const TYPES={video:['cam','sonnette'],alarme:['centrale','ouverture','mouvement','mouvement_ext','sirene_int','sirene_ext','clavier','fumee','eau','bris'],elec:['prise','prise_spe','sortie32','lumiere','applique','inter','rj45','volet','radiateur','chauffe_eau','vmc','borne','pac','portail'],ha:['hub','coordinateur','wifi','relais','volet_co','ampoule','temp','vanne','presence','prise_co','compteur','serrure','voix']};
+const TYPES={video:['cam','sonnette'],alarme:['centrale','ouverture','mouvement','mouvement_ext','sirene_int','sirene_ext','clavier','fumee','eau','bris'],elec:['prise','prise_spe','sortie32','lumiere','applique','inter','rj45','volet','radiateur','chauffe_eau','vmc','borne','pac','portail','machine'],ha:['hub','coordinateur','wifi','relais','volet_co','ampoule','temp','vanne','presence','prise_co','compteur','serrure','voix']};
 const EXTRA={video:['nvr','disque'],alarme:['telecommande'],elec:['rj45_pan'],ha:[]};
 const TL={nvr:'Enregistreurs',disque:'Disques durs',telecommande:'Télécommandes',rj45_pan:'Coffrets de communication'};
 export const typeName=t=>T[t]?.[0]||TL[t]||t;
-const TABS={video:[['plan','Implantation'],['cab','Câbles'],['cat','Matériel'],['norm','Normes'],['outils','Outils'],['guide','Pas à pas']],alarme:[['plan','Implantation'],['cab','Câbles'],['cat','Matériel'],['norm','Normes'],['outils','Outils'],['guide','Pas à pas']],elec:[['plan','Implantation'],['tab','Tableau'],['cab','Câbles'],['cat','Matériel'],['norm','Normes'],['outils','Outils'],['guide','Pas à pas']],ha:[['plan','Implantation'],['cab','Câbles'],['auto','Automatisations'],['compat','Compatibilité'],['cat','Matériel'],['norm','Normes'],['outils','Outils'],['guide','Pas à pas']]};
+const TABS={video:[['plan','Implantation'],['cab','Câbles'],['cat','Matériel'],['norm','Normes'],['outils','Outils'],['guide','Pas à pas']],alarme:[['plan','Implantation'],['cab','Câbles'],['cat','Matériel'],['norm','Normes'],['outils','Outils'],['guide','Pas à pas']],elec:[['plan','Implantation'],['res','Réseau'],['sch','Schémas'],['arm','Armoires'],['tab','Tableau logement'],['cab','Câbles'],['cat','Matériel'],['norm','Normes'],['outils','Outils'],['guide','Pas à pas']],ha:[['plan','Implantation'],['cab','Câbles'],['auto','Automatisations'],['compat','Compatibilité'],['cat','Matériel'],['norm','Normes'],['outils','Outils'],['guide','Pas à pas']]};
 const mem={},VT=['cam','sonnette'];
 export const tabsHTML=(k,list,cur)=>`<div class="tabs" role="tablist">${list.map(([id,n])=>`<a role="tab" aria-selected="${id===cur}" href="#/${k}/${id}">${n}</a>`).join('')}</div>`;
 export const buyLink=n=>`https://www.google.com/search?tbm=shop&hl=fr&gl=fr&q=${encodeURIComponent(n)}`;
 
 export function trade(k,root,sub){const cur=TABS[k].some(t=>t[0]===sub)?sub:'plan';
   root.innerHTML=band(k,...INFO[k])+tabsHTML(k,TABS[k],cur)+'<div class="body"></div>';const b=$('.body',root);
-  return({plan:viewPlan,cat:viewCat,guide:viewGuide,tab:viewPanel,auto:viewAuto,compat:viewCompat,cab:viewCables,norm:(k,b)=>normList(b,k),outils:(k,b)=>toolsPage(b,k)})[cur](k,b)}
+  return({plan:viewPlan,res:lazy(()=>import('./reseau-bt.js'),'btPage'),sch:lazy(()=>import('./schema.js'),'schemaPage'),arm:lazy(()=>import('./armoire.js'),'armoirePage'),cat:viewCat,guide:viewGuide,tab:viewPanel,auto:viewAuto,compat:viewCompat,cab:viewCables,norm:(k,b)=>normList(b,k),outils:(k,b)=>toolsPage(b,k)})[cur](k,b)}
 
+/* pages lourdes, chargées à l'ouverture */
+export const lazy=(imp,f)=>(k,b)=>{let c=null,dead=false;b.innerHTML='<p class="empty">Ouverture…</p>';imp().then(m=>{if(!dead)c=m[f](k,b)}).catch(e=>{console.error(e);b.innerHTML='<p class="empty">Cette page n’a pas pu s’ouvrir. Rechargez le site.</p>'});return{refresh(){c?.refresh?.()},destroy(){dead=true;c?.destroy?.()}}};
 /* ---------- implantation ---------- */
 function under(k,ui){return(l,z)=>{if(!ui.show.zone)return'';let s='';const P=p=>p.map(a=>a.x.toFixed(0)+','+a.y.toFixed(0)).join(' ');
   if(k==='video')for(const i of items('video',l)){const ir=camSpec(i).ir*100,R=[[62,.13],[125,.2],[250,.3]].map(([q,o])=>[Math.min(reach(i,q),q===62?Math.max(ir,800):ir,3000),o]);for(const[d,o]of R)s+=`<polygon points="${i.x},${i.y} ${P(fovPoly(l,i,d))}" fill="${GRP[i.grp]?.[1]||COL.video}" fill-opacity="${o}"/>`;if(ui.pt&&ui.pt.lvl===l.id)s+=ui.pt.L.filter(x=>x.v.ok).map(x=>`<path d="M${x.i.x} ${x.i.y}L${ui.pt.x} ${ui.pt.y}" stroke="${x.v.ppm>=125?'#16803f':'#b97a00'}" stroke-width="${3*z}" stroke-dasharray="${9*z} ${5*z}"/>`).join('')+`<circle cx="${ui.pt.x}" cy="${ui.pt.y}" r="${9*z}" fill="#d6246e" stroke="#fff" stroke-width="${3*z}"/>`}

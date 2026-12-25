@@ -1,4 +1,4 @@
-import {S} from './store.js';
+import {btBom} from './pages/reseau-bt.js';import {S} from './store.js';
 import {chain,trip,setCircuits} from './routes.js';import {C,CAT,PANEL,DEVICES,WIRE,byType,PDATE} from './data/catalog.js';
 import {T,ROOMS,OUT,OPEN,segs,isIn,roomAt,outer,items,addItem,cable,lvlOf,sees,fovPoly,camSpec,reach} from './plan.js';
 import {inPoly,center,area,perim,dist,sum,segDist,slug,bbox,num} from './util.js';
@@ -147,6 +147,7 @@ export function autoHA({tier=2,light=true,shutter=true,heat=true,energy=true,pre
 /* ================= NOMENCLATURES ================= */
 const line=(k,name,qty,unit,pu,trade,grp)=>({k,name,qty,unit,pu:priceK(k,pu),trade,grp});
 export function bom(trade){const L=[],m=new Map();
+  if(trade==='elec'&&S.p.bt?.bud&&S.p.bt.nodes.length)return btBom().map(x=>line('bt-'+slug(x.n),x.n,Math.round(x.q*10)/10,x.u,Math.round(x.p*120)/100,trade,x.u==='m'?'Câblage':'Tableau'));
   const push=(p,i)=>{const l=p.lens&&i?.fov&&i.fov!==p.fov&&!i.libre?p.lens.find(x=>x[1]===i.fov):null,k=p.id+(l?'@'+l[1]:''),e=m.get(k);if(e)e.qty++;else m.set(k,line(k,p.b+' '+p.n+(l?', objectif '+l[0]:''),1,'u',price(p),trade,'Équipement'))};
   if(trade!=='elec')for(const i of items(trade))if(C[i.pid])push(C[i.pid],i);
   if(trade==='elec'){const E=S.p.elec,D=DEVICES[E.range],P=panel(),pr=PANEL[E.brand],cnt={};for(const i of items('elec')){if(C[i.pid]){push(C[i.pid]);continue}cnt[i.type]=(cnt[i.type]||0)+1}
