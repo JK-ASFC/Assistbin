@@ -1,5 +1,5 @@
 /* Contrôles automatiques du projet. Chaque fonction renvoie [état, message] : 1 conforme, 0 à corriger, null à vérifier soi-même */
-import {S} from './store.js';import {T,OUT,ROOMS,items,structs,OPEN,lvlOf,cable,outside} from './plan.js';import {isStair,stair,stairChecks,turn} from './struct.js';import {rooms,rname,normCheck,panel,surface,videoStats,roomOf} from './logic.js';import {area,num,sum,inPoly,plural} from './util.js';import {C} from './data/catalog.js';import {checks} from './pages/cinema.js';
+import {S} from './store.js';import * as FP from './fluplan.js';import {T,OUT,ROOMS,items,structs,OPEN,lvlOf,cable,outside} from './plan.js';import {isStair,stair,stairChecks,turn} from './struct.js';import {rooms,rname,normCheck,panel,surface,videoStats,roomOf} from './logic.js';import {area,num,sum,inPoly,plural} from './util.js';import {C} from './data/catalog.js';import {checks} from './pages/cinema.js';
 const all=()=>S.p.levels.flatMap((l,i)=>structs(l).map(e=>({e,l,i}))),drawn=()=>rooms().some(r=>!OUT(r.type));
 /* distance d'un point au rectangle d'un objet */
 const gap=(e,x,y)=>{const r=-e.rot*Math.PI/180,dx=x-e.x,dy=y-e.y,u=dx*Math.cos(r)-dy*Math.sin(r),v=dx*Math.sin(r)+dy*Math.cos(r);return Math.hypot(Math.max(0,Math.abs(u)-e.w/2),Math.max(0,Math.abs(v)-e.d/2))};
@@ -33,6 +33,13 @@ fumee(){return drawn()?[+items('alarme').some(i=>i.type==='fumee'),items('alarme
 fumee2(){const b=S.p.levels.filter(l=>l.rooms.length&&!items('alarme',l).some(i=>i.type==='fumee'));return drawn()?[+!b.length,b.map(l=>l.name).join(', ')]:[null]},
 sirene(){return[null,items('alarme').some(i=>i.type==='sirene_ext')?'Une sirène extérieure est prévue : réglez sa durée.':'']},
 bruit(){return[null]},
+f_ecs(){const n=items('fluide').some(i=>['f_douche','f_bain','f_lav'].includes(i.type));return n?[null,`Ballon réglé à ${FP.cfg().ts} °C : prévoyez un mitigeur thermostatique ou un limiteur.`]:[null]},
+f_vol(){const w=FP.water(),b=w.out.filter(r=>r.vol>3);return w.out.some(r=>r.vol)?[b.length?null:1,(b.length?'Départs de plus de 3 litres, à garder à 50 °C (bouclage ou cordon chauffant) ou à raccourcir. ':'')+b.map(r=>`${r.a[0]} : ${num(r.vol)} L`).join(', ')]:[null]},
+f_sol(){if(FP.cfg().emi!=='sol')return[null,'Pas de plancher chauffant dans ce projet.'];const b=FP.heat().filter(h=>!h.sol.ok);return[+!b.length,b.map(h=>`${rname(h.r)} : il faudrait ${num(h.sol.ts)} °C, prévoyez un appoint`).join(', ')]},
+f_dn(){const w=FP.water();if(!w.out.length)return[null];const b=w.out.filter(r=>r.tb[1]<r.a[2]-.25);return[+!b.length,b.map(r=>r.a[0]).join(', ')]},
+f_ev(){const D=FP.drains();if(!D.length)return[null];const b=D.filter(d=>d.no||d.st===0);return[+!b.length,b.map(d=>`${T[d.i.type][0]} (${rname(roomOf(d.i))})`).join(', ')]},
+f_air(){const L=FP.checks().filter(c=>c.k==='air');if(!L.length||!items('fluide').length)return[null];const b=L.filter(c=>c.st===0);return[+!b.length,b.map(c=>c.t+(c.s?' : '+c.s:'')).join('. ')]},
+f_pl(){return items('fluide').some(i=>i.type==='f_cuve')?[null,'Une cuve est prévue : vérifiez la séparation et le repérage.']:[null,'Pas de cuve sur le plan.']},
 cat(){const L=S.p.items.map(i=>cable(i)).filter(c=>c?.kind==='Cat6');if(!L.length)return[null];const m=Math.max(...L.map(c=>c.len));return[+(m<=90),`Liaison la plus longue : ${m} m.`]},
 baie(){return[null]},relais(){return items('ha').some(i=>i.type==='relais')?[null,'Vérifiez la présence du neutre dans chaque boîte.']:[null]},portail(){return items('elec').some(i=>i.type==='portail')?[null,'Motorisation prévue : exigez la déclaration de conformité.']:[null]},lock(){return[null]},
 archi(){const s=surface()+sum(rooms().filter(r=>r.type==='garage'),r=>0);return drawn()?[s<=150?1:null,`${num(s)} m² dessinés.`]:[null]}};

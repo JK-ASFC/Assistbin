@@ -20,7 +20,7 @@ Puis ouvrir http://localhost:8000. Aucune compilation.
 
 ## Outils et annotations
 
-Chaque onglet a une page « Outils » (`#/onglet/outils`), 268 au total. Un outil est une ligne `tool(onglet, id, titre, description, champs, calcul)` dans `js/tools/` : le calcul renvoie des blocs (tableau, liste, dessin, code) que `js/outils.js` affiche en échappant tout le texte. Les réponses vont dans `projet.tools[id]`. Un dernier argument facultatif `{g,w,e,v}` donne le groupe, le texte « À quoi ça sert », un exemple et les valeurs que le bouton « Charger cet exemple » remplit.
+Chaque onglet a une page « Outils » (`#/onglet/outils`). Un outil est une ligne `tool(onglet, id, titre, description, champs, calcul)` dans `js/tools/` : le calcul renvoie des blocs (tableau, liste, dessin, code) que `js/outils.js` affiche en échappant tout le texte. Les réponses vont dans `projet.tools[id]`. Un dernier argument facultatif `{g,w,e,v,f}` donne le groupe, le texte « À quoi ça sert », un exemple, les valeurs que le bouton « Charger cet exemple » remplit et les formules avec leur source.
 
 L’onglet Vidéo s’appuie sur `js/cam.js` (ce que chaque caméra voit, note de protection, placement) et `js/studio.js` (images simulées en 3D).
 
@@ -32,6 +32,8 @@ Les annotations du plan (terrain, réseaux, notes, photos, état des murs, zones
 - `js/logic.js` : propositions d'implantation, circuits et tableau NF C 15-100, nomenclatures
 - `js/struct.js`, `js/solids.js` : murs courbes, escaliers, poutres, mobilier et volumes 3D
 - `js/io.js` : tous les imports et exports
+- `js/fluide.js` : formules d’eau, d’évacuation, de chaleur, d’air et de pluie, sans lien avec l’écran, contrôlées par `tests/`
+- `js/fluplan.js` : les mêmes calculs appliqués au plan (tracés, débits, pertes par pièce)
 - `js/data/normes.js`, `js/conform.js` : textes et contrôles automatiques
 - `js/data/diy.js` : mode Système D et services auto-hébergés
 - `js/pages/` : un fichier par onglet (`trade.js` regroupe vidéo, alarme, électricité et Home Assistant)
