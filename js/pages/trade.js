@@ -1,4 +1,4 @@
-import {toolsPage} from '../outils.js';import {annById,annPanel,annChange,annClick,mountSnd,multiPanel,multiAct,ANN} from '../ann.js';import {sync} from '../struct.js';
+import {simple,SUB} from '../niveau.js';import {toolsPage} from '../outils.js';import {annById,annPanel,annChange,annClick,mountSnd,multiPanel,multiAct,ANN} from '../ann.js';import {sync} from '../struct.js';
 import {$,$$,esc,eur,num,ic,plural,toast,modal,sum,area,uid,ask,inPoly,download} from '../util.js';
 import {S,level,snap,changed,undo,save} from '../store.js';
 import {C,CAT,TIER,byType,brands,PANEL,DEVICES} from '../data/catalog.js';
@@ -17,7 +17,7 @@ const TL={nvr:'Enregistreurs',disque:'Disques durs',telecommande:'Télécommande
 export const typeName=t=>T[t]?.[0]||TL[t]||t;
 const TABS={fluide:[['plan','Implantation'],['bilan','Bilan'],['cat','Matériel'],['norm','Normes'],['outils','Outils'],['guide','Pas à pas']],video:[['plan','Implantation'],['cab','Câbles'],['cat','Matériel'],['norm','Normes'],['outils','Outils'],['guide','Pas à pas']],alarme:[['plan','Implantation'],['cab','Câbles'],['cat','Matériel'],['norm','Normes'],['outils','Outils'],['guide','Pas à pas']],elec:[['plan','Implantation'],['res','Réseau'],['sch','Schémas'],['arm','Armoires'],['tab','Tableau logement'],['cab','Câbles'],['cat','Matériel'],['norm','Normes'],['outils','Outils'],['guide','Pas à pas']],ha:[['plan','Implantation'],['cab','Câbles'],['auto','Automatisations'],['compat','Compatibilité'],['cat','Matériel'],['norm','Normes'],['outils','Outils'],['guide','Pas à pas']]};
 const mem={},VT=['cam','sonnette'];
-export const tabsHTML=(k,list,cur)=>`<div class="tabs" role="tablist">${list.map(([id,n])=>`<a role="tab" aria-selected="${id===cur}" href="#/${k}/${id}">${n}</a>`).join('')}</div>`;
+export const tabsHTML=(k,list,cur)=>`<div class="tabs" role="tablist">${list.filter(x=>x[0]===cur||!simple()||!SUB.includes(x[0])).map(([id,n])=>`<a role="tab" aria-selected="${id===cur}" href="#/${k}/${id}">${n}</a>`).join('')}</div>`;
 export const buyLink=n=>`https://www.google.com/search?tbm=shop&hl=fr&gl=fr&q=${encodeURIComponent(n)}`;
 
 export function trade(k,root,sub){const cur=TABS[k].some(t=>t[0]===sub)?sub:'plan';
