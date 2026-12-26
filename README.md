@@ -1,6 +1,6 @@
 # Assistbin
 
-Site statique pour concevoir les plans techniques d'une maison : vidéosurveillance, alarme, électricité, home cinéma, baie serveur et Home Assistant, avec budget.
+Site statique pour concevoir les plans techniques d'une maison : vidéosurveillance, alarme, électricité, fluides (eau, chauffage, climatisation, ventilation), bâti, électronique, home cinéma, baie serveur et Home Assistant, avec budget.
 
 En ligne : https://jk-asfc.github.io/Assistbin/
 
@@ -12,10 +12,34 @@ python3 -m http.server 8000
 
 Puis ouvrir http://localhost:8000. Aucune compilation.
 
+## Contrôles
+
+```
+node --test tests/*.test.mjs                 # calculs, simulation, boîtiers, fichiers chiffrés
+node tests/navigateurs.cjs chromium          # ouvre chaque page et chaque outil (il faut Playwright)
+```
+
+GitHub les relance à chaque modification (`.github/workflows/controles.yml`), avec Chrome, Firefox, Safari, un iPhone, un Android et un vieux téléphone lent simulés. Un nouvel outil de calcul doit avoir sa formule et sa source dans `js/formules.js`.
+
+## Application Android
+
+`android/` contient l'application : le site entier est copié dedans à la construction, elle fonctionne donc sans Internet. `MainActivity.java` relie la page au téléphone (fichiers, caméra, micro, partage, liens et codes QR), `Telemetre.java` parle aux télémètres laser Bluetooth. Côté page, tout passe par `js/natif.js` et `window.AssistbinNatif`.
+
+`.github/workflows/android.yml` construit `assistbin.apk`, l'essaie sur un téléphone virtuel et, sur `main`, le publie dans les Releases.
+
+**Clé de signature.** Android refuse une mise à jour signée avec une autre clé. Créez la vôtre une seule fois, sur votre ordinateur, et gardez-la en lieu sûr :
+
+```
+keytool -genkeypair -keystore assistbin.jks -alias assistbin -keyalg RSA -keysize 4096 -validity 10000
+base64 -w0 assistbin.jks
+```
+
+Dans GitHub, Settings, Secrets and variables, Actions, ajoutez `ANDROID_CLE_BASE64` (le long texte obtenu) et `ANDROID_CLE_MOT_DE_PASSE`. Sans eux, une clé d'essai provisoire est utilisée : il faudra peut-être désinstaller l'application avant une mise à jour, donc exporter ses projets d'abord. Ne mettez jamais la clé dans le dépôt.
+
 ## Import et export
 
 - Import : image, PDF, SVG, DXF, IFC, Sweet Home 3D (.sh3d), projet JSON
-- Export : PDF à l'échelle, PNG, SVG, DXF, IFC4, SH3D, GLB, OBJ, STL, CSV NetBox, partage WhatsApp
+- Export : PDF à l'échelle, PNG, SVG, DXF, IFC4, SH3D, GLB, OBJ, STL, STEP (cartes et boîtiers), CSV NetBox, partage WhatsApp
 - Le DWG et le SKP sont des formats propriétaires : passer par DXF ou IFC
 
 ## Outils et annotations
@@ -33,6 +57,10 @@ Les annotations du plan (terrain, réseaux, notes, photos, état des murs, zones
 - `js/struct.js`, `js/solids.js` : murs courbes, escaliers, poutres, mobilier et volumes 3D
 - `js/io.js` : tous les imports et exports
 - `js/fluide.js` : formules d’eau, d’évacuation, de chaleur, d’air et de pluie, sans lien avec l’écran, contrôlées par `tests/`
+- `js/reseaux.js`, `js/pages/murs.js` : réseaux cachés, conflits entre métiers, couches, chronologie, photo de mur et réalité augmentée
+- `js/pages/partage.js`, `js/coffre.js`, `js/pair.js`, `js/comparer.js` : fichier chiffré, lecture seule et remarques, liaison directe entre deux appareils, comparaison de versions, codes QR, carnet de la maison
+- `js/niveau.js` : mode Simple ou Expert
+- `js/laser.js` : télémètres Bluetooth
 - `js/fluplan.js` : les mêmes calculs appliqués au plan (tracés, débits, pertes par pièce)
 - `js/data/normes.js`, `js/conform.js` : textes et contrôles automatiques
 - `js/data/diy.js` : mode Système D et services auto-hébergés
@@ -59,12 +87,12 @@ Les prix sont indicatifs. Les études électriques doivent être validées par u
 - `js/safe.js` vérifie tout projet ou toute baie avant utilisation (clés, nombres, textes, images, types). Un nouveau champ du projet doit y être ajouté, sinon il est retiré au chargement.
 - Une politique de sécurité du contenu (dans `index.html`) interdit les scripts étrangers au site et tout envoi vers un autre domaine.
 - Le site refuse de s'afficher dans une autre page. La taille des fichiers importés est limitée.
-- Les bibliothèques sont hébergées dans `vendor/` : jsPDF 4.2.1, PDF.js 4.10.38, three.js r170, fflate, dxf-parser, web-ifc, svg2pdf. Contrôlez-les de temps en temps avec `npm audit`.
+- Les bibliothèques sont hébergées dans `vendor/` : jsPDF 4.2.1, PDF.js 4.10.38, three.js r170, qrcode.js, jsQR (Apache 2.0), fflate, dxf-parser, web-ifc, svg2pdf. Contrôlez-les de temps en temps avec `npm audit`.
 
 Pour signaler une faille, utilisez l'onglet Security du dépôt plutôt qu'un ticket public.
 
 ## Électronique
 
-`#/electro` va du schéma à la carte : `js/symtron.js` (composants, montages types), `js/spice.js` (simulation), `js/fp.js` (empreintes), `js/pcb.js` (placement, routage, contrôle, Gerber, KiCad), `js/pcbview.js` (dessin et 3D), `js/fiche.js` (fiche technique A4), `js/pages/electro.js` (pages).
+`#/electro` va du schéma à la carte : `js/symtron.js` (composants, montages types), `js/spice.js` (simulation), `js/fp.js` (empreintes), `js/pcb.js` (placement, routage, contrôle, Gerber, KiCad), `js/pcbview.js` (dessin et 3D), `js/fiche.js` (fiche technique A4), `js/pages/electro.js` et `electro2.js` (pages), `js/montages.js` (bibliothèque de circuits), `js/scope.js` (oscilloscope), `js/firmware.js` (programmes Arduino et ESPHome), `js/boitier.js` et `js/step.js` (boîtier, STL et STEP).
 
-Limites : modèles de simulation simplifiés, empreintes à vérifier avec la fiche du fabricant, pas d'export STEP. Les fichiers Gerber et KiCad n'ont été relus que par les outils du site.
+Limites : modèles de simulation simplifiés, empreintes à vérifier avec la fiche du fabricant. En STEP et dans le boîtier, les composants sont des volumes simples. Les fichiers Gerber et KiCad n'ont été relus que par les outils du site.
