@@ -13,8 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # ce dépôt utilise des empreintes SHA-256, que l'action de copie habituelle ne sait pas lire
+      - name: Copier le dépôt
+        run: git clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY" . && git fetch --quiet --depth 1 origin "$GITHUB_REF" && git checkout --quiet FETCH_HEAD
+      - uses: actions/setup-node@v6
         with: { node-version: 22 }
       - run: node --test tests/*.test.mjs
       - name: La liste hors ligne est à jour
@@ -33,8 +35,10 @@ jobs:
           - { profil: android, moteur: chromium }
           - { profil: ancien, moteur: chromium }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # ce dépôt utilise des empreintes SHA-256, que l'action de copie habituelle ne sait pas lire
+      - name: Copier le dépôt
+        run: git clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY" . && git fetch --quiet --depth 1 origin "$GITHUB_REF" && git checkout --quiet FETCH_HEAD
+      - uses: actions/setup-node@v6
         with: { node-version: 22 }
       - run: npm install --no-save --no-package-lock playwright@1.63.0
       - run: npx playwright install --with-deps ${{ matrix.moteur }}
