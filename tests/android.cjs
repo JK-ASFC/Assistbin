@@ -10,6 +10,10 @@ const verifie = (ok, t) => {console.log((ok ? 'ok   ' : 'RATÉ ') + t); if (!ok)
   await p.evaluate(() => document.querySelector('[data-demo]').click()); await p.waitForFunction(() => location.hash === '#/parcours', null, {timeout:90000}); await dors(1500); photo('2-parcours');
   for (const h of ['plan', 'elec', 'fluide/outils/radiateurs', 'electro/montages', 'rack', 'budget']) {await p.evaluate(h => {location.hash = '#/' + h}, h); await dors(1500); const r = await p.evaluate(() => ({d: document.documentElement.scrollWidth - innerWidth, n: document.querySelector('#main').innerText.length})); verifie(r.d <= 1 && r.n > 60, 'page ' + h)} photo('3-budget');
   await p.evaluate(() => {location.hash = '#/plan'}); await dors(1500); photo('4-plan');
+  /* la page ne passe ni sous l'heure ni sous la barre du bas */
+  const [, hp] = sh('adb shell wm size').match(/(\d+x\d+)\s*$/)[1].split('x').map(Number), hv = await p.evaluate(() => innerHeight * devicePixelRatio); console.log(`écran ${hp} px, page ${Math.round(hv)} px`); verifie(hv < hp - 60 && hv > hp * .8, 'la page laisse la place aux barres du téléphone');
+  /* projet reçu d'une autre application */
+  await p.evaluate(async () => {const {S} = await import('./js/store.js'), o = JSON.parse(JSON.stringify(S.p)); o.name = 'Reçu'; await assistbinOuvre(btoa(unescape(encodeURIComponent(JSON.stringify(o)))))}); await dors(1500); verifie(await p.evaluate(async () => (await import('./js/store.js')).S.p.name) === 'Reçu', 'un projet reçu s’ouvre');
   /* un fichier créé par la page arrive dans Téléchargements */
   await p.evaluate(async () => {(await import('./js/util.js')).download('essai été.json', JSON.stringify({essai: 'é'.repeat(900000)}))}); await dors(6000); photo('5-fichier'); const l = sh('adb shell ls -l /sdcard/Download/Assistbin/').trim(); console.log(l); verifie(/essai/.test(l) && /18000\d\d/.test(l), 'fichier enregistré en entier'); sh('adb shell input keyevent 4'); await dors(1000);
   /* retour : la page précédente, pas la sortie */
