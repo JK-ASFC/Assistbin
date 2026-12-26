@@ -1,4 +1,4 @@
-import {btBom} from './pages/reseau-bt.js';import {S} from './store.js';
+import {pipesBom} from './fluplan.js';import {btBom} from './pages/reseau-bt.js';import {S} from './store.js';
 import {chain,trip,setCircuits} from './routes.js';import {C,CAT,PANEL,DEVICES,WIRE,byType,PDATE} from './data/catalog.js';
 import {T,ROOMS,OUT,OPEN,segs,isIn,roomAt,outer,items,addItem,cable,lvlOf,sees,fovPoly,camSpec,reach} from './plan.js';
 import {inPoly,center,area,perim,dist,sum,segDist,slug,bbox,num} from './util.js';
@@ -163,6 +163,7 @@ export function bom(trade){const L=[],m=new Map();
   for(const k in S.p.extra){const p=C[k];if(p&&p.trade===trade){const e=m.get(k);if(e)e.qty+=S.p.extra[k];else m.set(k,line(k,p.b+' '+p.n,S.p.extra[k],'u',p.price,trade,'Accessoires'))}}
   if(trade==='video'&&items('video').length){const v=videoStats(),n=Object.keys(S.p.extra).map(k=>C[k]).find(p=>p?.type==='nvr');const free=(n?.n.match(/\((\d+) To\)/)||[])[1]||0;if(n&&n.id!=='nvr-axis-camera-station-s3008'&&v.to>free&&!Object.keys(S.p.extra).some(k=>C[k]?.type==='disque')){const d=byType('disque').sort((a,b)=>a.to-b.to).find(d=>d.to>=v.to)||byType('disque').sort((a,b)=>b.to-a.to)[0];L.push(line(d.id,`${d.b} ${d.n}`,Math.max(1,Math.ceil(v.to/d.to)),'u',d.price,trade,'Enregistrement'))}
     if(v.poe&&!(n&&n.ports>=v.poe))L.push(line('sw-poe','Switch PoE pour les caméras ('+Math.ceil((v.poe+1)/8)*8+' ports)',1,'u',v.poe>7?230:110,trade,'Enregistrement'))}
+  if(trade==='fluide'&&items('fluide').length)L.push(...pipesBom());
   return[...m.values(),...L]}
 export const PN={d2:'disjoncteur 2 A',d10:'disjoncteur 10 A',d16:'disjoncteur 16 A',d20:'disjoncteur 20 A',d32:'disjoncteur 32 A',d40:'disjoncteur 40 A',idAC40:'inter. différentiel 40 A type AC',idA40:'inter. différentiel 40 A type A',idA63:'inter. différentiel 63 A type A',idF40:'inter. différentiel 40 A type F',idF63:'inter. différentiel 63 A type F',dd16A:'disjoncteur différentiel 16 A type A',dd20A:'disjoncteur différentiel 20 A type A',dd40A:'protection différentielle dédiée 40 A type A',ct:'contacteur jour/nuit 25 A',tl:'télérupteur',spd:'parafoudre type 2',sonnerie:'transformateur de sonnerie',cpt:'mesure des consommations'};
 export const total=L=>sum(L,x=>x.qty*x.pu);

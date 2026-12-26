@@ -1,8 +1,8 @@
 /* Métiers retenus pour le projet : seuls ceux-là comptent dans le menu, le budget et les contrôles.
    S.p.scope vaut null (tout) ou la liste des clés choisies. Rien n'est effacé quand un métier est retiré. */
 import {S,save} from './store.js';import {$,$$,ic,modal,toast} from './util.js';
-export const MET={video:['Vidéosurveillance','video'],alarme:['Alarme','alarme'],elec:['Électricité','elec'],cinema:['Home cinéma','cinema'],rack:['Baie serveur','rack'],ha:['Domotique','ha'],systemd:['Système D','dtool'],bati:['Bâtiment : escaliers, aération','plan'],electro:['Électronique','elecn']};
-const ALL=Object.keys(MET),BUD=ALL.slice(0,6);
+export const MET={video:['Vidéosurveillance','video'],alarme:['Alarme','alarme'],elec:['Électricité','elec'],cinema:['Home cinéma','cinema'],rack:['Baie serveur','rack'],ha:['Domotique','ha'],fluide:['Fluides : eau, chauffage, clim, air','fluide'],systemd:['Système D','dtool'],bati:['Bâtiment : escaliers, aération','plan'],electro:['Électronique','elecn']};
+const ALL=Object.keys(MET),BUD=ALL.slice(0,7);
 export const active=k=>!S.p.scope||S.p.scope.includes(k);
 const LAST='assistbin-metiers',st=(w,k,v)=>{try{return v===undefined?w().getItem(k):(w().setItem(k,v),null)}catch{return null}},loc=()=>localStorage;
 const last=()=>{try{const L=JSON.parse(st(loc,LAST));return Array.isArray(L)?ALL.filter(k=>L.includes(k)):[]}catch{return[]}};

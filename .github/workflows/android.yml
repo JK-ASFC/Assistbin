@@ -1,0 +1,72 @@
+name: Application Android
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      # ce dépôt utilise des empreintes SHA-256, que l'action de copie habituelle ne sait pas lire
+      - name: Copier le dépôt
+        run: git clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY" . && git fetch --quiet --depth 1 origin "$GITHUB_REF" && git checkout --quiet FETCH_HEAD
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.11.1 }
+      - uses: actions/setup-node@v6
+        with: { node-version: 22 }
+      # sans clé personnelle, la même clé d'essai est gardée d'une construction à l'autre
+      - name: Clé d'essai
+        uses: actions/cache@v4
+        with: { path: ~/.android/debug.keystore, key: cle-essai-1 }
+      - name: Construire
+        env:
+          NUMERO: ${{ github.run_number }}
+          CLE_BASE64: ${{ secrets.ANDROID_CLE_BASE64 }}
+          CLE_MOT_DE_PASSE: ${{ secrets.ANDROID_CLE_MOT_DE_PASSE }}
+          CLE_ALIAS: ${{ secrets.ANDROID_CLE_ALIAS || 'assistbin' }}
+        run: |
+          mkdir -p ~/.android
+          [ -f ~/.android/debug.keystore ] || keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          if [ -n "$CLE_BASE64" ]; then echo "$CLE_BASE64" | base64 -d > "$RUNNER_TEMP/cle.jks"; export CLE_FICHIER="$RUNNER_TEMP/cle.jks"; fi
+          cd android && gradle --no-daemon assembleRelease assembleDebug lintVitalRelease
+          cp app/build/outputs/apk/release/app-release.apk ../assistbin.apk
+          "$ANDROID_HOME"/build-tools/35.0.0/apksigner verify --print-certs ../assistbin.apk; ls -l ../assistbin.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: assistbin-android, path: assistbin.apk, if-no-files-found: error }
+      - name: Autoriser l'émulateur rapide
+        run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install android
+      - name: Essayer sur un téléphone virtuel
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
+          script: adb install -r android/app/build/outputs/apk/debug/app-debug.apk && node tests/android.cjs captures
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: captures-android, path: captures }
+  publier:
+    if: github.ref == 'refs/heads/main'
+    needs: construire
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with: { name: assistbin-android }
+      - name: Publier l'application
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "android-${{ github.run_number }}" assistbin.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "Assistbin pour Android, version 1.${{ github.run_number }}" --notes "Téléchargez assistbin.apk sur le téléphone, ouvrez-le, puis autorisez l'installation. Tout le site est dans l'application, sans Internet."

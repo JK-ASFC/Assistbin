@@ -2,7 +2,7 @@
    doc = {f:[{id,name,it:[{id,s,x,y,r,m,name,value,…}],w:[{id,p:[x,y,…]}]}],cur}   grille de 10 */
 import {$,$$,esc,ic,uid,toast,clamp} from './util.js';import {S,snap,changed,save,undo} from './store.js';import {prim} from './draw.js';
 export const G=10,W=1120,H=780;
-const rot=(x,y,i)=>{if(i.m)x=-x;for(let k=0;k<(i.r||0)%4;k++)[x,y]=[-y,x];return[x+i.x,y+i.y]};
+export const rot=(x,y,i)=>{if(i.m)x=-x;for(let k=0;k<(i.r||0)%4;k++)[x,y]=[-y,x];return[x+i.x,y+i.y]};
 export const symOf=(lib,i)=>typeof lib==='function'?lib(i):lib[i.s];
 export const pins=(lib,i)=>(symOf(lib,i)?.p||[]).map((p,k)=>{const[x,y]=rot(p[0],p[1],i);return{x,y,n:p[2]??String(k+1),k}});
 /* primitives d'un symbole, en coordonnées de la feuille */
