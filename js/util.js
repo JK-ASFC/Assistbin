@@ -19,7 +19,7 @@ export function modal(html,cls=''){
 export function ask(title,text,ok='Confirmer'){return new Promise(r=>{
   const d=modal(`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="row end"><button class="btn" data-close>Annuler</button><button class="btn pri" data-ok>${esc(ok)}</button></div>`,'sm');
   let v=false;$('[data-ok]',d).onclick=()=>{v=true;d.close()};d.addEventListener('close',()=>r(v))})}
-export function download(name,data,type='application/json'){const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)}
+export function download(name,data,type='application/json'){if(window.AssistbinNatif){const b=data instanceof Blob?data:new Blob([data],{type});import('./natif.js').then(m=>m.envoyer(name,b.type?b:new Blob([b],{type:name.endsWith('.pdf')?'application/pdf':'application/octet-stream'})));return}const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)}
 
 /* ---------- géométrie (cm) ---------- */
 export const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);

@@ -1,0 +1,42 @@
+plugins { id 'com.android.application' }
+
+// Le site complet est copié dans l'application : elle marche sans Internet.
+def siteDir = layout.buildDirectory.dir('site')
+tasks.register('copierSite', Sync) {
+    from(rootProject.file('..')) {
+        include 'index.html', 'manifest.webmanifest', 'js/**', 'css/**', 'fonts/**', 'vendor/**', 'img/**'
+        into 'site'
+    }
+    into siteDir
+}
+
+// Clé de signature : fournie par les variables d'environnement, jamais dans le dépôt.
+def cle = System.getenv('CLE_FICHIER')
+
+android {
+    namespace 'io.github.jkasfc.assistbin'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'io.github.jkasfc.assistbin'
+        minSdk 24
+        targetSdk 35
+        versionCode((System.getenv('NUMERO') ?: '1') as int)
+        versionName "1.${System.getenv('NUMERO') ?: '0'}"
+    }
+    signingConfigs {
+        if (cle) publication {
+            storeFile file(cle)
+            storePassword System.getenv('CLE_MOT_DE_PASSE')
+            keyAlias System.getenv('CLE_ALIAS')
+            keyPassword System.getenv('CLE_MOT_DE_PASSE')
+        }
+    }
+    buildTypes {
+        release { signingConfig cle ? signingConfigs.publication : signingConfigs.debug }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets { main { assets.srcDir siteDir } }
+    buildFeatures { buildConfig true }
+}
+tasks.named('preBuild') { dependsOn 'copierSite' }
+dependencies { implementation 'androidx.webkit:webkit:1.12.1'; implementation 'androidx.core:core:1.15.0' }

@@ -115,7 +115,7 @@ export async function pdf(pages,{fmt='a4'}={}){await lib();const{jsPDF}=window.j
 export const legend=(l,trades)=>{const m={};trades.flatMap(t=>items(t,l)).forEach(i=>{const k=i.type+(i.pid||'')+(i.fov||'');m[k]=m[k]||{i,n:0};m[k].n++});return Object.values(m).map(({i,n})=>[T[i.type][0],C[i.pid]?C[i.pid].b+' '+C[i.pid].n+(lensName(i)?', '+lensName(i):''):'',String(n)])};
 export const bomTable=L=>L.map(x=>[x.name,num(x.qty)+(x.unit==='u'?'':' '+x.unit),x.nop?'à saisir':eur(x.pu),x.nop?'':eur(x.qty*x.pu)]);
 export const BC=[['Désignation',.55],['Quantité',.13,1],['Prix unitaire',.16,1],['Total',.16,1]];
-export async function share(blob,name,text){const f=new File([blob],name,{type:blob.type});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:name,text});return}catch(e){if(e.name==='AbortError')return}}download(name,blob);open('https://wa.me/?text='+encodeURIComponent(text+' (fichier téléchargé, à joindre au message)'),'_blank','noopener,noreferrer');toast('Fichier téléchargé : joignez-le dans la conversation WhatsApp.')}
+export async function share(blob,name,text){if(window.AssistbinNatif)return(await import('./natif.js')).envoyer(name,blob,true);const f=new File([blob],name,{type:blob.type});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:name,text});return}catch(e){if(e.name==='AbortError')return}}download(name,blob);open('https://wa.me/?text='+encodeURIComponent(text+' (fichier téléchargé, à joindre au message)'),'_blank','noopener,noreferrer');toast('Fichier téléchargé : joignez-le dans la conversation WhatsApp.')}
 
 /* ================= fenêtre d'export ================= */
 /* o : {title, slug, trades?, pages(fmt,scale)->pages, svg()->Element|string, extra:[[id,label,fn]]} */

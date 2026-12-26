@@ -1,0 +1,10 @@
+<resources>
+    <color name="marine">#17263c</color>
+    <style name="Theme.Assistbin" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/marine</item>
+        <item name="android:colorPrimary">@color/marine</item>
+        <item name="android:colorAccent">#2553c9</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

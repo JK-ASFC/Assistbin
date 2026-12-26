@@ -1,0 +1,21 @@
+/* Essaie l'application installée sur un téléphone virtuel. Usage : node tests/android.cjs dossier-des-captures */
+const {_android} = require('playwright'), {execSync} = require('child_process'), fs = require('fs');
+const PKG = 'io.github.jkasfc.assistbin', dir = process.argv[2] || '.', sh = c => execSync(c, {encoding:'utf8', maxBuffer:5e7}), dors = ms => new Promise(r => setTimeout(r, ms));
+const verifie = (ok, t) => {console.log((ok ? 'ok   ' : 'RATÉ ') + t); if (!ok) process.exitCode = 1};
+(async () => {
+  fs.mkdirSync(dir, {recursive:true}); sh('adb logcat -c'); const photo = n => fs.writeFileSync(`${dir}/${n}.png`, execSync('adb exec-out screencap -p', {maxBuffer:5e7}));
+  sh('adb shell svc wifi disable'); sh('adb shell svc data disable');
+  const [tel] = await _android.devices(); tel.setDefaultTimeout(90000); sh(`adb shell am start -W -n ${PKG}/.MainActivity`);
+  const wv = await tel.webView({pkg:PKG}), p = await wv.page(), E = []; p.on('pageerror', e => E.push(e.message)); await p.waitForSelector('[data-demo]', {timeout:90000}); photo('1-accueil'); verifie(true, 'l’application s’ouvre sans Internet');
+  await p.evaluate(() => document.querySelector('[data-demo]').click()); await p.waitForFunction(() => location.hash === '#/parcours', null, {timeout:90000}); await dors(1500); photo('2-parcours');
+  for (const h of ['plan', 'elec', 'fluide/outils/radiateurs', 'electro/montages', 'rack', 'budget']) {await p.evaluate(h => {location.hash = '#/' + h}, h); await dors(1500); const r = await p.evaluate(() => ({d: document.documentElement.scrollWidth - innerWidth, n: document.querySelector('#main').innerText.length})); verifie(r.d <= 1 && r.n > 60, 'page ' + h)} photo('3-budget');
+  await p.evaluate(() => {location.hash = '#/plan'}); await dors(1500); photo('4-plan');
+  /* un fichier créé par la page arrive dans Téléchargements */
+  await p.evaluate(async () => {(await import('./js/util.js')).download('essai été.json', JSON.stringify({essai: 'é'.repeat(900000)}))}); await dors(6000); photo('5-fichier'); const l = sh('adb shell ls -l /sdcard/Download/Assistbin/').trim(); console.log(l); verifie(/essai/.test(l) && /18000\d\d/.test(l), 'fichier enregistré en entier'); sh('adb shell input keyevent 4'); await dors(1000);
+  /* retour : la page précédente, pas la sortie */
+  const avant = await p.evaluate(() => location.hash); await p.evaluate(() => {location.hash = '#/normes'}); await dors(800); sh('adb shell input keyevent 4'); await dors(1500); verifie(await p.evaluate(() => location.hash) === avant, 'le bouton retour revient à la page précédente');
+  /* lien ou code QR du site */
+  sh(`adb shell "am start -W -a android.intent.action.VIEW -d 'https://jk-asfc.github.io/Assistbin/#/glossaire' ${PKG}"`); await dors(2000); verifie(/glossaire/.test(await p.evaluate(() => location.hash)), 'un lien du site s’ouvre dans l’application');
+  verifie(await p.evaluate(() => !!AssistbinNatif.ble && isSecureContext && !!navigator.mediaDevices), 'caméra et Bluetooth accessibles à la page');
+  const J = sh('adb logcat -d -s Assistbin:E AndroidRuntime:E').split('\n').filter(x => /page :|FATAL/.test(x)); verifie(!J.length && !E.length, 'aucune erreur ' + [...J, ...E].join('\n').slice(0, 1500)); await tel.close(); process.exit();
+})().catch(e => {console.error(e); try {console.log(sh('adb logcat -d -t 200'))} catch {} process.exit(1)});
