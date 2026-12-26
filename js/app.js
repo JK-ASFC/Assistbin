@@ -36,3 +36,4 @@ addEventListener('keydown',async e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCas
 
 if('serviceWorker'in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)))navigator.serviceWorker.register('sw.js').catch(e=>console.warn('Mode hors ligne indisponible',e));
 addEventListener('offline',()=>toast('Hors ligne : Assistbin continue de fonctionner.'));
+window.assistbinPret=true;

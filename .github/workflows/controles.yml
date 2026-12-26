@@ -1,0 +1,41 @@
+name: Contrôles
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: controles-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  calculs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node --test tests/*.test.mjs
+      - name: La liste hors ligne est à jour
+        run: python3 tools/hors-ligne.py && git diff --exit-code sw.js
+  navigateurs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { profil: chromium, moteur: chromium }
+          - { profil: firefox, moteur: firefox }
+          - { profil: webkit, moteur: webkit }
+          - { profil: iphone, moteur: webkit }
+          - { profil: android, moteur: chromium }
+          - { profil: ancien, moteur: chromium }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-package-lock playwright@1.63.0
+      - run: npx playwright install --with-deps ${{ matrix.moteur }}
+      - run: node tests/navigateurs.cjs ${{ matrix.profil }}
