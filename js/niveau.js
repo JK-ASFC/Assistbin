@@ -2,10 +2,10 @@
 const K='assistbin-niveau';const read=()=>{try{return localStorage.getItem(K)}catch{return null}};
 let v=read()==='simple'?'simple':'expert';
 export const simple=()=>v==='simple';
-export function setNiveau(x){v=x==='simple'?'simple':'expert';try{localStorage.setItem(K,v)}catch{}document.body.dataset.niv=v;dispatchEvent(new Event('niveau'))}
+export function setNiveau(x){v=x==='simple'?'simple':'expert';try{localStorage.setItem(K,v)}catch{}document.body.dataset.affichage=v;dispatchEvent(new Event('niveau'))}
 /* outils gardés en mode Simple, onglet par onglet */
 export const BASE={plan:'surfaces passages soleil travaux',video:'kits objectifs note affiche budgetmax mots etapes depannage',alarme:'intrusion zones urgence animaux piles tests',elec:'brancher defaut mots kits eclairage hauteurs achats recharge',cinema:'salon vue projecteur hdmi reglages',rack:'onduleur bruit cout qr',ha:'createur simulateur piles chauffage boutons',systemd:'inventaire telephone interdits fin-de-vie',normes:'location urbanisme aides escaliers courriers',budget:'devis depenses planning aides possession conso',electro:'couleurs ohm led pile allumage',fluide:'ballon radiateurs clim vmc fuite pluie entretien-fluides',bati:'calepinage peinture cloison cuisine sdb avant-apres'};
 export const keep=(tab,id)=>!simple()||BASE[tab]?.split(' ').includes(id);
 /* onglets et pages masqués en mode Simple */
 export const HIDE=['electro','systemd'],SUB=['res','sch','arm','cab','bilan','compat','net','heberger','simu','carte','fab','bib','fiche'];
-document.body.dataset.niv=v;
+document.body.dataset.affichage=v;
