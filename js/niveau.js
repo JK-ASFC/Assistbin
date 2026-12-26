@@ -7,5 +7,5 @@ export function setNiveau(x){v=x==='simple'?'simple':'expert';try{localStorage.s
 export const BASE={plan:'surfaces passages soleil travaux',video:'kits objectifs note affiche budgetmax mots etapes depannage',alarme:'intrusion zones urgence animaux piles tests',elec:'brancher defaut mots kits eclairage hauteurs achats recharge',cinema:'salon vue projecteur hdmi reglages',rack:'onduleur bruit cout qr',ha:'createur simulateur piles chauffage boutons',systemd:'inventaire telephone interdits fin-de-vie',normes:'location urbanisme aides escaliers courriers',budget:'devis depenses planning aides possession conso',electro:'couleurs ohm led pile allumage',fluide:'ballon radiateurs clim vmc fuite pluie entretien-fluides',bati:'calepinage peinture cloison cuisine sdb avant-apres'};
 export const keep=(tab,id)=>!simple()||BASE[tab]?.split(' ').includes(id);
 /* onglets et pages masqués en mode Simple */
-export const HIDE=['electro','systemd'],SUB=['res','sch','arm','cab','bilan','compat','net','heberger','simu','carte','fab','bib','fiche'];
+export const HIDE=['electro','systemd'],SUB=['res','sch','arm','cab','bilan','compat','net','heberger','simu','carte','fab','bib','fiche','prog'];
 document.body.dataset.affichage=v;
