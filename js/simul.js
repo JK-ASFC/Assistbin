@@ -15,6 +15,10 @@ export function graphe(){const N=rooms(),id=new Map(N.map((r,i)=>[r.id,i])),E=N.
 export function plusCourt(E,src,cout){const D=E.map(()=>Infinity),V=new Set();for(const[i,d]of src)D[i]=Math.min(D[i],d);for(;;){let u=-1;D.forEach((d,i)=>{if(!V.has(i)&&d<Infinity&&(u<0||d<D[u]))u=i});if(u<0)return D;V.add(u);for(const e of E[u]){const d=D[u]+cout(e,u);if(d<D[e.v])D[e.v]=d}}}
 /* feu : minutes avant que la fumée gagne chaque pièce ; sortie : secondes, sans traverser une pièce déjà enfumée */
 export function feu({i,porte,alerte,vit,ferme}){const g=graphe(),F=plusCourt(g.E,[[i,0]],e=>e.t==='escalier'?porte*.5:ferme?porte*4:porte),sec=(m,t)=>m/(t==='escalier'?vit*.6:vit);const R=g.N.map((r,k)=>{/* on part de la pièce k après l'alerte, chaque pièce doit être libre au passage */const T=g.E.map(()=>Infinity),V=new Set();T[k]=alerte;if(alerte/60>=F[k]&&k!==i)T[k]=Infinity;for(;;){let u=-1;T.forEach((d,j)=>{if(!V.has(j)&&d<Infinity&&(u<0||d<T[u]))u=j});if(u<0)break;V.add(u);for(const e of g.E[u]){const d=T[u]+sec(e.m,e.t);if(d/60<F[e.v]&&d<T[e.v])T[e.v]=d}}let s=Infinity;for(const o of g.out)s=Math.min(s,T[o.i]+o.m/vit);return{r,fumee:F[k],sortie:s}});return{R,g}}
+/* mur de soutènement en L : H hauteur retenue m, B semelle m, e épaisseur m, phi angle du sol °, g masse volumique kN/m³, s surcharge kN/m² */
+export function soutien({H,B,e,phi,g,s=0,eau=false}){const Ka=Math.tan((45-phi/2)*Math.PI/180)**2,P1=.5*Ka*(eau?g-10:g)*H*H,P2=Ka*s*H,P3=eau?.5*10*H*H:0,Mr=(P1+P3)*H/3+P2*H/2,Wm=25*e*H,Ws=25*e*B,b=Math.max(0,B*.7-e),Wt=g*b*H,V=Wm+Ws+Wt,Ms=Wm*(B*.3+e/2)+Ws*B/2+Wt*(B-b/2),P=P1+P2+P3,x=(Ms-Mr)/V,ex=Math.abs(B/2-x),q=x<=0?Infinity:ex<=B/6?V/B*(1+6*ex/B):2*V/(3*Math.max(.001,B/2-ex));return{P,Mr,Ms,V,ren:Ms/Mr,gli:V*Math.tan(phi*2/3*Math.PI/180)/P,q}}
+/* console encastrée : L m, q kN/m, P kN au bout */
+export const porteAFaux=({L,q,P=0,E,I,W})=>{const EI=E*1e6*I*1e-8,M=q*L*L/2+P*L;return{M,s:M*1000/W,f:(q*L**4/8+P*L**3/3)/EI*1000}};
 /* vent : pression dynamique en N/m² */
 export const vent=(kmh)=>.5*1.225*(kmh/3.6)**2;
 /* refroidissement sans chauffage : heures pour passer sous une température. H W/K, C Wh/K */
