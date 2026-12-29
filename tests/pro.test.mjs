@@ -1,0 +1,24 @@
+/* Outils d'entreprise, de résidence et d'immeuble : cas dont la réponse est connue */
+import './_dom.mjs';import test from 'node:test';import assert from 'node:assert/strict';
+const {TOOLS,vals,loadTools}=await import('../js/outils.js'),{S,blank}=await import('../js/store.js'),{demo}=await import('../js/plan.js');S.p=blank();demo(S.p);await loadTools();
+const {PRO}=await import('../js/tools/pro.js'),get=(t,i)=>TOOLS[t].find(x=>x.id===i),R=async(t,i,v={})=>{const T=get(t,i);assert.ok(T,t+'/'+i);return(await T.r({...vals(T),...v},{put(){},again(){}})).filter(Boolean)},K=(B,n)=>{const r=B.filter(b=>b[0]==='kv').flatMap(b=>b[1].filter(Boolean)).find(x=>x[0].startsWith(n));assert.ok(r,n);return r};
+test('chaque outil est enregistré une seule fois, même chargé deux fois',async()=>{await loadTools();for(const t in TOOLS){const I=TOOLS[t].map(x=>x.id);assert.equal(new Set(I).size,I.length,t)}assert.ok(get('elec','tgbt')&&get('bati','faux-plafond'))});
+test('aucun calcul cassé, aux valeurs de départ, à zéro, au minimum et au maximum',async()=>{const bad=[];for(const t in PRO){const src=PRO[t].toString(),ids=[...src.matchAll(/tool\('\w+','([\w-]+)'/g)].map(m=>m[1]);assert.ok(ids.length>=2);for(const i of ids){const T=get(t,i),d=vals(T),V=[{}];for(const w of[3,4]){const o={};for(const f of T.f)if(f[0]==='n')o[f[1]]=f[w+1-0];V.push(o)}const L=T.f.filter(f=>f[0]==='l');if(L.length)V.push(Object.fromEntries(L.map(f=>[f[1],[]])),Object.fromEntries(L.map(f=>[f[1],[{}]])));for(const f of T.f)if(f[0]==='s')for(const k in f[3])V.push({[f[1]]:k});for(const f of T.f)if(f[0]==='c')V.push({[f[1]]:!d[f[1]]});for(const v of V){let x;try{x=JSON.stringify(await R(t,i,v),(k,q)=>typeof q==='number'&&!Number.isFinite(q)?'NaN':q)}catch(e){bad.push(i+' '+e.message+JSON.stringify(v).slice(0,90));continue}if(/NaN|undefined|Infinity|∞/.test(x))bad.push(i+' '+JSON.stringify(v).slice(0,90)+' '+x.match(/.{50}(NaN|undefined|Infinity|∞)/)?.[0])}}}assert.deepEqual(bad,[])});
+test('règles lues à la source',async()=>{
+ assert.equal((await R('fluide','desenfumage',{s:300,b:false}))[0][0],'g');assert.equal((await R('fluide','desenfumage',{s:301,b:false}))[0][0],'w');assert.equal((await R('fluide','desenfumage',{s:101,b:true}))[0][0],'w');
+ const a=async v=>K(await R('alarme','ssi',v),'Équipement')[1];assert.match(await a({p:50,i:false}),/aucune/);assert.match(await a({p:50,i:true}),/type 4/);assert.match(await a({p:51,i:false}),/type 4/);assert.match(await a({p:51,i:true}),/type 3/);assert.match(await a({p:701,i:false}),/type 3/);assert.equal(K(await R('alarme','ssi',{s:900,n:2}),'Extincteurs')[1],5);assert.equal(K(await R('alarme','ssi',{s:300,n:4}),'Extincteurs')[1],4);
+ assert.match(K(await R('ha','gtb',{k:70,n:false}),'Gestion')[1],/non/);assert.match(K(await R('ha','gtb',{k:71,n:false}),'Gestion')[1],/2030/);assert.match(K(await R('ha','gtb',{k:291,n:false}),'Gestion')[1],/2025/);assert.match(K(await R('ha','gtb',{s:999}),'Réduction')[1],/non/);
+ assert.equal(K(await R('fluide','air-travail',{L:[{n:'a',t:'Bureau, sans effort physique',p:10,v:150}]}),'Air neuf')[1],'250 m³/h');
+ assert.equal((await R('video','lieu-pro',{pa:true}))[0][0],'w');assert.equal((await R('video','lieu-pro',{}))[0][0],'g');
+ assert.equal((await R('alarme','acces',{L:[{n:'x',v:'Gâche à émission',q:1,p:10,i:true}]}))[0][0],'w')});
+test('tableau général : prises 16 A, moteur avec marge, câble suffisant',async()=>{const T=(await R('elec','tgbt')).find(b=>b[0]==='tbl')[2],g=n=>T.find(r=>r[0].startsWith(n));assert.equal(g('Prises')[4],'16 A');assert.ok(parseFloat(g('Ascenseur')[4])>=1.4*parseFloat(g('Ascenseur')[3]));assert.ok(parseFloat(g('Ascenseur')[5].split('G')[1].replace(',','.'))>=1.5);assert.match(g('Désenfumage')[0],/sécurité/)});
+test('eau chaude collective : la puissance couvre toujours la journée',async()=>{for(const v of[0,1500,20000]){const B=await R('fluide','ecs-collective',{v}),l=parseFloat(K(B,'Eau chaude')[1].replace(/\s/g,'')),p=parseFloat(K(B,'Puissance')[1]);assert.ok(p*12>=l*1.163*50/1000*.95,v+' '+p)}});
+test('ordres de grandeur',async()=>{
+ assert.equal(K(await R('bati','beton',{L:[{n:'d',q:1,l:5,w:4,h:.1}],d:'350',p:0}),'Ciment')[1],'700 kg, 20 sacs de 35 kg');
+ const e=await R('bati','escalier',{h:280,g:28,v:17.5});assert.match(K(e,'Marches')[1],/^16 /);assert.equal(K(e,'Confort')[2],1);
+ assert.equal(K(await R('electro','aop',{m:'n',g:'11',r:'1k',b:'1M'}),'Bande')[1].replace(/\s/g,' ').slice(0,2),'90');
+ assert.match(K(await R('electro','accu',{c:'li',s:3,p:2,m:2600}),'Énergie')[1],/^56/);
+ const s=await R('video','sites',{L:[{n:'a',c:10,m:4,j:30,p:100,u:100}]});assert.match(K(s,'Disques')[1],/^13 To|^13,0/);
+ assert.match(K(await R('cinema','reunion',{d:6,u:'p'}),'Image')[1],/× 1 m/);
+ const c=await R('bati','couverture',{t:'mec',f:'2',l:10,w:8,p:100,d:0});assert.match(K(c,'Hauteur du')[1],/^4/);assert.match(K(c,'Surface')[1],/^113,1/)});
+test.after(()=>setTimeout(()=>process.exit(),50));

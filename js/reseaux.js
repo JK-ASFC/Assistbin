@@ -1,6 +1,6 @@
 /* Tous les réseaux du plan au même format, pour les couches, les conflits et la vue dans les murs.
    Un tronçon : {k couche, pts [{x,y}], z hauteur en cm, d diamètre en cm, n libellé} */
-import {S} from './store.js';import {items,T,COL,OPEN,structs,walls,lvlOf,roomAt,drawHouse,drawItem} from './plan.js';import {wired,route,powerLegs} from './routes.js';import * as FP from './fluplan.js';import {anns,ANN,murMap} from './ann.js';import {dist,segDist,num,bbox,esc,inPoly} from './util.js';import {rname} from './logic.js';
+import {S} from './store.js';import {items,T,COL,OPEN,structs,walls,lvlOf,roomAt,drawHouse,drawItem} from './plan.js';import {wired,route,powerLegs} from './routes.js';import * as FP from './fluplan.js';import {anns,ANN,murMap} from './ann.js';import {dist,segDist,num,bbox,esc,inPoly} from './util.js';import {rname} from './logic.js';import {dangers} from './dangers.js';
 export const CO={elec:['Câbles électriques','#b97a00'],rj:['Câbles réseau','#0b7a80'],ef:['Eau froide',FP.NET.ef[1]],ec:['Eau chaude',FP.NET.ec[1]],ev:['Évacuations',FP.NET.ev[1]],ch:['Chauffage',FP.NET.ch[1]],cl:['Climatisation',FP.NET.cl[1]],air:['Ventilation',FP.NET.air[1]],exi:['Réseaux existants repérés','#54637a']};
 export const EQ={video:'Vidéo',alarme:'Alarme',elec:'Électricité',ha:'Domotique',fluide:'Fluides',commun:'Tableau, baie, passages'};
 /* hauteurs de passage : plafond pour les câbles et l'air, sol pour l'eau et les évacuations */
@@ -24,6 +24,7 @@ export function conflits(){const o=[];for(const l of S.p.levels){if(!l.rooms.len
   /* gaine d'air : poutres, murs porteurs, câbles */
   const beams=structs(l).filter(e=>e.k==='poutre'),port=[...murMap(l)].filter(([,a])=>a.r==='porteur').map(([w])=>w);
   for(const g of N.filter(n=>n.k==='air'))for(let i=1;i<g.pts.length;i++){const a=g.pts[i-1],b=g.pts[i];for(const e of beams){const r=e.rot*Math.PI/180,c={x:e.x-Math.cos(r)*e.w/2,y:e.y-Math.sin(r)*e.w/2},d={x:e.x+Math.cos(r)*e.w/2,y:e.y+Math.sin(r)*e.w/2},p=X(a,b,c,d);if(p)add(0,'Gaine d’air à travers une poutre',`Gaine Ø ${Math.round(g.d*10)} mm : passez dessous ou contournez. Une poutre ne se perce pas.`,p)}for(const w of port){const p=X(a,b,w.a,w.b);if(p)add(0,'Gaine d’air à travers un mur porteur','Percement à faire valider avant travaux.',p)}}
+  dangers(l,N,add);
   /* croisements au sol : une évacuation passe d'abord */
   const ev=N.filter(n=>n.k==='ev'),bas=N.filter(n=>['ef','ec','ch'].includes(n.k));let nc=0,pc=null;for(const e of ev)for(const n of bas)for(let i=1;i<e.pts.length;i++)for(let j=1;j<n.pts.length;j++){const p=X(e.pts[i-1],e.pts[i],n.pts[j-1],n.pts[j]);if(p){nc++;pc=pc||p}}
   if(nc)add(1,'Tuyaux qui croisent une évacuation',`${nc} croisement${nc>1?'s':''} au sol. Posez l’évacuation en premier : elle a besoin de sa pente, les autres passent dessus ou dessous.`,pc);
