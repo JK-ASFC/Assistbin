@@ -168,3 +168,4 @@ body.ro #nav,body.ro #srch,body.ro #menu{display:none}.pz{margin-top:1.2rem}
 .fld select{min-width:0;overflow:hidden;text-overflow:ellipsis}.tf{overflow-x:clip}
 
 .arp{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.2rem 2rem;margin:1.2rem 0 .4rem;border-top:3px solid var(--archi);padding-top:1rem}.arp h2{font-size:1.1rem;margin:0 0 .4rem}.arp ul{margin:0;padding:0;list-style:none}.arp a{display:block;padding:.55rem 0;min-height:44px;border-bottom:1px solid var(--line)}.arm{list-style:none;margin:.6rem 0;padding:0;background:var(--pap);border:1px solid var(--line)}.arm li+li{border-top:1px solid var(--line)}.arm summary{display:flex;justify-content:space-between;gap:1rem;padding:.9rem 1rem;cursor:pointer}.arm summary span{color:var(--mut);white-space:nowrap}.arm details>:not(summary){margin-left:1rem;margin-right:1rem}.arm details[open]{padding-bottom:.8rem}
+.vues{align-items:center;flex-wrap:wrap}
