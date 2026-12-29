@@ -18,13 +18,17 @@ const verifie = (ok, t) => {console.log((ok ? 'ok   ' : 'RATÉ ') + t); if (!ok)
   await p.evaluate(async () => {(await import('./js/util.js')).download('essai été.json', JSON.stringify({essai: 'é'.repeat(900000)}))}); await dors(6000); photo('5-fichier'); const l = sh('adb shell ls -l /sdcard/Download/Assistbin/').trim(); console.log(l); verifie(/essai/.test(l) && /18000\d\d/.test(l), 'fichier enregistré en entier');
   /* si un lecteur de fichiers s'ouvre, on le ferme et on attend que l'application soit revenue devant */
   const devant = () => (sh('adb shell dumpsys window').match(/mCurrentFocus=.*/) || [''])[0].includes(PKG), calme = async () => {let n = 0; for (let i = 0; i < 60 && n < 8; i++) {if (devant()) n++; else {n = 0; sh('adb shell input keyevent 4')} await dors(500)} return n >= 8};
-  for (let i = 0; i < 20 && devant(); i++) await dors(500); verifie(await calme(), 'l’application revient devant après le fichier');
+  const lire = c => {try {return sh(c)} catch (e) {return String(e.message)}}, fenetres = () => 'fenêtres : ' + [...lire('adb shell dumpsys window').matchAll(/mCurrentFocus=.*|mFocusedApp=.*/g)].map(x => x[0]).join(' | ')
+    + '\nà l’écran : ' + [...lire('adb exec-out uiautomator dump /dev/tty').matchAll(/ text="([^"]+)"/g)].map(x => x[1]).slice(0, 25).join(' | ')
+    + '\ntouches : ' + (lire('adb shell dumpsys input').match(/FocusedApplications:[\s\S]{0,900}/) || [''])[0] + '\n' + lire('adb shell dumpsys input').split('\n').filter(x => /KeyEvent|ANR|unresponsive/i.test(x)).slice(-10).join('\n')
+    + '\njournal : ' + lire('adb logcat -d -v time').split('\n').filter(x => /ANR|not respond|ActivityTaskManager|Assistbin *\(/.test(x)).slice(-25).join('\n');
+  for (let i = 0; i < 20 && devant(); i++) await dors(500); if (!devant()) console.log(fenetres()); verifie(await calme(), 'l’application revient devant après le fichier');
   /* retour : la page précédente, pas la sortie */
   /* on touche vraiment les onglets : Android ignore, au retour, les pages ouvertes sans aucun geste */
   const etat = () => p.evaluate(() => `${location.hash}, ${document.querySelectorAll('dialog[open]').length} fenêtre, historique ${history.length}`), va = async k => {await p.locator(`a[href="#/${k}"]:visible`).first().click(); await p.waitForFunction(k => location.hash === '#/' + k, k, {timeout:20000}); await dors(800)};
   console.log('avant : ' + await etat()); await va('elec'); await va('alarme'); console.log('après deux touches : ' + await etat()); sh('adb shell input keyevent 4');
   await p.waitForFunction(() => location.hash === '#/elec', null, {timeout:15000}).catch(() => {}); const revenu = await p.evaluate(() => location.hash) === '#/elec'; console.log('après retour : ' + await etat());
-  if (!revenu) {const j = () => sh('adb logcat -d -v time').split('\n').filter(x => /Assistbin|InputDispatcher|InputReader|WindowManager|ANR|chromium/i.test(x)).slice(-60).join('\n'); photo('6-retour'); console.log(j()); sh('adb shell input keyevent 4'); await dors(4000); console.log('après un deuxième retour : ' + await etat() + '\n' + j().split('\n').slice(-12).join('\n'))}
+  if (!revenu) {photo('6-retour'); console.log(fenetres())}
   verifie(revenu, 'le bouton retour revient à la page précédente');
   /* lien ou code QR du site */
   sh(`adb shell "am start -W -a android.intent.action.VIEW -d 'https://jk-asfc.github.io/Assistbin/#/glossaire' ${PKG}"`); await dors(2000); verifie(/glossaire/.test(await p.evaluate(() => location.hash)), 'un lien du site s’ouvre dans l’application');
