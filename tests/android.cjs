@@ -4,6 +4,7 @@ const PKG = 'io.github.jkasfc.assistbin', dir = process.argv[2] || '.', sh = c =
 const verifie = (ok, t) => {console.log((ok ? 'ok   ' : 'RATÉ ') + t); if (!ok) process.exitCode = 1};
 (async () => {
   fs.mkdirSync(dir, {recursive:true}); sh('adb logcat -c'); const photo = n => fs.writeFileSync(`${dir}/${n}.png`, execSync('adb exec-out screencap -p', {maxBuffer:5e7}));
+  sh('adb shell settings put global hide_error_dialogs 1'); /* l'émulateur est lent : les alertes de ses autres applications ne doivent pas cacher la nôtre */
   sh('adb shell svc wifi disable'); sh('adb shell svc data disable');
   const [tel] = await _android.devices(); tel.setDefaultTimeout(90000); sh(`adb shell am start -W -n ${PKG}/.MainActivity`);
   const wv = await tel.webView({pkg:PKG}), p = await wv.page(), E = []; p.on('pageerror', e => E.push(e.message)); await p.waitForSelector('[data-demo]', {timeout:90000}); photo('1-accueil'); verifie(true, 'l’application s’ouvre sans Internet');
@@ -16,13 +17,13 @@ const verifie = (ok, t) => {console.log((ok ? 'ok   ' : 'RATÉ ') + t); if (!ok)
   await p.evaluate(async () => {const {S} = await import('./js/store.js'), o = JSON.parse(JSON.stringify(S.p)); o.name = 'Reçu'; await assistbinOuvre(btoa(unescape(encodeURIComponent(JSON.stringify(o)))))}); await dors(1500); verifie(await p.evaluate(async () => (await import('./js/store.js')).S.p.name) === 'Reçu', 'un projet reçu s’ouvre');
   /* un fichier créé par la page arrive dans Téléchargements */
   await p.evaluate(async () => {(await import('./js/util.js')).download('essai été.json', JSON.stringify({essai: 'é'.repeat(900000)}))}); await dors(6000); photo('5-fichier'); const l = sh('adb shell ls -l /sdcard/Download/Assistbin/').trim(); console.log(l); verifie(/essai/.test(l) && /18000\d\d/.test(l), 'fichier enregistré en entier');
-  /* si un lecteur de fichiers s'ouvre, on le ferme et on attend que l'application soit revenue devant */
-  const devant = () => (sh('adb shell dumpsys window').match(/mCurrentFocus=.*/) || [''])[0].includes(PKG), calme = async () => {let n = 0; for (let i = 0; i < 60 && n < 8; i++) {if (devant()) n++; else {n = 0; sh('adb shell input keyevent 4')} await dors(500)} return n >= 8};
-  const lire = c => {try {return sh(c)} catch (e) {return String(e.message)}}, fenetres = () => 'fenêtres : ' + [...lire('adb shell dumpsys window').matchAll(/mCurrentFocus=.*|mFocusedApp=.*/g)].map(x => x[0]).join(' | ')
-    + '\nà l’écran : ' + [...lire('adb exec-out uiautomator dump /dev/tty').matchAll(/ text="([^"]+)"/g)].map(x => x[1]).slice(0, 25).join(' | ')
-    + '\ntouches : ' + (lire('adb shell dumpsys input').match(/FocusedApplications:[\s\S]{0,900}/) || [''])[0] + '\n' + lire('adb shell dumpsys input').split('\n').filter(x => /KeyEvent|ANR|unresponsive/i.test(x)).slice(-10).join('\n')
-    + '\njournal : ' + lire('adb logcat -d -v time').split('\n').filter(x => /ANR|not respond|ActivityTaskManager|Assistbin *\(/.test(x)).slice(-25).join('\n');
-  for (let i = 0; i < 20 && devant(); i++) await dors(500); if (!devant()) console.log(fenetres()); verifie(await calme(), 'l’application revient devant après le fichier');
+  /* l'application propose alors « Partager, Fermer, Ouvrir » : on touche Fermer, sinon le retour ne ferait que fermer cette fenêtre */
+  const lire = c => {try {return sh(c)} catch (e) {return String(e.message)}}, ecran = () => lire('adb exec-out uiautomator dump /dev/tty'), textes = x => [...x.matchAll(/ text="([^"]+)"/g)].map(m => m[1]).slice(0, 25).join(' | ');
+  const devant = () => (lire('adb shell dumpsys input').match(/FocusedWindows:\s*\n.*/) || [''])[0].includes(PKG);
+  const fenetres = () => 'à l’écran : ' + textes(ecran()) + '\n' + (lire('adb shell dumpsys input').match(/FocusedApplications:[\s\S]{0,400}/) || [''])[0] + '\njournal : ' + lire('adb logcat -d -v time').split('\n').filter(x => /ANR in|Assistbin *\(/.test(x)).slice(-15).join('\n');
+  let x = '', b; for (let i = 0; i < 10 && !b; i++) {x = ecran(); b = x.match(/text="fermer"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/i); if (!b) await dors(1000)}
+  verifie(/Fichier enregistré/.test(x) && b, 'l’application propose d’ouvrir ou de partager le fichier'); if (b) sh(`adb shell input tap ${(+b[1] + +b[3]) >> 1} ${(+b[2] + +b[4]) >> 1}`); await dors(1500);
+  const ferme = devant() && !/Fichier enregistré/.test(ecran()); if (!ferme) console.log(fenetres()); verifie(ferme, 'la fenêtre du fichier se ferme et l’application revient devant');
   /* retour : la page précédente, pas la sortie */
   /* on touche vraiment les onglets : Android ignore, au retour, les pages ouvertes sans aucun geste */
   const etat = () => p.evaluate(() => `${location.hash}, ${document.querySelectorAll('dialog[open]').length} fenêtre, historique ${history.length}`), va = async k => {await p.locator(`a[href="#/${k}"]:visible`).first().click(); await p.waitForFunction(k => location.hash === '#/' + k, k, {timeout:20000}); await dors(800)};
@@ -33,5 +34,5 @@ const verifie = (ok, t) => {console.log((ok ? 'ok   ' : 'RATÉ ') + t); if (!ok)
   /* lien ou code QR du site */
   sh(`adb shell "am start -W -a android.intent.action.VIEW -d 'https://jk-asfc.github.io/Assistbin/#/glossaire' ${PKG}"`); await dors(2000); verifie(/glossaire/.test(await p.evaluate(() => location.hash)), 'un lien du site s’ouvre dans l’application');
   verifie(await p.evaluate(() => !!AssistbinNatif.ble && isSecureContext && !!navigator.mediaDevices), 'caméra et Bluetooth accessibles à la page');
-  const J = sh('adb logcat -d -s Assistbin:E AndroidRuntime:E').split('\n').filter(x => /page :|FATAL/.test(x)); verifie(!J.length && !E.length, 'aucune erreur ' + [...J, ...E].join('\n').slice(0, 1500)); await tel.close(); process.exit();
+  const J = sh('adb logcat -d -s Assistbin:E AndroidRuntime:E ActivityManager:E').split('\n').filter(x => /page :|FATAL/.test(x) || (/ANR in/.test(x) && x.includes(PKG))); verifie(!J.length && !E.length, 'aucune erreur ' + [...J, ...E].join('\n').slice(0, 1500)); await tel.close(); process.exit();
 })().catch(e => {console.error(e); try {console.log(sh('adb logcat -d -t 200'))} catch {} process.exit(1)});
