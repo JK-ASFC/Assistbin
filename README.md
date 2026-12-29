@@ -61,6 +61,7 @@ Les annotations du plan (terrain, réseaux, notes, photos, état des murs, zones
 - `js/pages/partage.js`, `js/coffre.js`, `js/pair.js`, `js/comparer.js` : fichier chiffré, lecture seule et remarques, liaison directe entre deux appareils, comparaison de versions, codes QR, carnet de la maison
 - `js/archi.js`, `js/tools/archi.js`, `js/pages/archi.js` : onglet Architecte (mission, permis, quantités, entreprise, résidence, chantier)
 - `js/dangers.js` : dangers entre métiers et clarté du plan ; `js/simul.js`, `js/tools/archi2.js` : simulations ; `js/data/materiaux.js` : matériaux
+- `js/pages/isol.js`, `js/tools/isol.js` : onglet Isolation (coupe de la maison, épaisseurs, choix, dangers, bruit) ; `js/data/repertoire.js` : répertoire des normes, avec la source de chaque liste
 - `js/niveau.js` : mode Simple ou Expert
 - `js/laser.js` : télémètres Bluetooth
 - `js/fluplan.js` : les mêmes calculs appliqués au plan (tracés, débits, pertes par pièce)

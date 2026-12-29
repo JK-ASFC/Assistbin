@@ -1,4 +1,4 @@
-import {$,$$,esc,uid,clamp,ic,icPath,area,center,bbox,inPoly,segDist,dist,rayHit,toast,modal,num,sum} from './util.js';
+import {$,$$,esc,uid,clamp,ic,icPath,area,center,bbox,inPoly,segDist,dist,rayHit,toast,modal,num,sum,dessus} from './util.js';
 import {wired,route,powerLegs} from './routes.js';import {S,level,snap,changed,save} from './store.js';
 import {C} from './data/catalog.js';
 import {ANN,anns,murs,murMap,murStyle,obst,drawAnn,SHOW,addAnn,multiOf,multiMove} from './ann.js';
@@ -63,7 +63,17 @@ export function sees(l,i,x,y,ppm=125,sg=segs(l)){const{fov,ir}=camSpec(i),dx=x-i
 
 const P=p=>p.map(a=>a.x.toFixed(1)+','+a.y.toFixed(1)).join(' ');
 /* ---------- rendu du bâti (réutilisé pour miniature et impression) ---------- */
-export function drawHouse(l,{sel,names=true,bg=true,k=1}={}){
+/* noms des pièces : posés à l'endroit le plus libre, sur un fond clair. `dessus` (util.js) les remet au premier plan */
+export function noms(l,k=1,evite=[],its=(S.p?.items||[]).filter(i=>i.lvl===l.id),sous){const R=clamp(11*k,9,34)+2,O=[...its.map(i=>({x:i.x,y:i.y,r:R,w:15})),...evite.map(p=>({x:p.x,y:p.y,r:p.r||R,w:20})),...structs(l).filter(e=>/^(poteau|esc_|tremie|conduit|cheminee)/.test(e.k)).map(e=>({x:e.x,y:e.y,r:Math.min(e.w||0,e.d||0)/2,w:3}))];let s='';
+  for(const r of l.rooms){const b=bbox(r.pts);if(!b)continue;const t=r.name||ROOMS[r.type][0],m=sous?.(r)||num(area(r.pts))+' m²',W=b.x1-b.x0,H=b.y1-b.y0,c=center(r.pts),but=clamp(13*k,14,44),taille=T_=>Math.min(but,W*.92/(Math.max(...T_.map(x=>x.length),3)*.6),H*.8/(T_.length*1.1+1.1));
+    let L_=[t];if(taille(L_)<but&&t.includes(' ')){const M=t.split(' '),C=M.slice(1).map((_,i)=>[M.slice(0,i+1).join(' '),M.slice(i+1).join(' ')]).sort((a,b)=>Math.max(...a.map(x=>x.length))-Math.max(...b.map(x=>x.length)))[0];if(taille(C)>taille(L_))L_=C}
+    const f0=taille(L_),lg=Math.max(...L_.map(x=>x.length)),nl=L_.length;if(f0<4)continue;
+    const near=O.filter(o=>o.x>b.x0-o.r&&o.x<b.x1+o.r&&o.y>b.y0-o.r&&o.y<b.y1+o.r);let best=null;
+    for(const q of[1,.85,.7]){const f=f0*q,w=Math.max(lg*.6*f,m.length*.46*f)/2+f*.3,h=f*(.7+.55*nl),test=(x,y)=>{let v=dist({x,y},c)/(W+H)*4+(1-q)*30;for(const[a,d]of[[-w,-h],[w,-h],[-w,h],[w,h]])if(!inPoly(r.pts,x+a,y+d))v+=30;for(const o of near){const d=Math.hypot(Math.max(0,Math.abs(o.x-x)-w),Math.max(0,Math.abs(o.y-y)-h));if(d<o.r)v+=o.w*(1.2-d/o.r)}if(!best||v<best.v)best={x,y,f,w,h,v}};
+      test(c.x,c.y);if(best.v>.5)for(let i=1;i<18;i++)for(let j=1;j<18;j++)test(b.x0+W*i/18,b.y0+H*j/18);if(best.v<4)break}
+    const{x,y,f,w,h}=best,X=v=>v.toFixed(1);s+=`<rect x="${X(x-w)}" y="${X(y-h)}" width="${X(2*w)}" height="${X(2*h)}" rx="${X(f*.3)}" fill="#ffffff" fill-opacity=".86"/><text x="${X(x)}" y="${X(y+f*(.43-.55*nl))}" text-anchor="middle" font-size="${X(f)}" class="rn">${esc(L_[0])}${nl>1?`<tspan x="${X(x)}" dy="1.05em">${esc(L_[1])}</tspan>`:''}<tspan x="${X(x)}" dy="1.1em" class="ra">${m}</tspan></text>`}
+  return s&&`<g class="noms" pointer-events="none">${s}</g>`}
+export function drawHouse(l,{sel,names=true,bg=true,k=1,evite=[],vus,sous}={}){
   let s='';
   if(bg&&l.bg&&l.bg.src)s+=`<image href="${l.bg.src}" x="${l.bg.x}" y="${l.bg.y}" width="${l.bg.w}" height="${l.bg.w*l.bg.ar}" opacity="${l.bg.op}" preserveAspectRatio="none"/>`;
   const op=l.bg&&l.bg.src&&bg?.55:1;
@@ -78,8 +88,7 @@ export function drawHouse(l,{sel,names=true,bg=true,k=1}={}){
     else if(o.type==='garage')g+=`<path d="M${-w} ${-t+2}H${w}M${-w} ${t-2}H${w}" stroke="#17263c" stroke-width="3" stroke-dasharray="12 7"/>`;
     else g+=`<path d="M${-w} ${-t+1}H${w}M${-w} ${t-1}H${w}M${-w} 0H${w}M0 ${-t}V${t}" stroke="#17263c" stroke-width="2"/>`;
     s+=`<g transform="translate(${o.x} ${o.y}) rotate(${o.rot})" data-open="${o.id}">${g}${sel===o.id?`<rect x="${-w-5}" y="${-t-5}" width="${o.w+10}" height="${T_+10}" fill="none" stroke="#2553c9" stroke-width="${3*k}"/>`:''}</g>`}
-  if(names)for(const r of l.rooms){const c=center(r.pts),fs=clamp(11*k,13,40),b=bbox(r.pts),bw=b.x1-b.x0,t=r.name||ROOMS[r.type][0],z=Math.min(fs,bw/(t.length*.58));
-    if(z>6)s+=`<text x="${c.x}" y="${c.y}" text-anchor="middle" font-size="${z}" class="rn" pointer-events="none">${esc(t)}<tspan x="${c.x}" dy="1.15em" class="ra">${num(area(r.pts))} m²</tspan></text>`}
+  if(names)s+=noms(l,k,evite,vus,sous);
   return s}
 export function drawItem(i,k,sel,col){const t=T[i.type],r=clamp(11*k,9,34),c=col||GRP[i.grp]?.[1]||COL[t[3]];
   return`<g transform="translate(${i.x} ${i.y})" data-item="${i.id}" class="it"><circle r="${r*1.55}" fill="transparent"/>${sel?`<circle r="${r*1.45}" fill="none" stroke="${c}" stroke-width="${2*k}" stroke-dasharray="${5*k} ${3*k}"/>`:''}<circle r="${r}" fill="#fff" stroke="${c}" stroke-width="${1.7*k}"/><path transform="scale(${r/16}) translate(-12 -12)" d="${icPath(tIcon(i.type))}" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>${i.lock?`<g transform="translate(${r*.95} ${-r*.95}) scale(${r/16})"><circle r="7" fill="${c}"/><path d="M-3 0h6v4h-6zM-2 0v-2a2 2 0 0 1 4 0v2" fill="#fff" stroke="#fff" stroke-width=".6"/></g>`:""}</g>`}
@@ -191,7 +200,7 @@ export class Plan{
   draw(){const l=level(),k=this.k,w=this.el.clientWidth||1,h=this.el.clientHeight||1,v=this.svg;v.setAttribute('viewBox',`${this.view.x} ${this.view.y} ${this.view.w} ${this.vh()}`);
     const g=this.view.w>4000?500:100;let s=`<defs><pattern id="gr" width="${g}" height="${g}" patternUnits="userSpaceOnUse"><path d="M${g} 0H0V${g}" fill="none" stroke="#d5dde8" stroke-width="${k}"/></pattern></defs><rect x="${this.view.x}" y="${this.view.y}" width="${this.view.w}" height="${this.vh()}" fill="url(#gr)"/>`;
     const li=S.p.levels.indexOf(l);if(this.o.build&&S.p.vue?.below&&li>0)s+=`<g opacity=".28" pointer-events="none">${drawHouse(S.p.levels[li-1],{names:false,bg:false,k}).replace(/ data-(room|open|st)="[^"]*"/g,'')}</g>`;
-    s+=drawHouse(l,{sel:this.sel,k})+drawTerrain(k)+drawAnn(l,k,this.groups,{sel:this.sel,edit:true})+(this.o.build&&S.p.vue?.dim?drawDims(l,k):'')+drawNorth(this.view.x+34*k,this.view.y+36*k,k);
+    s+=drawHouse(l,{sel:this.sel,k,vus:S.p.items.filter(i=>i.lvl===l.id&&((this.o.trades||[]).includes(T[i.type][3])||this.o.also?.includes(i.type)))})+drawTerrain(k)+drawAnn(l,k,this.groups,{sel:this.sel,edit:true})+(this.o.build&&S.p.vue?.dim?drawDims(l,k):'')+drawNorth(this.view.x+34*k,this.view.y+36*k,k);
     if(this.o.build)for(const x of l.walls)s+=`<path data-wall="${x.id}" d="M${arc(x.a,x.b,x.arc).map(q=>q.x+' '+q.y).join('L')}" fill="none" stroke="${this.sel===x.id?'#2553c9':'transparent'}" stroke-opacity=".6" stroke-width="${Math.max(24,16*k)}"/>`;
     if(this.o.under)s+=this.o.under(l,k,this);
     const list=(this.o.trades||[]).flatMap(t=>items(t,l)).concat(this.o.also?items(null,l).filter(i=>this.o.also.includes(i.type)&&!this.o.trades.includes(T[i.type][3])):[]);
@@ -210,7 +219,7 @@ export class Plan{
     if(this.multi.size){const M=multiOf(this),R=16*k,rc=(x0,y0,x1,y1)=>`<rect x="${x0-4*k}" y="${y0-4*k}" width="${x1-x0+8*k}" height="${y1-y0+8*k}" fill="#2553c9" fill-opacity=".1" stroke="#2553c9" stroke-width="${2*k}" stroke-dasharray="${5*k} ${3*k}" pointer-events="none"/>`;for(const o of[...M.items,...M.open,...M.st,...M.ann.filter(a=>!a.pts)])s+=rc(o.x-R,o.y-R,o.x+R,o.y+R);for(const P_ of[...M.rooms.map(r=>r.pts),...M.walls.map(w=>[w.a,w.b]),...M.ann.filter(a=>a.pts).map(a=>a.pts)]){const b=bbox(P_);s+=rc(b.x0,b.y0,b.x1,b.y1)}}
     const u=[10,20,50,100,200,500,1000,2000].find(x=>x/k>60)||5000;s+=`<g transform="translate(${this.view.x+14*k} ${this.view.y+(h-18)*k})" pointer-events="none"><path d="M0 ${-5*k}V0H${u}V${-5*k}" fill="none" stroke="#17263c" stroke-width="${1.5*k}"/><text x="${u/2}" y="${-7*k}" text-anchor="middle" font-size="${11*k}" class="dim2">${u/100} m</text></g>`;
     for(const m of S.mark||[])if(m.lvl===l.id)s+=`<circle class="mark" cx="${m.x}" cy="${m.y}" r="${30*k}" fill="none" stroke="#d6246e" stroke-width="${5*k}" pointer-events="none"/>`;
-    v.innerHTML=s}
+    v.innerHTML=dessus(s)}
 }
 export function putSt(l,ty,p){const d=ST[ty],e=newSt(ty,l,{id:uid(),x:Math.round(p.x),y:Math.round(p.y)});if(d[7]){const s=snapWall(l,p.x,p.y,130);if(s){let n={x:p.x-s.x,y:p.y-s.y},q=Math.hypot(n.x,n.y);if(q>1){n.x/=q;n.y/=q;const o=e.d/2+wallT(l,s)/2;e.x=Math.round(s.x+n.x*o);e.y=Math.round(s.y+n.y*o);e.rot=Math.round(Math.atan2(n.y,n.x)*180/Math.PI-90)}}}structs(l).push(e);return e}
 /* pose « intelligente » : colle au mur les éléments muraux, oriente les caméras vers l'extérieur */
