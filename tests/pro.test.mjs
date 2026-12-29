@@ -12,6 +12,7 @@ test('règles lues à la source',async()=>{
  assert.equal((await R('video','lieu-pro',{pa:true}))[0][0],'w');assert.equal((await R('video','lieu-pro',{}))[0][0],'g');
  assert.equal((await R('alarme','acces',{L:[{n:'x',v:'Gâche à émission',q:1,p:10,i:true}]}))[0][0],'w')});
 test('tableau général : prises 16 A, moteur avec marge, câble suffisant',async()=>{const T=(await R('elec','tgbt')).find(b=>b[0]==='tbl')[2],g=n=>T.find(r=>r[0].startsWith(n));assert.equal(g('Prises')[4],'16 A');assert.ok(parseFloat(g('Ascenseur')[4])>=1.4*parseFloat(g('Ascenseur')[3]));assert.ok(parseFloat(g('Ascenseur')[5].split('G')[1].replace(',','.'))>=1.5);assert.match(g('Désenfumage')[0],/sécurité/)});
+test('eau chaude collective : la puissance couvre toujours la journée',async()=>{for(const v of[0,1500,20000]){const B=await R('fluide','ecs-collective',{v}),l=parseFloat(K(B,'Eau chaude')[1].replace(/\s/g,'')),p=parseFloat(K(B,'Puissance')[1]);assert.ok(p*12>=l*1.163*50/1000*.95,v+' '+p)}});
 test('ordres de grandeur',async()=>{
  assert.equal(K(await R('bati','beton',{L:[{n:'d',q:1,l:5,w:4,h:.1}],d:'350',p:0}),'Ciment')[1],'700 kg, 20 sacs de 35 kg');
  const e=await R('bati','escalier',{h:280,g:28,v:17.5});assert.match(K(e,'Marches')[1],/^16 /);assert.equal(K(e,'Confort')[2],1);
