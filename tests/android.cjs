@@ -23,7 +23,9 @@ const verifie = (ok, t) => {console.log((ok ? 'ok   ' : 'RATÉ ') + t); if (!ok)
   /* on touche vraiment les onglets : Android ignore, au retour, les pages ouvertes sans aucun geste */
   const etat = () => p.evaluate(() => `${location.hash}, ${document.querySelectorAll('dialog[open]').length} fenêtre, historique ${history.length}`), va = async k => {await p.locator(`a[href="#/${k}"]:visible`).first().click(); await p.waitForFunction(k => location.hash === '#/' + k, k, {timeout:20000}); await dors(800)};
   console.log('avant : ' + await etat()); await va('elec'); await va('alarme'); console.log('après deux touches : ' + await etat()); sh('adb shell input keyevent 4');
-  await p.waitForFunction(() => location.hash === '#/elec', null, {timeout:15000}).catch(() => {}); console.log('après retour : ' + await etat()); verifie(await p.evaluate(() => location.hash) === '#/elec', 'le bouton retour revient à la page précédente');
+  await p.waitForFunction(() => location.hash === '#/elec', null, {timeout:15000}).catch(() => {}); const revenu = await p.evaluate(() => location.hash) === '#/elec'; console.log('après retour : ' + await etat());
+  if (!revenu) {const j = () => sh('adb logcat -d -v time').split('\n').filter(x => /Assistbin|InputDispatcher|InputReader|WindowManager|ANR|chromium/i.test(x)).slice(-60).join('\n'); photo('6-retour'); console.log(j()); sh('adb shell input keyevent 4'); await dors(4000); console.log('après un deuxième retour : ' + await etat() + '\n' + j().split('\n').slice(-12).join('\n'))}
+  verifie(revenu, 'le bouton retour revient à la page précédente');
   /* lien ou code QR du site */
   sh(`adb shell "am start -W -a android.intent.action.VIEW -d 'https://jk-asfc.github.io/Assistbin/#/glossaire' ${PKG}"`); await dors(2000); verifie(/glossaire/.test(await p.evaluate(() => location.hash)), 'un lien du site s’ouvre dans l’application');
   verifie(await p.evaluate(() => !!AssistbinNatif.ble && isSecureContext && !!navigator.mediaDevices), 'caméra et Bluetooth accessibles à la page');

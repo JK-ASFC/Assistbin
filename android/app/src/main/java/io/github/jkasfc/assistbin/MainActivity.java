@@ -22,6 +22,7 @@ import android.util.Base64;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowInsets;
+import android.webkit.WebBackForwardList;
 import android.webkit.ConsoleMessage;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
@@ -449,8 +450,11 @@ public class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
         /* d'abord fermer la fenêtre ouverte dans la page, puis revenir en arrière, puis quitter */
+        Log.i(TAG, "retour demandé");
         web.evaluateJavascript("(()=>{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d){d.close();return 1}return 0})()", v -> {
             if ("1".equals(v)) return;
+            WebBackForwardList h = web.copyBackForwardList();
+            Log.i(TAG, "retour : page " + (h.getCurrentIndex() + 1) + " sur " + h.getSize() + ", possible " + web.canGoBack());
             if (web.canGoBack()) web.goBack(); else finish();
         });
     }
