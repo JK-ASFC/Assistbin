@@ -78,7 +78,7 @@ function viewPlan(k,b){
   b.oninput=e=>{const t=e.target,i=S.p.items.find(i=>i.id===pl.sel);if(t.type==='range'&&t.dataset.f&&i){if(t.dataset.f==='fov')delete i.libre;i[t.dataset.f]=+t.value;const dr=$('.dori',b);if(dr&&t.dataset.f==='fov')dr.innerHTML=dori(i);const o=t.parentElement.querySelector('output');if(o)o.textContent=t.value+(o.dataset.u||'');pl.draw()}};
   const G=[...FAM[k].map(([n,s],i)=>({k:'f'+i,n,L:s.split(' ').map(t=>[t,T[t][0],tIcon(t),byType(t).length?modeles(t):null,'Modèle',S.p.sel[t]])})),{k:'arr',n:'Arrivées et coffrets',L:[...(k==='elec'?['tableau','baie']:k==='fluide'?[]:['baie']),'passage'].map(t=>[t,T[t][0],tIcon(t)])}];
   const poseur=(t,z,n)=>{if(!t)return pl.setTool('select');if(z&&S.p.sel[t]!==z){S.p.sel[t]=z;save()}if(pl.tool==='put:'+t)pl.setTool('select');pl.serie=!!n;arme(t)};
-  MN=menus($('.addb',b),k,G,{serie:true,arme:poseur,plus:f=>images(G,f),pose:(t,z)=>{poseur(t,z,false);if(pl.tool==='put:'+t)pl.poser({x:pl.view.x+pl.view.w/2,y:pl.view.y+pl.vh()/2})}});
+  MN=menus($('.addb',b),k,G,{aide:'Chercher un équipement',serie:true,arme:poseur,plus:f=>images(G,f),pose:(t,z)=>{poseur(t,z,false);if(pl.tool==='put:'+t)pl.poser({x:pl.view.x+pl.view.w/2,y:pl.view.y+pl.vh()/2})}});
   PO=poche(b,actions(pl,()=>pl.multi.size?'Sélection':$('.side h2',b)?.textContent.trim()));
   pal();tool();side();return{refresh(){if(k==='elec')ui.circ=L.circuits();tool();pl.draw();side()},destroy(){PO.destroy();pl.destroy()}}}
 

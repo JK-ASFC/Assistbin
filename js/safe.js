@@ -24,6 +24,7 @@ function clean(v,k,deep){
   const o={};let c=0;for(const q of Object.keys(v)){if(KEYBAD.test(q)||q.length>200||++c>5000)continue;o[q]=clean(v[q],q,deep+1)}return o}
 /* convertit les champs numériques écrits en texte ; retire ce qui n'est pas un nombre */
 const nums=(o,skip='')=>{for(const k in o)if(NUM.has(k)&&!skip.includes(k)&&o[k]!==null&&typeof o[k]!=='boolean'){const n=nb(o[k]);if(n===null)delete o[k];else o[k]=n}return o};
+const hx=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)?c:'',cle=(c,d='')=>typeof c==='string'&&/^[a-z0-9]{1,12}$/.test(c)?c:d;
 const pt=a=>obj(a)&&nb(a.x)!==null&&nb(a.y)!==null?{...a,x:nb(a.x),y:nb(a.y)}:null;
 const list=(a,f,max=5000)=>(Array.isArray(a)?a:[]).slice(0,max).map(f).filter(Boolean);
 const scal=o=>{const r={};for(const k in obj(o)?o:{})if(o[k]===null||typeof o[k]!=='object')r[k]=o[k];return r};
@@ -83,10 +84,10 @@ export function safeProject(raw,blank,uid){
   const o=clean(raw,'',0),b=blank(),seen=new Set(),id=v=>{const k=typeof v==='string'&&/^[\w-]{1,40}$/.test(v)&&!seen.has(v)&&!KEYBAD.test(v)?v:uid();seen.add(k);return k};
   const p={...b,name:String(o.name||b.name)};
   p.levels=list(o.levels,(l,li)=>{if(!obj(l))return null;const r={...scal(l),id:id(l.id),name:String(l.name||'Niveau')};nums(r);r.height=nb(l.height,150,1000)||250;
-    r.rooms=list(l.rooms,m=>{if(!obj(m)||!is('rooms',m.type))return null;const q={...scal(m),id:id(m.id),pts:list(m.pts,pt)};if(q.pts.length<3)return null;delete q.arc;delete q.vx;const vx=list(m.vx,pt);if(vx.length>2){q.vx=vx;q.arc=vx.map((_,i)=>nb(m.arc?.[i],-355,355)||0)}if('name'in q)q.name=String(q.name??'');return nums(q)},500);
-    r.walls=list(l.walls,w=>{if(!obj(w)||!pt(w.a)||!pt(w.b))return null;return nums({...scal(w),id:id(w.id),a:pt(w.a),b:pt(w.b)})},4000);
+    r.rooms=list(l.rooms,m=>{if(!obj(m)||!is('rooms',m.type))return null;const q={...scal(m),id:id(m.id),pts:list(m.pts,pt)};if(q.pts.length<3)return null;delete q.arc;delete q.vx;const vx=list(m.vx,pt);if(vx.length>2){q.vx=vx;q.arc=vx.map((_,i)=>nb(m.arc?.[i],-355,355)||0)}if('name'in q)q.name=String(q.name??'');if('mur'in q&&!(q.mur=hx(q.mur)))delete q.mur;if('sol'in q&&!/^[a-z]{1,12}$/.test(q.sol))delete q.sol;return nums(q)},500);
+    r.walls=list(l.walls,w=>{if(!obj(w)||!pt(w.a)||!pt(w.b))return null;const q=nums({...scal(w),id:id(w.id),a:pt(w.a),b:pt(w.b)});if('col'in q&&!(q.col=hx(q.col)))delete q.col;return q},4000);
     r.openings=list(l.openings,e=>pt(e)&&is('open',e.type)?nums({...scal(e),...{x:nb(e.x),y:nb(e.y)},rot:nb(e.rot)||0,w:nb(e.w,10,2000)||80,id:id(e.id)}):null,2000);
-    r.st=list(l.st,e=>pt(e)&&is('st',e.k)?nums({...scal(e),x:nb(e.x),y:nb(e.y),w:nb(e.w,1,5000)||50,d:nb(e.d,1,5000)||50,h:nb(e.h,0,2000)||0,z:nb(e.z,-500,2000)||0,rot:nb(e.rot)||0,...('n'in e?{n:Math.round(nb(e.n,1,60)||12)}:{}),...(/^esc_/.test(e.k)?{n:Math.round(nb(e.n,3,60)||14),ht:nb(e.ht,30,1500)||270,g:nb(e.g,0,60)??25,...(e.k==='esc_colim'?{tour:nb(e.tour,30,1440)||330,core:nb(e.core,1,100)||10}:{})}:{}),id:id(e.id)}):null,2000);
+    r.st=list(l.st,e=>pt(e)&&is('st',e.k)?nums({...scal(e),x:nb(e.x),y:nb(e.y),w:nb(e.w,1,5000)||50,d:nb(e.d,1,5000)||50,h:nb(e.h,0,2000)||0,z:nb(e.z,-500,2000)||0,rot:nb(e.rot)||0,...('n'in e?{n:Math.round(nb(e.n,1,60)||12)}:{}),...(/^esc_/.test(e.k)?{n:Math.round(nb(e.n,3,60)||14),ht:nb(e.ht,30,1500)||270,g:nb(e.g,0,60)??25,...(e.k==='esc_colim'?{tour:nb(e.tour,30,1440)||330,core:nb(e.core,1,100)||10}:{})}:{}),...Object.fromEntries(['h1','h2','muret'].filter(k=>k in e).map(k=>[k,nb(e[k],0,2000)||0])),...Object.fromEntries(['nx','ny'].filter(k=>k in e).map(k=>[k,Math.round(nb(e[k],1,60)||1)])),col:hx(e.col),id:id(e.id)}):null,2000);r.st.forEach(e=>{if(!e.col)delete e.col});
     {const R0=obj(raw.levels[li])?raw.levels[li]:{};r.ann=list(R0.ann,a=>safeAnn(a,id),2000)}
     const g=l.bg;r.bg=obj(g)&&g.src?{src:g.src,x:nb(g.x)||0,y:nb(g.y)||0,w:nb(g.w,1,1e5)||1200,ar:nb(g.ar,.01,100)||1,op:nb(g.op,0,1)??.85}:null;
     return r},20);
@@ -103,6 +104,7 @@ export function safeProject(raw,blank,uid){
   p.net=safeNet(o.net);{const q=safeBT(raw.bt,id);if(q)p.bt=q;const s=safeSch(raw.sch,id);if(s)p.sch=s;const a=safeArm(raw.arm,id);if(a)p.arm=a;const e=safeEl(raw.el,id);if(e)p.el=e;const t=safeTopo(raw.topo,id);if(t)p.topo=t}
   for(const k in p.extra)p.extra[k]=nb(p.extra[k],0,999)??1;
   for(const k of['elec','video','budget','roof']){p[k]={...b[k],...scal(o[k])};nums(p[k],k==='roof'?'t':'');for(const q in b[k])if(typeof b[k][q]!==typeof p[k][q]&&typeof b[k][q]!=='object')p[k][q]=b[k][q]}
+  {const R=p.roof;R.t=cle(String(R.t),'0');R.m=cle(R.m);R.b=cle(R.b,'plat');R.c=hx(R.c);const f=obj(o.fac)?o.fac:{};p.fac={m:cle(f.m,'enduit'),c:hx(f.c),b:cle(f.b,'0'),h:nb(f.h,5,400)||60,mc:hx(f.mc)||'#eef1f5',v:cle(f.v,'0'),vc:hx(f.vc)||'#3f5870'}}
   p.elec.extra=list(o.elec?.extra,x=>typeof x==='object'?scal(x):x,200);if(!is('brands',p.elec.brand))p.elec.brand=b.elec.brand;if(!is('ranges',p.elec.range))p.elec.range=b.elec.range;
   p.budget.labor=scal(o.budget?.labor);p.ha={...b.ha,...scal(o.ha),scen:scal(o.ha?.scen)};
   p.host=obj(o.host)?{...scal(o.host),...Object.fromEntries(Object.entries(o.host).filter(e=>obj(e[1])).map(e=>[e[0],scal(e[1])]))}:{};

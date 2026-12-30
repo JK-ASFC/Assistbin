@@ -1,5 +1,5 @@
 /* Éléments de structure et mobilier : géométrie en cm, repère local centré, dos de l'objet vers -y */
-import {clamp,num,sum,esc} from './util.js';
+import {MOD3,FAM,volumes,dessus2} from './modeles.js';import {clamp,num,sum,esc} from './util.js';
 const RAD=Math.PI/180;
 /* arc de cercle entre deux points ; ang en degrés, positif = bombé à gauche du sens a→b vu à l'écran */
 export function arc(a,b,ang){if(!ang||Math.abs(ang)<2)return[a,b];const t=ang*RAD,dx=b.x-a.x,dy=b.y-a.y,c=Math.hypot(dx,dy);if(c<1)return[a,b];const k=1/(2*Math.tan(t/2)),cx=(a.x+b.x)/2-dy*k,cy=(a.y+b.y)/2+dx*k,n=Math.max(4,Math.ceil(Math.abs(ang)/8)),o=[];
@@ -20,9 +20,12 @@ esc_droit:['Escalier droit','esc','esc_droit',90,0,0,0],esc_quart:['Escalier qua
 plan_trav:['Plan de travail','meuble','radiateur',240,62,92,0,1],ilot:['Îlot de cuisine','meuble','room',200,90,92,0],frigo:['Réfrigérateur','meuble','chauffe_eau',60,65,180,0,1],evier:['Évier','meuble','eau',100,60,92,0,1],table:['Table et chaises','meuble','table',180,90,75,0],canape:['Canapé','meuble','canape',220,95,85,0,1],fauteuil:['Fauteuil','meuble','canape',85,85,85,0],meuble_tv:['Meuble TV','meuble','cinema',180,40,50,0,1],armoire:['Armoire ou placard','meuble','volet',200,60,220,0,1],bureau:['Bureau','meuble','table',140,70,75,0,1],lit2:['Lit double','meuble','lit',160,200,50,0,1],lit1:['Lit simple','meuble','lit',90,190,50,0,1],
 baignoire:['Baignoire','eau','bain',170,75,56,0,1],douche:['Douche','eau','douche',90,90,5,0,1],lavabo:['Lavabo ou vasque','eau','eau',60,48,85,0,1],wc:['Cuvette de WC','eau','wc',38,68,80,0,1],
 voiture:['Voiture','ext','voiture',450,185,150,0],arbre:['Arbre','ext','arbre',300,300,500,0],haie:['Haie','ext','wall',400,60,180,0],piscine:['Piscine','ext','eau',800,400,150,0],objet:['Autre meuble ou objet','meuble','room',100,60,90,0]};
-export const STG={struct:'Structure',esc:'Escaliers',meuble:'Mobilier',eau:'Sanitaires',ext:'Extérieur'};
+for(const k in MOD3)ST[k]=MOD3[k].slice(0,8);
+export const STG={struct:'Structure',esc:'Escaliers',...FAM,meuble:'Autre objet'};
+/* anciens modèles : gardés pour les projets existants, dessinés en 3D avec les nouveaux */
+export const OLD={canape:'sa_canape3',fauteuil:'sa_fauteuil',table:'sa_table6',meuble_tv:'sa_tv55',armoire:'ch_armoire4',bureau:'bu_bureau',lit2:'ch_lit160',lit1:'ch_lit90',plan_trav:'cu_bas180',ilot:'cu_ilot',evier:'cu_evier1',frigo:'cu_frigo',baignoire:'ba_bain170',douche:'ba_douche',lavabo:'ba_vasque60',wc:'ba_wc',voiture:'ve_berline',arbre:'ja_fruitier',haie:'ja_haie',piscine:'ja_piscine'};
 export const isStair=k=>k.startsWith('esc_');
-export function newSt(k,l,o={}){const d=ST[k],e={k,w:d[3],d:d[4],h:d[5]||l.height,z:d[6]===-1?l.height-d[5]:0,rot:0,...o};if(k==='rampant'){e.h1=100;e.h2=l.height}if(isStair(k)){const H=l.height+(l.slab||20);e.ht=H;e.n=Math.max(3,Math.round(H/17.8));e.g=k==='esc_colim'?0:25;if(k==='esc_colim'){e.tour=330;e.core=10;e.n=Math.max(3,Math.ceil(H/21))}sizeStair(e)}return e}
+export function newSt(k,l,o={}){const d=ST[k],e={k,w:d[3],d:d[4],h:d[5]||l.height,z:d[6]===-1||/^de_(suspension|boule|lustre)$/.test(k)?l.height-d[5]:d[6]||0,rot:0,...o};if(k==='rampant'){e.h1=100;e.h2=l.height}if(isStair(k)){const H=l.height+(l.slab||20);e.ht=H;e.n=Math.max(3,Math.round(H/17.8));e.g=k==='esc_colim'?0:25;if(k==='esc_colim'){e.tour=330;e.core=10;e.n=Math.max(3,Math.ceil(H/21))}sizeStair(e)}return e}
 
 /* ---------- escaliers ---------- */
 export function stair(e){const n=Math.max(2,e.n|0),h=e.ht/n,m=n-1,w=e.w,S=[];let g=e.g||25,walk=[];const T=Math.tan(30*RAD)*w;
@@ -39,7 +42,7 @@ export function sizeStair(e){const s=stair(e);e.d=Math.round(s.D);e.bw=Math.roun
 export function stairChecks(e){const s=stair(e),c=[];const f=(ok,t,n)=>c.push([ok,t,n]);
   f(s.bl>=60&&s.bl<=64,`Pas de Blondel : ${num(s.bl)} cm`,'2 hauteurs + 1 giron doit faire 60 à 64 cm. Changez le nombre de marches ou le giron.');f(s.h<=18,`Hauteur de marche : ${num(s.h)} cm`,s.h<=21?'Raide : 17 à 18 cm est plus confortable.':'Trop haute : ajoutez des marches.');f(s.g>=24,`Giron : ${num(s.g)} cm`,'24 cm au moins pour poser le pied.');f(s.pass>=80,`Passage : ${num(s.pass,0)} cm`,'80 cm conseillés, 70 cm au strict minimum en maison.');if(s.head)f(s.head>=190,`Échappée sous la spire : ${num(s.head,0)} cm`,'1,90 m au moins : augmentez la hauteur gagnée par tour.');return c}
 /* ---------- volumes 3D locaux ---------- */
-export function prims(e,l){const w=e.w/2,d=e.d/2,h=e.h,z=e.z||0;
+export function prims(e,l){if(MOD3[e.k])return volumes(e);if(OLD[e.k])return volumes({...e,k:OLD[e.k]});const w=e.w/2,d=e.d/2,h=e.h,z=e.z||0;
   if(isStair(e.k)){const s=stair(e),o=s.steps.map((p,i)=>P(p,e.plein?0:Math.max(0,(i+1)*s.h-(e.k==='esc_colim'?5:22)),(i+1)*s.h,BO));if(e.k==='esc_colim')o.push(P(disc(0,0,e.core/2+1,16),0,e.ht+90,DK));if(e.rampe!==false)s.steps.forEach((p,i)=>{if(e.k==='esc_colim'){const q=p[1];o.push(P(disc(q.x*.97,q.y*.97,1.5,6),(i+1)*s.h,(i+1)*s.h+95,DK))}else if(i%2===0){const q=p[0];o.push(P(disc(q.x+(q.x<0?2:-2),q.y+(q.y<0?2:-2),1.5,6),(i+1)*s.h,(i+1)*s.h+92,DK))}});return o}
   switch(e.k){
   case'poteau':return[P(box(-w,-d,w,d),z,z+h,W)];case'poteau_rond':return[P(disc(0,0,w,28),z,z+h,W)];case'poutre':return[P(box(-w,-d,w,d),z,z+h,BO)];case'muret':case'conduit':return[P(box(-w,-d,w,d),z,z+h,W)];
@@ -59,7 +62,7 @@ export function prims(e,l){const w=e.w/2,d=e.d/2,h=e.h,z=e.z||0;
   return[P(box(-w,-d,w,d),z,z+h,GR)]}
 /* ---------- symboles 2D (repère local) ---------- */
 const pt=p=>p.map(a=>a.x.toFixed(1)+' '+a.y.toFixed(1)).join('L');
-export function draw2(e){const w=e.w/2,d=e.d/2,r=(x,y,a,b,c='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,a)}" height="${Math.max(0,b)}" ${c}/>`,full=r(-w,-d,e.w,e.d),F='fill="#fff" stroke="#3b4a63" stroke-width="1.6"',g=(s,a=F)=>`<g ${a}>${s}</g>`;
+export function draw2(e){if(MOD3[e.k])return`<g stroke="#3b4a63" stroke-width="1.2" stroke-linejoin="round">${dessus2(volumes(e))}</g>`;const w=e.w/2,d=e.d/2,r=(x,y,a,b,c='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,a)}" height="${Math.max(0,b)}" ${c}/>`,full=r(-w,-d,e.w,e.d),F='fill="#fff" stroke="#3b4a63" stroke-width="1.6"',g=(s,a=F)=>`<g ${a}>${s}</g>`;
   if(isStair(e.k)){const s=stair(e),wk=s.walk;const a=wk[wk.length-1],b=wk[wk.length-2]||a,an=Math.atan2(a.y-b.y,a.x-b.x)*180/Math.PI;return g(s.steps.map((p,i)=>`<path d="M${pt(p)}Z" fill="${i%2?'#f3e6d4':'#fbf4ea'}"/>`).join('')+(e.k==='esc_colim'?`<circle r="${e.core/2}" fill="#3b4a63"/>`:'')+`<circle cx="${wk[0].x}" cy="${wk[0].y}" r="5" fill="#3b4a63"/><path d="M${pt(wk)}" fill="none" stroke-width="2"/><path transform="translate(${a.x} ${a.y}) rotate(${an})" d="M6 0L-8 -7M6 0L-8 7" fill="none" stroke-width="2.4"/>`)+[0,wk.length-1].map(i=>`<text transform="translate(${wk[i].x} ${wk[i].y}) rotate(${-e.rot})" y="-8" font-size="13" text-anchor="middle" fill="#17263c" font-weight="600">${i+1}</text>`).join('')}
   switch(e.k){
   case'poteau':case'conduit':return g(full,'fill="#3b4a63" stroke="#17263c" stroke-width="1.5"')+(e.k==='conduit'?`<path d="M${-w} ${-d}L${w} ${d}M${w} ${-d}L${-w} ${d}" stroke="#fff" stroke-width="1.5"/>`:'');case'poteau_rond':return`<circle r="${w}" fill="#3b4a63"/>`;
