@@ -110,15 +110,14 @@ export function scene(k,env,fin){const c=CAD[k],d=SC[k](),sc=new T.Scene(),cam=n
   const s=new T.DirectionalLight('#fff4e6',2.3);s.position.set(-4,8,6);s.castShadow=true;s.shadow.mapSize.setScalar(fin?1024:512);const q=4.6;Object.assign(s.shadow.camera,{left:-q,right:q,top:q,bottom:-q,near:1,far:22});s.shadow.bias=-.0006;s.shadow.normalBias=.025;s.shadow.radius=4;sc.add(s);
   const pv=G(d.g);const om=at(ombre(d.o[0],d.o[1]),0,k==='pile'?-2.35:k==='batiment'?-1.05:-1.95,0);om.position.x=d.x||0;om.rotation.x=-PI/2;sc.add(pv,om);let px=0,py=0;
   return{sc,cam,cal:d.cal,pose(t,p={},vis,ouv){px+=((p.x||0)-px)*.08;py+=((p.y||0)-py)*.08;d.f(t,vis,ouv);const b=sin(t*.9);pv.position.set(d.x||0,d.y+.07*b,0);pv.rotation.set(.03*sin(t*.6)+py*.16,d.ry+d.am*sin(t*.42)+px*.4,.018*sin(t*.75));om.material.opacity=om.a*(1-.16*b);om.scale.setScalar(1+.04*b)}}}
-export function moteur(){const R=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});R.setClearColor(0,0);R.toneMapping=T.NeutralToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+export function moteur(strict=false){const R=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power',failIfMajorPerformanceCaveat:strict});R.setClearColor(0,0);R.toneMapping=T.NeutralToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
   /* studio photo : quelques panneaux clairs, pour les reflets */
   const e=new T.Scene();e.background=new T.Color('#aeb9c9');const p=(x,y,z,w,h,l,i)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,l),new T.MeshBasicMaterial({color:new T.Color(i,i,i)}));m.position.set(x,y,z);e.add(m)};p(0,9,0,12,.2,12,3.2);p(-9,3,4,.2,6,8,2.4);p(9,2,3,.2,7,5,1.6);p(0,2,10,8,4,.2,1.5);p(0,-8,0,20,.2,20,.45);
   const g=new T.PMREMGenerator(R),env=g.fromScene(e,.04).texture;g.dispose();return{R,env}}
-/* étiquette posée en pour cent, sans jamais sortir du cadre */
-const place=(a,x,y)=>{const L=a.offsetParent?.clientWidth||0,m=L?(L-a.offsetWidth-10)/L*100:100;a.style.left=Math.min(x,m).toFixed(2)+'%';a.style.top=y.toFixed(2)+'%'};
 /* Anime les cadres [data-vol] d'une page. Rend une fonction d'arrêt. */
-export function animer(root){const EL=[...root.querySelectorAll('[data-vol]')];if(!EL.length)return()=>{};let m;try{m=moteur()}catch{return()=>{}}
-  const{R,env}=m,fin=matchMedia('(hover:hover) and (min-width:821px)').matches,pas=fin?15:30;let dpr=Math.min(fin?2:1.75,devicePixelRatio||1),vivant=true,der=0,lent=0,n=0,W=0,H=0,vis=null;
+export function animer(root,place){const EL=[...root.querySelectorAll('[data-vol]')];if(!EL.length)return()=>{};/* sans carte graphique, le processeur calculerait chaque image et la page ramerait : on garde les images fixes */
+  let m,force=false;try{force=sessionStorage.getItem('architor.3d')==='oui'}catch{}if(!force){const g=document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true});if(!g)return()=>{};const i=g.getExtension('WEBGL_debug_renderer_info'),nom=g.getParameter(i?i.UNMASKED_RENDERER_WEBGL:g.RENDERER);if(/swiftshader|llvmpipe|softpipe|basic render|software/i.test(nom)){g.getExtension('WEBGL_lose_context')?.loseContext();return()=>{}}g.getExtension('WEBGL_lose_context')?.loseContext()}try{m=moteur(!force)}catch{return()=>{}}
+  const{R,env}=m,fin=matchMedia('(hover:hover) and (min-width:821px)').matches,pas=fin?15:30;let dpr=Math.min(fin?2:1.75,devicePixelRatio||1),vivant=true,der=0,lent=0,dur=0,n=0,W=0,H=0,vis=null;
   const V=EL.map(el=>({el,k:el.dataset.vol,on:false,p:{},t:0}));
   const io=new IntersectionObserver(a=>a.forEach(x=>{V.find(v=>v.el===x.target).on=x.isIntersecting}),{rootMargin:'60px'});EL.forEach(e=>io.observe(e));
   const bouge=x=>{if(x.pointerType!=='mouse')return;for(const v of V){const r=v.el.getBoundingClientRect(),d=(v.el.closest('.espc,.band,.hero')||v.el).getBoundingClientRect(),i=x.clientX>=d.left&&x.clientX<=d.right&&x.clientY>=d.top&&x.clientY<=d.bottom;v.p=i?{x:Math.max(-1,Math.min(1,(x.clientX-r.left-r.width/2)/r.width*2)),y:Math.max(-1,Math.min(1,(x.clientY-r.top-r.height/2)/r.height*2))}:{}}};
@@ -132,5 +131,5 @@ export function animer(root){const EL=[...root.querySelectorAll('[data-vol]')];i
       v.s.pose(v.t,v.p,vis);v.t+=dt;R.setViewport(0,0,w,h);R.setScissor(0,0,w,h);R.setScissorTest(true);R.render(v.s.sc,v.s.cam);v.x.clearRect(0,0,w,h);v.x.drawImage(R.domElement,0,H-h,w,h,0,0,w,h);v.el.classList.add('vif');fait++;
       if(v.s.cal)for(const g of v.s.cal){P.set(1.73,0,-1.28).applyMatrix4(g.matrixWorld).project(v.s.cam);const a=v.el.querySelector(`[data-cal="${g.k}"]`);place(a,P.x*50+50,50-P.y*50)}}
     /* appareil trop lent : moins de points, puis retour à l'image fixe */
-    if(fait&&!neuf){const d=performance.now()-deb;lent+=((d>22||ecart>90&&ecart<1500?1:0)-lent)*.12;if(++n>14&&lent>.75){if(dpr>1){dpr=1;lent=0;n=0;W=H=0}else fige()}}}
+    if(fait&&!neuf){const d=performance.now()-deb;lent+=((d>22||ecart>90&&ecart<1500?1:0)-lent)*.12;dur=d>150||ecart>220&&ecart<1500?dur+1:0;if(dur>3&&!force)fige();else if(++n>14&&lent>.75&&!force){if(dpr>1){dpr=1;lent=0;n=0;W=H=0}else fige()}}}
   requestAnimationFrame(trame);return stop}
