@@ -7,7 +7,7 @@ const fold=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,''),fname=(s
 
 /* ================= DXF (AutoCAD, DraftSight, QCAD, LibreCAD, BricsCAD) ================= */
 const LAY={A_MURS:7,A_PIECES:8,A_TEXTES:7,A_PORTES:30,A_FENETRES:140,A_STRUCTURE:32,A_MOBILIER:9,T_COMMUN:7,T_VIDEO:134,T_ALARME:1,T_ELEC:40,T_HA:94,T_CABLES:252};
-const LT={commun:'T_COMMUN',video:'T_VIDEO',alarme:'T_ALARME',elec:'T_ELEC',ha:'T_HA'};
+const LT={commun:'T_COMMUN',video:'T_VIDEO',alarme:'T_ALARME',elec:'T_ELEC',ha:'T_HA',audio:'T_AUDIO',reso:'T_RESEAU',fluide:'T_FLUIDE'};
 export function dxf(l,trades=[]){let e='';const g=(...a)=>{for(let i=0;i<a.length;i+=2)e+=a[i]+'\n'+a[i+1]+'\n'},X=x=>R2(x*10),Y=y=>R2(-y*10),tx=s=>String(s).replace(/[^\x20-\x7e]/g,c=>'\\U+'+c.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0'));
   const pl=(p,ly,cl=1)=>{g(0,'POLYLINE',8,ly,66,1,10,0,20,0,30,0,70,cl);for(const a of p)g(0,'VERTEX',8,ly,10,X(a.x),20,Y(a.y),30,0);g(0,'SEQEND',8,ly)},text=(s,x,y,h,ly)=>g(0,'TEXT',8,ly,10,X(x),20,Y(y),30,0,40,h*10,1,tx(s),72,1,11,X(x),21,Y(y),31,0),circ=(x,y,r,ly)=>g(0,'CIRCLE',8,ly,10,X(x),20,Y(y),30,0,40,r*10);
   g(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$INSUNITS',70,4,9,'$MEASUREMENT',70,1,0,'ENDSEC',0,'SECTION',2,'TABLES',0,'TABLE',2,'LTYPE',70,1,0,'LTYPE',2,'CONTINUOUS',70,64,3,'Solid line',72,65,73,0,40,0,0,'ENDTAB',0,'TABLE',2,'LAYER',70,Object.keys(LAY).length);

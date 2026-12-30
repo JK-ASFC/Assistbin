@@ -8,12 +8,12 @@ export const colV=v=>COLV[v?.k]||'#8a4b2d';
 export const FLOW={home:{net:'ok',iot:'ok',cam:'ok',srv:'ok',adm:'ok'},iot:{net:'ok',srv:'Home Assistant seulement'},cam:{},guest:{net:'ok'},srv:{net:'ok',iot:'ok',cam:'ok'},adm:{net:'ok'}};
 const wifiProto=/Wi-?Fi/i;
 export const ns=()=>S.p.net||(S.p.net={poe:{},base:'192.168',vl:DEF.map(({d,...v})=>({...v})),as:{}});
-const roleOf=i=>i.type==='cam'||i.type==='sonnette'?'cam':i.type==='wifi'?'adm':i.type==='hub'?'srv':i.type==='rj45'?'home':'iot';
+export const roleOf=i=>T[i.type][3]==='audio'?'home':i.type==='reso_eq'?(/^(srv|nas|san|hyp)/.test(i.eq||'')?'srv':'home'):i.type==='cam'||i.type==='sonnette'?'cam':i.type==='wifi'?'adm':i.type==='hub'?'srv':i.type==='rj45'?'home':'iot';
 export function build(){number();const N=ns(),by=k=>N.vl.find(v=>v.k===k)||N.vl[0],as=N.as,E=[],sw=[];
   const add=o=>{const a=as[o.key]||(as[o.key]={}),v=N.vl.find(v=>v.id===a.vl)||by(o.role);E.push({...o,a,v})};
   S.p.racks.forEach((r,ri)=>r.dev.slice().sort((a,b)=>b.u-a.u).forEach(v=>{const d=dev(v.did);if(!d||['patch','accessoire','pdu','autre'].includes(d.k))return;const nm=d.b+' '+d.m;if(d.k==='switch'){const copper=Math.max(0,(d.n||0)-(d.sfp||0));sw.push({id:v.id,d,nm,r,copper:copper||d.n||0,fiber:!copper,poe:d.poe||0,sfp:d.sfp||0,ports:{}})}
     if(d.k==='camera')return;add({key:v.id,nm,at:r.name+', U'+v.u,role:{switch:'adm',firewall:'adm',ups:'adm',nvr:'cam',nas:'srv',server:'srv',mini:'srv',wifi:'adm'}[d.k]||'home',infra:['switch','firewall'].includes(d.k)?d.k:'',rack:1,fix:1,poe:0,k:d.k})}));
-  const rj={};for(const i of S.p.items){const p=C[i.pid],c=wired(i)==='Cat6',nmr=rname(roomOf(i));if(c){rj[i.type]=(rj[i.type]||0)+1;add({key:i.id,nm:i.label||T[i.type][0]+(i.type==='rj45'?' '+nmr:''),model:p?p.b+' '+p.n:'',at:nmr+(S.p.levels.length>1?', '+lvlOf(i).name:''),role:roleOf(i),fix:i.type!=='rj45',cable:cid(i),poe:i.type==='wifi'||i.type==='cam'||i.type==='sonnette'?(p?.w||(i.type==='wifi'?12:8)):0,k:i.type})}
+  const rj={};for(const i of S.p.items){const p=C[i.pid],c=wired(i)==='Cat6',nmr=rname(roomOf(i));if(c){rj[i.type]=(rj[i.type]||0)+1;add({key:i.id,nm:i.label||T[i.type][0]+(i.type==='rj45'?' '+nmr:''),model:p?p.b+' '+p.n:'',at:nmr+(S.p.levels.length>1?', '+lvlOf(i).name:''),role:roleOf(i),fix:i.type!=='rj45',cable:cid(i),poe:i.type==='av_visio'?12:i.type==='av_mic'?6:i.type==='wifi'||i.type==='cam'||i.type==='sonnette'?(p?.w||(i.type==='wifi'?12:8)):0,k:i.type==='reso_eq'?'eq:'+(i.eq||'capt'):i.type})}
     else if(p&&((['cam','sonnette'].includes(i.type))||T[i.type][3]==='ha'&&wifiProto.test(p.proto||'')))add({key:i.id,nm:i.label||T[i.type][0],model:p.b+' '+p.n,at:nmr,role:roleOf(i)==='adm'?'iot':roleOf(i),fix:['cam','sonnette'].includes(i.type),wifi:1,poe:0,k:i.type})}
   // nettoie les affectations d'appareils disparus
   const live=new Set(E.map(e=>e.key));for(const k in as)if(!live.has(k))delete as[k];

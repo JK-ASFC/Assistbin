@@ -1,5 +1,5 @@
 import {$,$$,esc,uid,clamp,ic,icPath,area,center,bbox,inPoly,segDist,dist,rayHit,toast,modal,num,sum,dessus} from './util.js';
-import {wired,route,powerLegs} from './routes.js';import {S,level,snap,changed,save} from './store.js';
+import {srcOf,wired,route,powerLegs} from './routes.js';import {S,level,snap,changed,save} from './store.js';
 import {C} from './data/catalog.js';
 import {ANN,anns,murs,murMap,murStyle,obst,drawAnn,SHOW,addAnn,multiOf,multiMove} from './ann.js';
 import {arc,sagitta,V,sync,mid,turn,ST,draw2,newSt,isStair,label2,sizeStair} from './struct.js';
@@ -13,12 +13,14 @@ centrale:['Centrale','centrale',150,'alarme','Cat6'],clavier:['Clavier','clavier
 prise:['Prise 16 A','prise',30,'elec','2.5'],prise_spe:['Prise spécialisée','prise_spe',30,'elec','2.5'],sortie32:['Plaque 32 A','sortie32',30,'elec','6'],lumiere:['Point lumineux','lumiere',250,'elec','1.5'],applique:['Applique','applique',200,'elec','1.5'],inter:['Interrupteur','inter',110,'elec','1.5'],rj45:['Prise RJ45','rj45',30,'elec','Cat6'],volet:['Volet roulant','volet',220,'elec','1.5'],vmc:['VMC','vmc',250,'elec','1.5'],chauffe_eau:['Chauffe-eau','chauffe_eau',120,'elec','2.5'],radiateur:['Radiateur électrique','radiateur',30,'elec','2.5'],borne:['Recharge véhicule','borne',120,'elec','10'],pac:['Pompe à chaleur / clim','pac',30,'elec','2.5'],portail:['Portail / garage motorisé','portail',60,'elec','1.5'],machine:['Machine ou départ','machine',90,'elec','6'],
 hub:['Serveur Home Assistant','hub',100,'ha','Cat6'],coordinateur:['Antenne Zigbee / Thread','coordinateur',180,'ha',null],wifi:['Borne Wi-Fi','wifi',250,'ha','Cat6'],temp:['Température','temp',150,'ha',null],presence:['Présence','presence',210,'ha',null],relais:['Relais lumière','relais',110,'ha',null],volet_co:['Commande de volet','volet_co',110,'ha',null],ampoule:['Ampoule connectée','ampoule',240,'ha',null],vanne:['Vanne / pilote chauffage','vanne',50,'ha',null],prise_co:['Prise connectée','prise_co',30,'ha',null],compteur:['Suivi d’énergie','compteur',150,'ha',null],serrure:['Serrure connectée','serrure',105,'ha',null],voix:['Assistant vocal','voix',100,'ha',null],
 f_arr:['Arrivée d’eau','compteur',40,'fluide',null],f_van:['Vanne d’arrêt','vanne',50,'fluide',null],f_nour:['Nourrice','nourrice',50,'fluide',null],f_evier:['Évier','eau',60,'fluide',null],f_lav:['Lavabo','eau',60,'fluide',null],f_douche:['Douche','douche',110,'fluide',null],f_bain:['Baignoire','bain',70,'fluide',null],f_wc:['WC','wc',20,'fluide',null],f_ll:['Arrivée lave-linge','machine_eau',75,'fluide',null],f_lv:['Arrivée lave-vaisselle','machine_eau',60,'fluide',null],f_ext:['Robinet extérieur','robinet',60,'fluide',null],f_chute:['Chute d’évacuation','tremie_ronde',0,'fluide',null],f_col:['Collecteur de chauffage','nourrice',60,'fluide',null],f_rad:['Radiateur à eau','radiateur',15,'fluide',null],f_ui:['Unité intérieure de clim','clim_int',220,'fluide',null],f_ue:['Unité extérieure','pac',30,'fluide',null],f_bou:['Bouche d’extraction','bouche',240,'fluide',null],f_ea:['Entrée d’air','entree_air',215,'fluide',null],f_cuve:['Cuve d’eau de pluie','cuve',0,'fluide',null],
+av_tv:['Écran ou téléviseur','ecran',110,'audio','Cat6'],av_proj:['Vidéoprojecteur','projo',235,'audio','Cat6'],av_toile:['Écran de projection','toile',110,'audio',null],av_ampli:['Amplificateur audio et vidéo','ampli',45,'audio','Cat6'],av_enc:['Enceinte','enceinte',100,'audio','HP'],av_encp:['Enceinte de plafond','haut_pl',250,'audio','HP'],av_sub:['Caisson de basses','caisson',0,'audio','HP'],av_src:['Lecteur, box TV ou console','baie',50,'audio','Cat6'],av_mic:['Micro','voix',75,'audio','Cat6'],av_visio:['Caméra de visioconférence','cam',130,'audio','Cat6'],av_dyn:['Affichage dynamique','ecran',150,'audio','Cat6'],av_reg:['Régie son et lumière','regie',90,'audio','Cat6'],av_spot:['Projecteur de scène','spot',300,'audio','DMX'],
+reso_eq:['Équipement réseau','topo',35,'reso','Cat6'],
 tableau:['Tableau électrique','tableau',140,'commun',null],baie:['Baie / coffret réseau','baie',100,'commun',null],passage:['Passage entre étages','passage',100,'commun',null]};
 const ICO={nvr:'baie',coordinateur:'wifi',volet_co:'volet'};
 export const tIcon=t=>ICO[t]||T[t][1];
 /* groupes de caméras : libellé et couleur */
 export const GRP={facade:['Façade','#2553c9'],acces:['Accès','#b4531f'],jardin:['Jardin','#16803f'],inter:['Intérieur','#6a3fa3']};
-export const COL={video:'#0b7a80',alarme:'#c42d52',elec:'#b97a00',ha:'#16803f',commun:'#17263c',cinema:'#6a3fa3',rack:'#2553c9',fluide:'#0a6fb0'};
+export const COL={video:'#0b7a80',alarme:'#c42d52',elec:'#b97a00',ha:'#16803f',commun:'#17263c',cinema:'#6a3fa3',rack:'#2553c9',fluide:'#0a6fb0',audio:'#6a3fa3',reso:'#2553c9'};
 
 /* ---------- lecture du plan ---------- */
 export const isIn=(l,x,y)=>l.rooms.some(r=>!OUT(r.type)&&inPoly(r.pts,x,y));
@@ -41,7 +43,7 @@ export const items=(trade,l)=>S.p.items.filter(i=>(!l||i.lvl===l.id)&&(trade?T[i
 export function addItem(type,x,y,o={},l=level()){const i={id:uid(),lvl:l.id,type,x:Math.round(x),y:Math.round(y),rot:0,h:T[type][2],pid:S.p.sel[type]||null,...o};S.p.items.push(i);return i}
 
 /* ---------- câblage ---------- */
-export const origin=i=>S.p.items.find(x=>x.type===(T[i.type][4]==='Cat6'?'baie':'tableau'));
+export const origin=i=>srcOf(i);
 /* longueur à acheter : trajet réel le long des murs, 10 % de marge et 1,5 m de mou */
 export function cable(i){const kind=wired(i);if(!kind)return null;const r=route(i);return r?{kind,len:Math.ceil(r.m*1.1+1.5),o:r.o,r}:{kind,len:0}}
 
@@ -94,7 +96,7 @@ export function drawItem(i,k,sel,col){const t=T[i.type],r=clamp(11*k,9,34),c=col
   return`<g transform="translate(${i.x} ${i.y})" data-item="${i.id}" class="it"><circle r="${r*1.55}" fill="transparent"/>${sel?`<circle r="${r*1.45}" fill="none" stroke="${c}" stroke-width="${2*k}" stroke-dasharray="${5*k} ${3*k}"/>`:''}<circle r="${r}" fill="#fff" stroke="${c}" stroke-width="${1.7*k}"/><path transform="scale(${r/16}) translate(-12 -12)" d="${icPath(tIcon(i.type))}" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>${i.lock?`<g transform="translate(${r*.95} ${-r*.95}) scale(${r/16})"><circle r="7" fill="${c}"/><path d="M-3 0h6v4h-6zM-2 0v-2a2 2 0 0 1 4 0v2" fill="#fff" stroke="#fff" stroke-width=".6"/></g>`:""}</g>`}
 /* tracé des câbles d'un niveau : l'épaisseur suit le nombre de câbles qui passent au même endroit */
 export function drawRoutes(l,trades,k,hi){const B=new Map(),add=(legs,c,dash)=>{for(const g of legs)if(g.lvl===l.id)for(let i=0;i<g.pts.length-1;i++){let a=g.pts[i],b=g.pts[i+1];if(dist(a,b)<2)continue;const q=[a,b].map(p=>Math.round(p.x/6)+','+Math.round(p.y/6)).sort().join('|')+c,e=B.get(q);if(e)e.n++;else B.set(q,{a,b,c,dash,n:1})}};
-  for(const i of S.p.items)if(trades.includes(T[i.type][3])&&wired(i)==='Cat6'){const r=route(i);if(r)add(r.legs,COL[T[i.type][3]],1)}
+  for(const i of S.p.items)if((trades.includes(T[i.type][3])||trades.includes('reso')&&wired(i)==='Cat6')&&/^(Cat6|HP|DMX)$/.test(wired(i))){const r=route(i);if(r)add(r.legs,wired(i)==='Cat6'?COL[T[i.type][3]]:wired(i)==='HP'?'#a13a5a':'#7a5a00',1)}
   if(trades.includes('elec'))for(const legs of powerLegs())add(legs,COL.elec,0);
   let s=[...B.values()].sort((a,b)=>a.dash-b.dash).map(e=>`<path d="M${e.a.x.toFixed(1)} ${e.a.y.toFixed(1)}L${e.b.x.toFixed(1)} ${e.b.y.toFixed(1)}" stroke="${e.c}" stroke-width="${((1.5+Math.min(5,(e.n-1)*.45))*k).toFixed(2)}" ${e.dash?`stroke-dasharray="${6*k} ${3.5*k}"`:''}/>`).join('');
   s=[...B.values()].map(e=>`<path d="M${e.a.x.toFixed(1)} ${e.a.y.toFixed(1)}L${e.b.x.toFixed(1)} ${e.b.y.toFixed(1)}" stroke="#fff" stroke-opacity="1" stroke-linecap="round" stroke-width="${((4.6+Math.min(5,(e.n-1)*.45))*k).toFixed(2)}"/>`).join('')+s;

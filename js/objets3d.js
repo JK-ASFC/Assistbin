@@ -11,6 +11,18 @@ const ventilo=(x,y,z,r)=>[TU([x,y,z],[x,y+1.2,z],r,DK,24),TU([x,y+1.2,z],[x,y+1.
 const OB={
 cam(i){const p=C[i.pid],f=p?.form||'',t=((i.tilt??15)*Math.PI/180),a=[Math.cos(t),-Math.sin(t)];if(/dome|tourelle|turret|ptz|pano|fish/i.test(f))return[TR(0,6,[[6.5,-1],[6.5,5]],CR,20),BOULE(0,6,-2,5,IN),TU([0,6+3*a[0],-2+3*a[1]],[0,6+5.4*a[0],-2+5.4*a[1]],1.7,'#2f5d8a',14)];const L=17,o=[0,7,0],q=[0,7+L*a[0],L*a[1]];return[TU([0,0,-3],[0,2,-3],4,CR,16),TU([0,2,-3],[0,8,0],1.3,GC),TU(o,q,3.6,CR,18),TU(q,[0,q[1]+1.2*a[0],q[2]+1.2*a[1]],3.4,IN,18),TU([0,q[1]+1.2*a[0],q[2]+1.2*a[1]],[0,q[1]+1.6*a[0],q[2]+1.6*a[1]],1.6,'#2f5d8a',14),PN(-4,4,4,L+7,4.2,4.2+(L+3)*a[1],.6,CR)]},
 sonnette:()=>[...boite(5,13,2.4,IN,1),TU([0,2.3,3.5],[0,2.9,3.5],1.5,'#2f5d8a',14),TU([0,2.3,-3],[0,3,-3],1.6,LED,16)],
+av_tv:i=>{const w=Math.min(600,+i.w||123)/2,h=w*9/16;return[Q(-w,1,w,5,1,-h,h,IN),B(-w+1.2,5,w-1.2,5.3,-h+1.2,h-1.2,'#1b2b44')]},av_dyn:()=>[Q(-31,1,31,7,1,-55,55,IN),B(-29,7,29,7.3,-52,52,'#2c6fd6'),B(-22,7.3,22,7.6,10,30,CR)],
+av_toile:i=>{const w=Math.min(900,+i.w||220)/2,h=w*9/16;return[Q(-w-6,1,w+6,10,3,h,h+9,CR),B(-w-3,4,w+3,4.6,-h-4,h,IN),B(-w,4.6,w,4.9,-h,h,'#fdfdfb'),TU([-w-3,5,-h-5],[w+3,5,-h-5],1.6,DK)]},
+av_proj:()=>[TU([0,0,8],[0,0,22],1.8,DK),Q(-20,-16,20,16,4,-6,8,CR),TU([8,16,1],[8,19,1],4.5,IN,18),TU([8,18.6,1],[8,19.2,1],3.4,'#8fc3dd',18)],
+av_ampli:()=>[Q(-22,0,22,38,1,-8,8,IN),TU([-14,38,0],[-14,40,0],4,DK,18),TU([14,38,0],[14,40,0],4,DK,18),B(-7,38,7,38.4,0,5,'#2c6fd6')],
+av_enc:()=>[Q(-10,-2,10,22,1.5,-18,18,'#4a3a2e'),TU([0,22,-6],[0,22.8,-6],7.5,IN,22),TU([0,22,9],[0,22.8,9],3,DK,16)],
+av_encp:()=>[TR(0,0,[[11,-1.2],[11.5,0]],CR,24),TR(0,0,[[9,-1.8],[9.4,-1.1]],'#d5dae2',24)],
+av_sub:()=>[Q(-19,-19,19,19,2,2,40,'#2b2f38'),TU([0,19,21],[0,20.4,21],14,IN,26),TU([0,20,21],[0,21,21],5,DK,18)],
+av_src:()=>[Q(-16,0,16,22,1,-3,3,IN),TU([12,22,0],[12,22.5,0],.7,LED,8)],av_mic:()=>[TR(0,0,[[6,0],[6,1.5],[1,2]],IN,18),TU([0,0,1],[0,8,24],.5,DK),BOULE(0,8.6,25.5,2,IN)],
+av_visio:()=>[Q(-16,0,16,8,2,-4,4,IN),TU([0,8,0],[0,9,0],2.6,'#2f5d8a',16)],
+av_reg:()=>[Q(-60,-35,60,35,2,-4,6,DK),...Array.from({length:14},(_,k)=>B(-54+k*8,-10,-52.6+k*8,24,6,6.4,GC)),...Array.from({length:14},(_,k)=>B(-55+k*8,-4+(k*7)%22,-51.6+k*8,1+(k*7)%22,6,8,k%3?CR:RG)),B(-50,-33,50,-31,6,30,IN),B(-48,-31,48,-30.6,8,28,'#2c6fd6')],
+av_spot:()=>[TU([-12,0,12],[12,0,12],1,DK),TU([0,-10,3],[0,14,-6],9,IN,20),TU([0,14,-6],[0,14.6,-6.2],7.6,'#fff1c4',20)],
+reso_eq:i=>/^(srv|nas|hyp)/.test(i.eq||'')?[Q(-10,0,10,40,1,-18,22,IN),TU([0,40,14],[0,40.5,14],.8,LED,8)]:[Q(-13,0,13,18,1.5,-2,3,CR),...[-8,-3,2,7].map(x=>TU([x,18,.5],[x,18.3,.5],.6,LED,8)),TU([-11,1,2],[-11,1,16],.6,IN),TU([11,1,2],[11,1,16],.6,IN)],
 nvr:()=>[Q(-20,0,20,26,1,-3,3,IN),B(-16,26,-4,26.4,-1,1,DK),TU([12,26,0],[12,26.6,0],.8,LED,8)],
 centrale:()=>[...boite(20,26,5,CR,2),B(-6,5,6,5.2,4,8,NO),TU([0,5,-6],[0,5.4,-6],1.2,LED,10)],
 clavier:()=>[...boite(12,16,2,CR,1.5),B(-5,2,5,2.2,2.5,6.5,NO),...[0,1,2].flatMap(c=>[0,1,2,3].map(r=>B(-4+c*3,2,-2+c*3,2.3,-1-r*1.7,.2-r*1.7,GC)))],
@@ -63,6 +75,6 @@ passage:()=>[TU([0,0,-100],[0,0,150],5,GR,16)]};
 const OR_='#d9822b';
 export const aModele=t=>t in OB;
 /* éléments fixés au mur : leur dos doit toucher le parement */
-export const MURAL=new Set('cam sonnette centrale clavier ouverture mouvement mouvement_ext sirene_int sirene_ext bris prise prise_spe sortie32 applique inter rj45 volet radiateur f_rad f_ui f_nour f_col f_arr f_ext borne tableau relais volet_co prise_co serrure chauffe_eau temp presence compteur f_ea f_lav f_evier f_douche f_bain f_wc f_ll f_lv f_van pac f_ue'.split(' '));
-export function objet(i,H){const f=OB[i.type];if(!f)return null;const plafond=['lumiere','fumee','wifi','vmc','f_bou','ampoule'].includes(i.type),h=plafond?Math.min(H,Math.max(i.h||H,H>300?i.h||H:H)):Math.max(0,Math.min(i.h??0,H+60));let z=h;if(i.type==='f_ue'||i.type==='pac')z=Math.max(30,h);if(i.type==='chauffe_eau')z=Math.max(90,h);if(i.type==='radiateur'||i.type==='f_rad')z=Math.min(h,Math.max(8,h));if(i.type==='baie')z=Math.max(51,h);if(i.type==='portail'||i.type==='machine')z=Math.max(i.type==='machine'?90:60,h);if(i.type==='f_chute'||i.type==='passage')z=i.type==='passage'?100:0;if(i.type==='f_cuve')z=0;
+export const MURAL=new Set('cam sonnette av_tv av_dyn av_toile av_enc av_visio centrale clavier ouverture mouvement mouvement_ext sirene_int sirene_ext bris prise prise_spe sortie32 applique inter rj45 volet radiateur f_rad f_ui f_nour f_col f_arr f_ext borne tableau relais volet_co prise_co serrure chauffe_eau temp presence compteur f_ea f_lav f_evier f_douche f_bain f_wc f_ll f_lv f_van pac f_ue'.split(' '));
+export function objet(i,H){const f=OB[i.type];if(!f)return null;const plafond=['lumiere','fumee','wifi','vmc','f_bou','ampoule','av_encp'].includes(i.type),h=plafond?Math.min(H,Math.max(i.h||H,H>300?i.h||H:H)):Math.max(0,Math.min(i.h??0,H+60));let z=h;if(i.type==='f_ue'||i.type==='pac')z=Math.max(30,h);if(i.type==='chauffe_eau')z=Math.max(90,h);if(i.type==='radiateur'||i.type==='f_rad')z=Math.min(h,Math.max(8,h));if(i.type==='av_sub')z=0;if(i.type==='av_ampli')z=Math.max(8,h);if(i.type==='baie')z=Math.max(51,h);if(i.type==='portail'||i.type==='machine')z=Math.max(i.type==='machine'?90:60,h);if(i.type==='f_chute'||i.type==='passage')z=i.type==='passage'?100:0;if(i.type==='f_cuve')z=0;
   return f(i).map(q=>q.v?{...q,v:q.v.map(p=>[p[0],p[1],p[2]+z])}:{...q,z0:q.z0+z,z1:q.z1+z})}

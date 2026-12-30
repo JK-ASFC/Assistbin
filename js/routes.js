@@ -4,7 +4,9 @@ import {S} from './store.js';import {C} from './data/catalog.js';
 import {T,walls,isIn,lvlOf} from './plan.js';import {dist,segDist} from './util.js';
 const SLABH=l=>l.slab||20,FAR=250; // au-delà de 2,5 m d'un mur, dehors : câble enterré
 export const wired=i=>{const c=T[i.type][4],p=C[i.pid];return!c||(['cam','sonnette'].includes(i.type)&&p&&!p.poe)?null:c};
-const srcOf=i=>S.p.items.find(x=>x.type===(T[i.type][4]==='Cat6'?'baie':'tableau'));
+/* départ de chaque câble : la baie, le tableau, l'ampli pour les enceintes, la régie pour la lumière de scène */
+const DE={Cat6:'baie',HP:'av_ampli',DMX:'av_reg'};
+export const srcOf=i=>{const t=DE[T[i.type][4]]||'tableau',L=S.p.items.filter(x=>x.type===t);return L.length<2?L[0]:L.sort((a,b)=>(a.lvl!==i.lvl)-(b.lvl!==i.lvl)||dist(a,i)-dist(b,i))[0]};
 
 /* graphe des murs d'un niveau, avec un nœud au droit de chaque point demandé */
 function graph(l,pts){const W=walls(l),N=[],E=[],key=new Map(),node=p=>{const kx=Math.round(p.x/8),ky=Math.round(p.y/8);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const n=key.get((kx+a)+','+(ky+b));if(n!==undefined&&dist(N[n],p)<9)return n}const n=N.push({x:p.x,y:p.y})-1;E.push([]);key.set(kx+','+ky,n);return n};
@@ -34,7 +36,7 @@ export function trip(o,i){const M=keep(),k='t'+o.id+'>'+i.id;if(M[k])return M[k]
   const run=(l,s,e,p,q)=>{const vert=x=>x.startsWith('r:');const F=from(l,s),G=net()[l.id],t=G.at(e);if(!F||!t||!Number.isFinite(F.D[t.n])){const d=Math.abs(p.x-q.x)+Math.abs(p.y-q.y);legs.push({lvl:l.id,pts:[p,{x:q.x,y:p.y},q]});return d}
     const pts=[p,...F.path(t.n).reverse(),q],off=(x,p,k)=>{if(x>FAR&&!vert(k)&&!isIn(l,p.x,p.y))ground+=x;return x};legs.push({lvl:l.id,pts});return F.D[t.n]+off(F.a.d,p,s)+off(t.d,q,e)};
   if(a===b)m=run(lo,o.id,i.id,o,i);
-  else{const R=risers(),src=S.p.items.find(x=>x.type===(T[i.type][4]==='Cat6'?'baie':'tableau'))||o;riser=R.length?R.slice().sort((x,y)=>dist(x,o)-dist(y,o))[0]:auto()[src.id+(lvlOf(src)===lo?li:lo).id]||src;const p={x:riser.x,y:riser.y};m=run(lo,o.id,'r:'+riser.id,o,p)+run(li,'r:'+riser.id,i.id,p,i);
+  else{const R=risers(),src=srcOf(i)||o;riser=R.length?R.slice().sort((x,y)=>dist(x,o)-dist(y,o))[0]:auto()[src.id+(lvlOf(src)===lo?li:lo).id]||src;const p={x:riser.x,y:riser.y};m=run(lo,o.id,'r:'+riser.id,o,p)+run(li,'r:'+riser.id,i.id,p,i);
     for(let k=Math.min(a,b);k<Math.max(a,b);k++)m+=L[k].height+SLABH(L[k])}
   const up=(l,h)=>Math.max(0,l.height-Math.min(h,l.height));
   // départ et arrivée : descente depuis le plafond
