@@ -242,7 +242,7 @@ ims-v os2`],
 i=net 0,2.4 Internet
 h=hubsat 1.5,2.4 Hub VSAT
 a=gw_sat 2.6,1.4 Station terrienne
-g=geo 4,0 Satellite à 35 786 km
+g=geo 4,0 Satellite à 35 786 km
 v=vsat 5.4,1.4 Parabole du site
 m=modsat 5.4,2.4 Modem satellite
 r=rt 6.6,2.4 Routeur du site;10.50.0.1/24
