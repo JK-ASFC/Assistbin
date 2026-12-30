@@ -1,33 +1,35 @@
 /* Modèle des schémas réseau : un seul dessin, deux lectures (physique et logique). Aucun accès à la page ici, tout est testable. */
 import {EQ,LI,ZN,a as fl} from './catalogue.js';
-export const PAS=20;export const eq=n=>EQ[n.k]||EQ.txt,li=l=>LI[l.k]||LI.rj6;
+/* modèles personnels du projet : la page les déclare, eq() les applique par-dessus l'équipement de base */
+const MODS=new Map();export const declarer=L=>{MODS.clear();for(const m of L||[]){const b=EQ[m.k]||EQ.srv;MODS.set(m.id,{...b,n:m.n,b:m.b||'',c:m.c||b.c,s:m.s||b.s,img:m.img||'',br:m.br||'',mod:m.id})}};
+export const PAS=20;export const eq=n=>n.m&&MODS.get(n.m)||EQ[n.k]||EQ.txt,li=l=>LI[l.k]||LI.rj6;
 export const nom=n=>n.name||eq(n).n;const log=l=>li(l).fam==='log',en=l=>li(l).fam==='en';
 export const vide=(id,name='Mon schéma')=>({id,name,n:[],l:[],z:[]});
 export const pos=(n,v)=>v==='log'&&n.lx!=null?{x:n.lx,y:n.ly}:{x:n.x,y:n.y};
 export const place=(n,v,x,y)=>{if(v==='log'){n.lx=x;n.ly=y}else{n.x=x;n.y=y}};
 const zv=(z,v)=>!z.v||z.v===v;
 /* une zone dont tout le contenu est caché dans cette vue ne s'affiche pas */
-const zp=(F,z,v,s)=>{if(!zv(z,v))return false;const D=F.n.filter(n=>{const p=pos(n,v);return p.x>=z.x&&p.x<=z.x+z.w&&p.y>=z.y&&p.y<=z.y+z.h});return!D.length||D.some(n=>s.has(n.id))};export const VZ={site:'phy',etage:'phy',salle:'phy',baie:'phy',vlan:'log',as:'log',ospf:'log'};
+const zp=(F,z,v,s)=>{if(!zv(z,v))return false;let d=0;for(const n of F.n){const p=pos(n,v);if(p.x>=z.x&&p.x<=z.x+z.w&&p.y>=z.y&&p.y<=z.y+z.h){if(s.has(n.id))return true;d=1}}return!d};export const VZ={site:'phy',etage:'phy',salle:'phy',baie:'phy',vlan:'log',as:'log',ospf:'log',vrf:'log',vdom:'log',vni:'log',coeurm:'log'};
 /* ---------- les deux vues ----------
    physique : tous les câbles et le matériel, sans les liens logiques ni ce qui n'existe que par eux.
    logique : le matériel passif disparaît, les câbles parallèles se réunissent, les liens logiques apparaissent. */
 export function voir(F,v){const N=new Map(F.n.map(n=>[n.id,n])),L=F.l.filter(l=>N.has(l.a)&&N.has(l.b)&&l.a!==l.b);
   if(v!=='log'){const vu=L.filter(l=>!log(l)),on=new Set(vu.flatMap(l=>[l.a,l.b])),lo=new Set(L.filter(log).flatMap(l=>[l.a,l.b]));const n=F.n.filter(n=>on.has(n.id)||!lo.has(n.id)||!fl(n.k,'v')||fl(n.k,'c'));const s=new Set(n.map(x=>x.id));return{n,l:vu.filter(l=>s.has(l.a)&&s.has(l.b)),z:F.z.filter(z=>zp(F,z,v,s)),caches:F.n.length-n.length+L.length-vu.length}}
   const pas=new Set(F.n.filter(n=>fl(n.k,'p')).map(n=>n.id)),act=L.filter(l=>!en(l)),out=act.filter(l=>!pas.has(l.a)&&!pas.has(l.b)).map(l=>({...l,src:[l.id]})),vus=new Set();
-  const vois=id=>act.filter(l=>l.a===id||l.b===id),autre=(l,id)=>l.a===id?l.b:l.a,port=(l,id)=>l.a===id?l.pa:l.pb;
+  const VO=new Map();for(const l of act)for(const i of[l.a,l.b])VO.has(i)?VO.get(i).push(l):VO.set(i,[l]);const vois=id=>VO.get(id)||[],autre=(l,id)=>l.a===id?l.b:l.a,port=(l,id)=>l.a===id?l.pa:l.pb;
   /* suit un câble à travers prises, panneaux, coupleurs… ; sur un panneau, le même numéro de port continue tout droit */
   const suit=(l,id,ch,F2)=>{if(!pas.has(id)){F2.push([id,l,ch]);return}if(ch.some(c=>c.at===id))return;const p=port(l,id),V=vois(id).filter(x=>x!==l&&!ch.some(c=>c.l===x)),S=p&&['patch','odf'].includes(N.get(id).k)?V.filter(x=>port(x,id)===p):[];for(const x of S.length?S:V)suit(x,autre(x,id),[...ch,{at:id,l:x}],F2)};
-  const rang=id=>{const n=N.get(id);return fl(n.k,'t')?3:['olt','net','fai','nuage','box'].includes(n.k)?0:fl(n.k,'b')||fl(n.k,'r')?1:2};
+  const rang=id=>{const n=N.get(id);return fl(n.k,'t')?3:['olt','net','fai','nuage','box'].includes(n.k)||/^olt/.test(n.k)?0:fl(n.k,'b')||fl(n.k,'r')?1:2};
   for(const l0 of act)for(const id of[l0.a,l0.b]){if(pas.has(id)||!pas.has(autre(l0,id)))continue;const R=[];suit(l0,autre(l0,id),[{at:id,l:l0}],R);for(const[to,,ch]of R){if(to===id)continue;const k=[id,to].sort().join('|')+ch.map(c=>c.l.id).sort().join();if(vus.has(k))continue;
       /* un coupleur relie la tête à chaque abonné, pas les abonnés entre eux */
       if(ch.some(c=>pas.has(c.at)&&vois(c.at).length>2&&!['patch','odf'].includes(N.get(c.at).k))&&rang(id)===rang(to)&&rang(id)>0)continue;vus.add(k);const A=ch.map(c=>c.l),g=A.find(l=>l.sp||l.vl||l.net)||A.reduce((m,l)=>(+l.len||0)>(+m.len||0)?l:m);out.push({...g,id:g.id,a:id,b:to,pa:port(ch[0].l,id)||'',pb:port(ch[ch.length-1].l,to)||'',len:A.reduce((t,l)=>t+(+l.len||0),0)||'',lab:'',src:A.map(l=>l.id)})}}
-  const par=new Map();for(const l of out){const k=log(l)?l.id:[l.a,l.b].sort().join('|')+li(l).u;const q=par.get(k);if(q){q.nb++;q.src.push(...l.src);for(const c of['vl','net','proto','lab'])q[c]=q[c]||l[c];q.lag=q.lag||l.lag}else par.set(k,{...l,src:[...l.src],nb:1})}
+  const par=new Map();for(const l of out){const k=log(l)?l.id:[l.a,l.b].sort().join('|')+li(l).u;const q=par.get(k);if(q){q.nb++;q.src.push(...l.src);for(const c of['vl','net','proto','lab','vrf'])q[c]=q[c]||l[c];q.lag=q.lag||l.lag}else par.set(k,{...l,src:[...l.src],nb:1})}
   const ns=F.n.filter(n=>!pas.has(n.id)),nz=new Set(ns.map(n=>n.id));return{n:ns,l:[...par.values()],z:F.z.filter(z=>zp(F,z,v,nz)),caches:pas.size}}
 /* ---------- parcours ---------- */
-const SRC=['net','fai','nuage','mpls'];
+const SRC=['net','fai','nuage','mpls','transit'];
 const adj=(F,sauf=new Set(),f=l=>!log(l)&&!en(l))=>{const A=new Map(F.n.filter(n=>!sauf.has(n.id)&&n.k!=='txt').map(n=>[n.id,[]]));for(const l of F.l)if(!sauf.has(l.id)&&f(l)&&A.has(l.a)&&A.has(l.b)&&l.a!==l.b){A.get(l.a).push([l.b,l]);A.get(l.b).push([l.a,l])}return A};
 const tour=(A,D)=>{const P=new Map(D.filter(d=>A.has(d)).map(d=>[d,null])),Q=[...P.keys()];for(let i=0;i<Q.length;i++)for(const[b,l]of A.get(Q[i]))if(!P.has(b)){P.set(b,[Q[i],l]);Q.push(b)}return P};
-const poids=n=>SRC.includes(n.k)?0:['box','fw','ngfw','utm','fwha','rt','ce','pe','rt4g','rtsoho','modem','ont','geo','leo','meo','olt','nro','gnb','tetetv','tnt'].includes(n.k)?1:['coeur','spine','dist','swl3','chassis'].includes(n.k)?2:fl(n.k,'b')||fl(n.k,'r')?3:fl(n.k,'t')?6:fl(n.k,'v')?5:4;
+const poids=n=>SRC.includes(n.k)?0:['box','fw','ngfw','utm','fwha','rt','ce','pe','rt4g','rtsoho','modem','ont','ontg','ontx','ontr','peer','vbng','agg','geo','leo','meo','olt','oltc','oltm','oltx','nro','gnb','tetetv','tnt'].includes(n.k)?1:['coeur','spine','dist','swl3','chassis'].includes(n.k)?2:fl(n.k,'b')||fl(n.k,'r')?3:fl(n.k,'t')?6:fl(n.k,'v')?5:4;
 export const depart=F=>{const L=F.n.filter(n=>n.k!=='txt');if(!L.length)return[];const m=Math.min(...L.map(poids));const S=L.filter(n=>poids(n)===m);if(m===0)return S.filter(n=>n.k===S[0].k).map(n=>n.id);const A=adj(F);return[S.sort((a,b)=>A.get(b.id).length-A.get(a.id).length)[0].id]};
 /* ce qui est coupé quand un équipement ou un câble s'arrête */
 export function panne(F,id){const D=depart(F);if(!D.length)return[];const n=F.n.find(x=>x.id===id),src=D.filter(d=>d!==id),avant=tour(adj(F),D);
@@ -54,9 +56,9 @@ export function controles(F){const O=[],N=new Map(F.n.map(n=>[n.id,n])),L=F.l.fi
   /* boucles entre switchs, câbles parallèles */
   const pa=new Map();for(const l of phy)if(li(l).u!=='air'){const k=[l.a,l.b].sort().join('|');pa.set(k,[...(pa.get(k)||[]),l])}
   for(const[k,q]of pa)if(q.length>1){const[x,y]=k.split('|');if(fl(N.get(x).k,'b')&&fl(N.get(y).k,'b')&&!q.every(l=>l.lag))add(1,`${q.length} câbles en parallèle entre ${nom(N.get(x))} et ${nom(N.get(y))}`,'Réunissez-les en un agrégat LACP (case « Fait partie d’un agrégat »), sinon le STP en coupera un.',q.map(l=>l.id))}
-  const sw=new Set(F.n.filter(n=>fl(n.k,'b')&&!['box','rtsoho','spine','leaf','ixp','olt','dslam'].includes(n.k)).map(n=>n.id)),pere=new Map([...sw].map(i=>[i,i])),rac=i=>pere.get(i)===i?i:rac(pere.get(i));const bo=[];for(const k of pa.keys()){const[x,y]=k.split('|');if(!sw.has(x)||!sw.has(y))continue;const p=rac(x),q=rac(y);if(p===q)bo.push(x,y);else pere.set(p,q)}
+  const sw=new Set(F.n.filter(n=>fl(n.k,'b')&&!['box','rtsoho','spine','leaf','ixp','olt','oltc','oltm','oltx','onu','aon','nid','dslam'].includes(n.k)).map(n=>n.id)),pere=new Map([...sw].map(i=>[i,i])),rac=i=>pere.get(i)===i?i:rac(pere.get(i));const bo=[];for(const k of pa.keys()){const[x,y]=k.split('|');if(!sw.has(x)||!sw.has(y))continue;const p=rac(x),q=rac(y);if(p===q)bo.push(x,y);else pere.set(p,q)}
   if(bo.length&&!F.stp)add(1,'Une boucle entre switchs','Elle est utile en cas de panne, mais bloque tout le réseau si le STP est coupé. Activez RSTP ou MSTP, choisissez le switch racine, puis cochez « STP activé » dans les réglages du schéma.',[...new Set(bo)]);
-  for(const n of F.n)if(n.k==='net'&&!F.n.some(x=>x.k==='natgw'))for(const[b]of A.get(n.id)||[]){const m=N.get(b);if(!fl(m.k,'r')&&!fl(m.k,'p')&&!fl(m.k,'c')&&(fl(m.k,'b')||['srv','srvr','web','app','bdd','nas','fic'].includes(m.k))&&!['box','ixp','olt','cmts','dslam'].includes(m.k))add(0,`${nom(m)} est directement sur Internet`,'Placez un routeur ou un pare-feu entre les deux.',m.id,n.id)}
+  for(const n of F.n)if(n.k==='net'&&!F.n.some(x=>x.k==='natgw'))for(const[b]of A.get(n.id)||[]){const m=N.get(b);if(!fl(m.k,'r')&&!fl(m.k,'p')&&!fl(m.k,'c')&&(fl(m.k,'b')||['srv','srvr','web','app','bdd','nas','fic'].includes(m.k))&&!['box','ixp','olt','oltc','oltm','oltx','cmts','dslam','cdnop'].includes(m.k))add(0,`${nom(m)} est directement sur Internet`,'Placez un routeur ou un pare-feu entre les deux.',m.id,n.id)}
   const seuls=F.n.filter(n=>!['txt'].includes(n.k)&&!L.some(l=>l.a===n.id||l.b===n.id));if(F.n.length>1&&seuls.length)add(2,seuls.length>1?`${seuls.length} équipements ne sont reliés à rien`:`${nom(seuls[0])} n’est relié à rien`,seuls.slice(0,8).map(nom).join(', ')+(seuls.length>8?'…':''),seuls.map(n=>n.id));
   /* points de passage uniques */
   const D=depart(F),sp=F.n.length<=400?F.n.filter(n=>!fl(n.k,'t')&&!D.includes(n.id)&&!fl(n.k,'v')).map(n=>[n,panne(F,n.id).filter(i=>!fl(N.get(i).k,'p'))]).filter(x=>x[1].length>3).sort((x,y)=>y[1].length-x[1].length).slice(0,3):[];for(const[n,x]of sp)add(2,`Tout passe par ${nom(n)}`,`S’il s’arrête, ${x.length} équipements perdent la connexion. Acceptable chez soi ; en entreprise, doublez-le ou gardez un appareil de rechange.`,n.id);

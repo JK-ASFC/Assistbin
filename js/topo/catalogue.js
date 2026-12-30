@@ -187,6 +187,66 @@ sfp|Module optique|sfp|SFP|La petite pièce qui permet de brancher une fibre.|SF
 otdr|Réflectomètre|reflecto|OTDR|Il trouve où une fibre est abîmée.|Mesure dans les deux sens, à 1310, 1550 et 1625 nm.|t
 attenu|Atténuateur optique|filtre|dB|Il réduit une lumière trop forte.|Fixe ou variable, évite de saturer le récepteur.|p
 `],
+['fai','Opérateur, GPON et FTTH','#0c5f8a',`
+oltc|OLT en châssis|chassis|OLT|La grosse machine de l’opérateur : elle sert des milliers d’abonnés fibre.|Châssis à cartes GPON, XGS-PON ou Combo, deux cartes de contrôle, montée de 100 Gb/s ou plus.|b
+oltm|OLT compact|olt|OLT|Une petite OLT pour un village ou un immeuble.|1U, 8 ou 16 ports PON, montée 10 ou 25 Gb/s.|b
+oltx|OLT XGS-PON|olt|XGS|L’OLT des offres à 8 Gb/s.|XGS-PON : 9,953 Gb/s dans les deux sens, 1577 nm descendant, 1270 nm montant.|b
+carteg|Carte GPON|carte|GPON|Une carte de l’OLT, avec ses ports fibre.|8 ou 16 ports, 64 ou 128 abonnés par port selon la classe optique.|p
+cartex|Carte XGS-PON ou Combo|carte|XGS|Une carte qui sert les anciens et les nouveaux boîtiers.|Combo : GPON et XGS-PON sur le même port, par longueurs d’onde différentes.|p
+sfpb|Module GPON classe B+|sfp|B+|La petite pièce optique d’un port d’OLT.|Budget de 13 à 28 dB, 1490 nm descendant, 1310 nm montant.|p
+sfpc|Module GPON classe C+|sfp|C+|Un module plus puissant, pour aller plus loin.|Budget de 17 à 32 dB, correction d’erreurs montante.|p
+cp2|Coupleur 1:2|coupleur|1:2|Il partage une fibre en 2.|3,7 dB environ.|p
+cp4|Coupleur 1:4|coupleur|1:4|Il partage une fibre en 4.|7,3 dB environ.|p
+cp8|Coupleur 1:8|coupleur|1:8|Il partage une fibre en 8.|10,5 dB environ, souvent en deux étages avec un autre 1:8.|p
+cp16|Coupleur 1:16|coupleur|1:16|Il partage une fibre en 16.|13,8 dB environ.|p
+cp32|Coupleur 1:32|coupleur|1:32|Il partage une fibre en 32.|17,1 dB environ.|p
+cp64|Coupleur 1:64|coupleur|1:64|Il partage une fibre en 64.|20,5 dB environ, à réserver aux distances courtes.|p
+cp128|Coupleur 1:128|coupleur|1:128|Il partage une fibre en 128.|24 dB environ, classe C+ ou supérieure.|p
+cpa|Coupleur asymétrique|coupleur|90/10|Il prélève un peu de lumière et laisse passer le reste.|FTTH en chaîne pour les zones rurales, 90/10 à 50/50.|p
+wdm1r|Filtre de coexistence|prisme|WDM1r|Il fait passer deux générations de fibre sur le même câble.|GPON et XGS-PON sur le même arbre, 1 dB environ.|p
+cwdm|Multiplexeur CWDM passif|prisme|CWDM|Il réunit plusieurs couleurs de lumière, sans courant.|8 ou 16 canaux, pas de 20 nm.|p
+sro|Armoire de rue (SRO)|armoire|SRO|L’armoire où chaque opérateur se branche au quartier.|Sous-répartiteur optique, point de mutualisation de 300 lignes ou plus.|p
+bpi|Boîtier de pied d’immeuble|boitier|BPI|Le boîtier fibre en bas de l’immeuble.|Point de mutualisation intérieur, colonne montante.|p
+ontg|ONT GPON|boitier|GPON|Le boîtier fibre du client.|Pont ou routeur, OMCI, enregistrement par numéro de série.|
+ontx|ONT XGS-PON|boitier|XGS|Le boîtier fibre des offres rapides.|Port 10 Gb/s, un seul abonné ou un petit site.|
+ontr|ONT avec routeur Wi-Fi|box|ONT|Le boîtier fibre et la box en un seul appareil.|HGU : NAT, IPv6, Wi-Fi, TR-069 ou USP.|rb
+onu|ONU d’immeuble (MDU)|olt|MDU|Un boîtier fibre qui sert tout un immeuble en cuivre.|8 à 24 ports Ethernet ou VDSL2, alimentation secourue.|b
+aon|Nœud d’accès Ethernet|switch|AON|Un accès fibre où chaque client a sa propre fibre.|Point à point 1 ou 10 Gb/s, sans coupleur.|b
+nid|Boîtier de démarcation|boitier|NID|La limite entre le réseau de l’opérateur et celui du client.|OAM 802.1ag et Y.1731, Q-in-Q, test RFC 2544 ou Y.1564.|b
+agg|Routeur d’agrégation|l3|AGG|Il rassemble les équipements d’une ville avant le cœur.|IS-IS, Segment Routing, EVPN ou pseudofils vers le BNG.|r
+csr|Routeur de site mobile|routeur|CSR|Le routeur au pied d’une antenne.|SyncE et PTP G.8275.1, durci, montée en anneau.|r
+peer|Routeur de peering|routeur|PEER|Il échange le trafic avec les autres opérateurs.|eBGP, RPKI, communautés, uRPF souple, limite de préfixes.|r
+transit|Transitaire IP|globe|IP|L’opérateur qui donne accès à tout l’Internet.|Table complète ou route par défaut en eBGP.|vc
+vbng|BNG virtuel|routeur|vBNG|Un BNG qui tourne sur des serveurs.|Séparation des plans de contrôle et de transfert (CUPS).|vr
+lac|LAC (accès revendu)|routeur|LAC|Il transmet les abonnés à un autre opérateur.|L2TP, collecte pour un opérateur tiers.|r
+lns|LNS|routeur|LNS|Il reçoit les abonnés collectés par un autre opérateur.|L2TP vers PPP, RADIUS, VRF par revendeur.|r
+aftr|Passerelle DS-Lite|nat|AFTR|Elle porte l’ancien Internet dans le nouveau.|AFTR (RFC 6333) : IPv4 dans IPv6, puis NAT.|r
+nat64|NAT64 et DNS64|nat|NAT64|Il permet à un appareil IPv6 de joindre un site IPv4.|Préfixe 64:ff9b::/96, RFC 6146 et 6147.|r
+mapbr|Relais MAP-E ou MAP-T|nat|MAP|Il partage une adresse IPv4 sans garder d’état.|RFC 7597 et 7599, plage de ports par abonné.|r
+wag|Passerelle Wi-Fi opérateur|routeur|WAG|Elle relie les bornes publiques de l’opérateur.|Tunnels GRE ou CAPWAP, authentification 802.1X.|r
+aaa|Serveur AAA|badge|AAA|Il vérifie l’abonné et son offre.|RADIUS ou Diameter, comptabilité, changement en direct (CoA).|v
+acs|Serveur ACS|serveur|TR-069|Il règle les box à distance.|TR-069 ou USP (TR-369).|v
+nms|Gestion du réseau (NMS)|courbe|NMS|L’écran qui surveille et règle tout le réseau.|FCAPS, NETCONF, gNMI, SNMP, inventaire.|v
+oss|Système d’information opérateur|bdd|OSS|Les commandes, les lignes et la facturation.|OSS et BSS, éligibilité, activation automatique.|v
+rpki|Validateur RPKI|cle|RPKI|Il vérifie qui a le droit d’annoncer une adresse.|ROA, protocole RTR vers les routeurs de bordure.|v
+cdnop|Cache vidéo chez l’opérateur|serveur|CACHE|Il garde les vidéos populaires près des abonnés.|Cache embarqué, annonces eBGP des préfixes servis.|
+oxc|Brasseur optique|roadm|OXC|Il aiguille des couleurs de lumière sans les convertir.|Maillage optique, restauration automatique.|
+ila|Site d’amplification|ampli|ILA|Une cabane qui redonne de la force à la lumière.|EDFA ou Raman, tous les 80 km environ.|
+`],
+['logi','Architecture logique','#6b3fa0',`
+vdom|VDOM|bouclier|VDOM|Un pare-feu virtuel dans un vrai pare-feu.|Table de routage, règles et administrateurs séparés.|vr
+vsys|Système virtuel|bouclier|VSYS|Un pare-feu virtuel, chez d’autres marques.|VSYS, contexte de sécurité ou système logique.|vr
+irb|Interface de VLAN|l3|SVI|La passerelle d’un VLAN dans un switch.|SVI ou IRB, une adresse IPv4 et une IPv6 par VLAN.|vr
+bdom|Domaine de pontage|vlan|BD|Un grand switch imaginaire partagé par plusieurs lieux.|Bridge domain, associé à un VNI ou à un VPLS.|v
+vtep|VTEP|tunnel|VTEP|L’entrée et la sortie d’un tunnel VXLAN.|Adresse de boucle, encapsulation UDP 4789.|v
+evi|Instance EVPN|nuage|EVI|Le carnet d’adresses partagé des tunnels.|RD et RT, routes de type 2, 3 et 5.|v
+vsi|Instance VPLS|nuage|VPLS|Un switch géant à travers l’opérateur.|Pseudofils MPLS en maillage complet, horizon coupé.|v
+srgb|Segment Routing|tunnel|SR|Le chemin est écrit dans le paquet.|SR-MPLS ou SRv6, TI-LFA, sans LDP.|v
+hsrp|Passerelle partagée|equilibre|VRRP|Deux routeurs qui portent la même adresse.|VRRP ou HSRP, adresse virtuelle, priorité et suivi.|v
+zbf|Zone de sécurité|zone|ZONE|Un groupe d’interfaces qui suivent les mêmes règles.|Politique de zone à zone, refus par défaut.|v
+qosp|Politique de qualité|filtre|QoS|Elle fait passer la voix avant le reste.|DSCP, files, limitation et mise en forme.|v
+rpol|Politique de routage|filtre|RPOL|Elle choisit les routes acceptées et annoncées.|Route map, listes de préfixes, communautés.|v
+`],
 ['voix','Téléphonie et cuivre','#7a5a00',`
 nra|Central téléphonique|central|NRA|Le bâtiment où arrivent les lignes de téléphone.|Nœud de raccordement d’abonnés, répartiteur et DSLAM.|
 dslam|DSLAM|rackmount|DSL|Il fournit l’ADSL à tout un quartier.|ADSL2+ ou VDSL2 avec vectoring, remontée en fibre.|b
@@ -461,6 +521,9 @@ bidi|Fibre bidirectionnelle|#c9a400|3-|Une seule fibre pour l’aller et le reto
 aoc|AOC (fibre active)|#ff6f3c|4|Un câble de fibre avec ses modules collés.|SFP+ à QSFP-DD, jusqu’à 100 m.|100|40 Gb/s|mm
 mpo|Tronc MPO ou MTP|#12807f|6|Douze fibres ou plus dans un seul câble.|8, 12 ou 24 fibres, polarité A, B ou C.|100|400 Gb/s|mm
 pon|Fibre d’abonné (PON)|#d99a00|3-|La fibre partagée jusqu’à la maison.|GPON 2,488/1,244 Gb/s ou XGS-PON 9,953 Gb/s, 20 km.|20000|8 Gb/s|sm
+gpon|GPON|#c98200|3-|La fibre partagée des abonnés, jusqu’à 2,5 Gb/s.|G.984 : 1490 nm descendant, 1310 nm montant, 20 km.|20000|2,5 Gb/s|sm
+xgpon|XGS-PON|#a86a00|3.5-|La fibre partagée des offres à 8 Gb/s.|G.9807.1 : 1577 nm descendant, 1270 nm montant, 20 km.|20000|10 Gb/s|sm
+epon|EPON|#b59a00|3-|Une fibre partagée, fréquente en Asie.|IEEE 802.3ah : 1,25 Gb/s ; 802.3av : 10 Gb/s.|20000|1 Gb/s|sm
 noire|Fibre noire|#3a3a3a|4|Une fibre louée sans équipement.|IRU, réflectométrie à la livraison.|80000|selon l’équipement|sm
 wdm|Longueur d’onde (WDM)|#d6246e|4=|Une couleur de lumière dans une fibre partagée.|DWDM 50, 75 ou 100 GHz, cohérent.|80000|100 Gb/s|sm
 sdh|SDH ou OTN|#8a4b2d|4=|Le transport protégé de l’opérateur.|STM-16 : 2,5 Gb/s ; OTU4 : 112 Gb/s.|80000|10 Gb/s|sm
@@ -509,9 +572,18 @@ ipsec|Tunnel IPsec|#c42d52|3-|Un tunnel secret à travers Internet.|IKEv2, ESP, 
 wg|Tunnel WireGuard|#8a1f3c|3-|Un tunnel secret, simple et rapide.|UDP 51820, clés Curve25519.||selon l’accès|log
 gre|Tunnel GRE|#b4531f|3-|Un tunnel simple, sans secret.|Protocole 47, MTU 1476.||selon l’accès|log
 vx|Tunnel VXLAN|#7a3fa8|3-|Un réseau dessiné par-dessus un autre.|UDP 4789, 50 octets d’en-tête.||selon le lien|log
+gnv|Tunnel GENEVE|#8d4fc0|3-|Un réseau superposé, très souple.|UDP 6081, options extensibles (RFC 8926).||selon le lien|log
+qinq|Q-in-Q|#3b4a63|4|Un VLAN rangé dans un autre VLAN.|802.1ad, étiquette de service 0x88A8.||selon le lien|log
+srv6|SRv6 ou SR-MPLS|#0d8f7a|3-|Le chemin est écrit dans le paquet.|Liste de segments, TI-LFA, sans LDP.||selon le lien|log
+pw|Pseudofil ou VPLS|#2f6f8f|3-|Un câble imaginaire à travers l’opérateur.|EoMPLS, VPWS ou EVPN-VPWS.||selon le contrat|log
+l2tp|Tunnel L2TP|#a5491a|3-|Un tunnel qui transporte des abonnés.|L2TPv2, UDP 1701, entre LAC et LNS.||selon l’accès|log
+pppoe|Session PPPoE ou IPoE|#7a5a00|2.5-|La connexion d’un abonné à son opérateur.|PPPoE : MTU 1492 ; IPoE : DHCP et option 82.||selon l’offre|log
+dslite|IPv4 dans IPv6|#5a6f1f|3-|L’ancien Internet transporté dans le nouveau.|DS-Lite, MAP-E ou 464XLAT, MTU à surveiller.||selon l’accès|log
 lsp|Chemin MPLS|#0b7a80|3-|Une route réservée chez l’opérateur.|LDP, RSVP-TE ou Segment Routing.||selon le contrat|log
 ebgp|Session eBGP|#0a5a92|2.5.|Deux organisations échangent leurs routes.|TCP 179, AS différents.|||log
 ibgp|Session iBGP|#4a86d8|2.5.|Les routes partagées dans un même réseau.|Même AS, maillage complet ou réflecteur.|||log
+vpnv4|MP-BGP VPN|#6b3fa0|2.5.|Les routes des clients voyagent sans se mélanger.|VPNv4 et VPNv6, RD et RT par VRF.|||log
+evpn|Session EVPN|#8a3fb0|2.5.|Les switchs s’échangent leurs carnets d’adresses.|MP-BGP, famille L2VPN EVPN, types 2, 3 et 5.|||log
 ospf|Voisinage OSPF ou IS-IS|#16803f|2.5.|Les routeurs se racontent les chemins.|OSPFv2, OSPFv3 ou IS-IS, zones et coûts.|||log
 sip|Appels (SIP et RTP)|#7a5a00|2.5.|Le chemin des conversations.|SIP 5060 ou 5061, RTP en UDP.|||log
 app|Flux d’application|#54637a|2.5-|Qui parle à qui.|Port et protocole à noter.|||log
@@ -526,4 +598,4 @@ pe|Mise à la terre|#5b8f1f|2.5-|Elle protège les personnes et le matériel.|Ve
 `]];
 export const LI={};for(const[k,,s]of LFAM)for(const l of s.trim().split('\n')){const[id,n,c,t,s1,x,m,v,u]=l.split('|');LI[id]={id,n,c,w:parseFloat(t),t:t.replace(/[\d.]*\d/,''),s:s1,x,m:+m||0,v,u,fam:k}}
 /* zones : clé, nom, couleur, explication */
-export const ZN={site:['Site ou bâtiment','#54637a','Tout ce qui se trouve au même endroit.'],etage:['Étage ou local','#7d8798','Une partie du bâtiment.'],salle:['Salle technique','#3b4a63','La pièce des équipements.'],baie:['Baie','#17263c','Une armoire de matériel.'],vlan:['VLAN ou sous-réseau','#2553c9','Un réseau séparé des autres.'],dmz:['Zone exposée (DMZ)','#c42d52','Une zone tampon entre Internet et l’intérieur.'],confiance:['Zone de confiance','#16803f','Le réseau protégé.'],cloud:['Cloud ou région','#2a6f97','Des serveurs loués ailleurs.'],as:['Système autonome (AS)','#0b7a80','Un réseau dirigé par une seule organisation.'],ospf:['Zone de routage','#8a4b2d','Des routeurs qui partagent la même carte.'],couv:['Zone de couverture','#6a3fa3','L’endroit où la radio fonctionne.'],ot:['Zone industrielle','#0f7a4f','Le réseau des machines, séparé des bureaux.']};
+export const ZN={site:['Site ou bâtiment','#54637a','Tout ce qui se trouve au même endroit.'],etage:['Étage ou local','#7d8798','Une partie du bâtiment.'],salle:['Salle technique','#3b4a63','La pièce des équipements.'],baie:['Baie','#17263c','Une armoire de matériel.'],vlan:['VLAN ou sous-réseau','#2553c9','Un réseau séparé des autres.'],vrf:['VRF','#6b3fa0','Une table de routage séparée.'],vdom:['VDOM','#a8385a','Un pare-feu virtuel.'],vni:['Réseau VXLAN','#7a3fa8','Un même réseau étiré sur plusieurs lieux.'],coeurm:['Cœur MPLS ou SR','#0b7a80','Les routeurs qui portent les étiquettes de l’opérateur.'],pop:['Point de présence','#0c5f8a','Un lieu où l’opérateur rassemble ses équipements.'],dmz:['Zone exposée (DMZ)','#c42d52','Une zone tampon entre Internet et l’intérieur.'],confiance:['Zone de confiance','#16803f','Le réseau protégé.'],cloud:['Cloud ou région','#2a6f97','Des serveurs loués ailleurs.'],as:['Système autonome (AS)','#0b7a80','Un réseau dirigé par une seule organisation.'],ospf:['Zone de routage','#8a4b2d','Des routeurs qui partagent la même carte.'],couv:['Zone de couverture','#6a3fa3','L’endroit où la radio fonctionne.'],ot:['Zone industrielle','#0f7a4f','Le réseau des machines, séparé des bureaux.']};
