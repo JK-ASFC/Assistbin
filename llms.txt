@@ -1,0 +1,19 @@
+# ArchiTor
+
+> Outil gratuit de plans de bâtiment, de sécurité, de réseau et d’audiovisuel, en 2D et en 3D, dans le navigateur et sur Android. Sans compte : les plans restent sur l’appareil. Une IA peut écrire un plan, ArchiTor l’ouvre.
+
+Pour créer un plan, une IA écrit un bloc JSON au format « plan ArchiTor ». La personne le colle dans la page « Créer avec une IA ».
+
+## Écrire un plan
+- [Consignes, règles et catalogue complet](https://jk-asfc.github.io/Assistbin/ia/consignes.md): à lire avant d’écrire un plan
+- [Schéma JSON du format](https://jk-asfc.github.io/Assistbin/ia/schema.json): pour les sorties structurées
+- [Page où coller le plan](https://jk-asfc.github.io/Assistbin/#/ia): importe, contrôle et ouvre le plan
+
+## Connecteurs
+- [Serveur MCP en un fichier](https://jk-asfc.github.io/Assistbin/ia/architor-mcp.mjs): Node 20 ou plus, sans dépendance
+- [Extension pour Claude Desktop](https://jk-asfc.github.io/Assistbin/ia/architor.mcpb)
+- [Compétence pour Claude](https://jk-asfc.github.io/Assistbin/ia/architor-skill.zip)
+
+## Autres pages
+- [Logiciels compatibles](https://jk-asfc.github.io/Assistbin/#/formats): DXF, IFC, SH3D, glTF, GNS3, EVE-NG, NetBox et d’autres
+- [Code source](https://github.com/JK-ASFC/Assistbin)

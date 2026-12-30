@@ -26,7 +26,7 @@
         android:usesCleartextTraffic="false"
         tools:targetApi="s"
         android:icon="@mipmap/ic_launcher"
-        android:label="Assistbin"
+        android:label="ArchiTor"
         android:supportsRtl="false"
         android:theme="@style/Theme.Assistbin">
         <activity
@@ -47,7 +47,7 @@
                 <data android:scheme="https" android:host="jk-asfc.github.io" android:pathPrefix="/Assistbin" />
             </intent-filter>
             <!-- projet reçu par messagerie ou ouvert depuis les fichiers -->
-            <intent-filter android:label="Ouvrir dans Assistbin">
+            <intent-filter android:label="Ouvrir dans ArchiTor">
                 <action android:name="android.intent.action.VIEW" />
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />

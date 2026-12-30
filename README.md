@@ -1,6 +1,6 @@
-# Assistbin
+# ArchiTor
 
-Site statique pour concevoir les plans techniques d'une maison : vidéosurveillance, alarme, électricité, fluides (eau, chauffage, climatisation, ventilation), bâti, électronique, home cinéma, baie serveur et Home Assistant, avec budget.
+Site statique pour concevoir des plans en 2D et en 3D, en quatre espaces indépendants : Bâtiment, Sécurité, Réseau et Audiovisuel. Un atelier d'électronique complète l'ensemble. Le dépôt, l'adresse et l'identifiant Android gardent l'ancien nom, Assistbin, pour ne rien casser chez les personnes déjà équipées.
 
 En ligne : https://jk-asfc.github.io/Assistbin/
 
@@ -25,7 +25,7 @@ GitHub les relance à chaque modification (`.github/workflows/controles.yml`), a
 
 `android/` contient l'application : le site entier est copié dedans à la construction, elle fonctionne donc sans Internet. `MainActivity.java` relie la page au téléphone (fichiers, caméra, micro, partage, liens et codes QR), `Telemetre.java` parle aux télémètres laser Bluetooth. Côté page, tout passe par `js/natif.js` et `window.AssistbinNatif`.
 
-`.github/workflows/android.yml` construit `assistbin.apk`, l'essaie sur un téléphone virtuel et, sur `main`, le publie dans les Releases.
+`.github/workflows/android.yml` construit `architor.apk`, l'essaie sur un téléphone virtuel et, sur `main`, le publie dans les Releases.
 
 **Clé de signature.** Android refuse une mise à jour signée avec une autre clé. Créez la vôtre une seule fois, sur votre ordinateur, et gardez-la en lieu sûr :
 
@@ -39,8 +39,15 @@ Dans GitHub, Settings, Secrets and variables, Actions, ajoutez `ANDROID_CLE_BASE
 ## Import et export
 
 - Import : image, PDF, SVG, DXF, IFC, Sweet Home 3D (.sh3d), projet JSON
-- Export : PDF à l'échelle, PNG, SVG, DXF, IFC4, SH3D, GLB, OBJ, STL, STEP (cartes et boîtiers), CSV NetBox, partage WhatsApp
+- Export : PDF à l'échelle, PNG, SVG, DXF, IFC4, SH3D, GLB, OBJ, STL, STEP (cartes et boîtiers), jeu d'import NetBox, phpIPAM, Ansible, GNS3, EVE-NG, draw.io, partage WhatsApp. La page `#/formats` tient la liste à jour
 - Le DWG et le SKP sont des formats propriétaires : passer par DXF ou IFC
+
+## Plans écrits par une IA
+
+- `js/ia/format.js` : le format « plan ArchiTor » (mètres, noms de pièces, murs nord, est, sud, ouest), ses consignes, son contrôle. Sans dépendance.
+- `js/ia/catalogue.js` : les clés acceptées, tirées des vrais catalogues. `js/ia/composer.js` : du plan au projet, et l'inverse. `js/pages/ia.js` : la page `#/ia`.
+- `tools/ia/serveur.mjs` : le connecteur MCP (ordinateur ou HTTPS). **Après un changement de catalogue ou de format, lancez `node tools/connecteur.mjs`** : il refait le dossier `ia/` et `llms.txt`, qu'un essai compare au catalogue.
+- Hébergement du connecteur : `HOTE=127.0.0.1 PORT=8787 node ia/architor-mcp.mjs --http`, derrière un serveur web en HTTPS. Réglages : `ARCHITOR_SITE` (adresse du site), `ARCHITOR_ADRESSE` (adresse publique du connecteur), `ARCHITOR_ORIGINES` (pages web autorisées, séparées par des virgules), `ARCHITOR_PROXY=1` si le serveur web transmet l'adresse du visiteur.
 
 ## Outils et annotations
 
@@ -52,6 +59,9 @@ Les annotations du plan (terrain, réseaux, notes, photos, état des murs, zones
 
 ## Organisation
 
+- `js/espaces.js`, `js/pages/accueil.js` : espaces et accueil ; `js/pages/legal.js` : mentions légales, CGU, RGPD, risques cyber, à revoir à chaque changement d'hébergeur
+- `js/modeles.js` : modèles 3D, une ligne chacun ; `js/objets3d.js` : appareils en 3D ; `js/toits.js`, `js/finitions.js`, `js/textures.js` : toits, façades, sols, matières
+- `js/maison.js`, `js/pages/maison.js` : pose d'un schéma réseau ou d'une salle de cinéma dans la maison ; `js/topo/ipam.js` : échanges avec les IPAM
 - `js/plan.js` : éditeur de plan, champs de vision, câblage
 - `js/logic.js` : propositions d'implantation, circuits et tableau NF C 15-100, nomenclatures
 - `js/struct.js`, `js/solids.js` : murs courbes, escaliers, poutres, mobilier et volumes 3D

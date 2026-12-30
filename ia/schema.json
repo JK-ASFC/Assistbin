@@ -1,0 +1,540 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Plan ArchiTor",
+ "description": "Plan de bâtiment et schéma réseau. Longueurs en mètres, x vers l’est (droite), y vers le sud (bas).",
+ "type": "object",
+ "properties": {
+  "architor": {
+   "type": "integer",
+   "description": "Version du format, toujours 1"
+  },
+  "nom": {
+   "type": "string",
+   "description": "Nom du projet"
+  },
+  "nord": {
+   "type": "number",
+   "description": "Direction du nord en degrés, 0 : en haut du plan"
+  },
+  "niveaux": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "nom": {
+      "type": "string",
+      "description": "Nom du niveau"
+     },
+     "hauteur": {
+      "type": "number",
+      "description": "Hauteur sous plafond"
+     },
+     "pieces": {
+      "type": "array",
+      "description": "Pièces : elles se touchent exactement, sans se chevaucher",
+      "items": {
+       "type": "object",
+       "properties": {
+        "nom": {
+         "type": "string",
+         "description": "Nom unique"
+        },
+        "type": {
+         "type": "string",
+         "description": "Type de pièce",
+         "enum": [
+          "sejour",
+          "cuisine",
+          "chambre",
+          "sdb",
+          "wc",
+          "entree",
+          "bureau",
+          "cinema",
+          "garage",
+          "buanderie",
+          "technique",
+          "openspace",
+          "reunion",
+          "accueil",
+          "boutique",
+          "sanitaires",
+          "reserve",
+          "hall",
+          "palier",
+          "velos",
+          "dechets",
+          "terrasse",
+          "balcon",
+          "jardin",
+          "veranda",
+          "salle",
+          "dressing",
+          "jeux",
+          "sport",
+          "spa",
+          "atelier",
+          "cave",
+          "combles",
+          "serveur",
+          "regie"
+         ]
+        },
+        "x": {
+         "type": "number",
+         "description": "Coin haut gauche"
+        },
+        "y": {
+         "type": "number",
+         "description": "Coin haut gauche"
+        },
+        "largeur": {
+         "type": "number",
+         "description": "D’ouest en est"
+        },
+        "profondeur": {
+         "type": "number",
+         "description": "Du nord au sud"
+        },
+        "points": {
+         "type": "array",
+         "description": "Contour [[x,y],…] si la pièce n’est pas un rectangle",
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "number"
+          }
+         }
+        },
+        "sol": {
+         "type": "string",
+         "description": "Revêtement de sol"
+        },
+        "murs": {
+         "type": "string",
+         "description": "Couleur #rrggbb"
+        }
+       },
+       "required": [
+        "nom",
+        "type"
+       ]
+      }
+     },
+     "ouvertures": {
+      "type": "array",
+      "description": "Portes, fenêtres, baies",
+      "items": {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "description": "Type",
+         "enum": [
+          "porte",
+          "entree",
+          "fenetre",
+          "baie",
+          "garage"
+         ]
+        },
+        "entre": {
+         "type": "array",
+         "description": "Deux pièces voisines",
+         "items": {
+          "type": "string"
+         }
+        },
+        "piece": {
+         "type": "string",
+         "description": "Nom exact de la pièce"
+        },
+        "mur": {
+         "type": "string",
+         "description": "Côté de la pièce",
+         "enum": [
+          "nord",
+          "est",
+          "sud",
+          "ouest"
+         ]
+        },
+        "position": {
+         "type": "number",
+         "description": "Place le long du mur, de 0 (gauche ou haut) à 1 (droite ou bas)"
+        },
+        "x": {
+         "type": "number",
+         "description": "Mètres depuis la gauche, si vous connaissez la place exacte"
+        },
+        "y": {
+         "type": "number",
+         "description": "Mètres depuis le haut"
+        },
+        "rotation": {
+         "type": "number",
+         "description": "Degrés, sens des aiguilles d’une montre. 0 : dos contre le mur nord"
+        },
+        "largeur": {
+         "type": "number",
+         "description": "Largeur"
+        }
+       },
+       "required": [
+        "type"
+       ]
+      }
+     },
+     "meubles": {
+      "type": "array",
+      "description": "Meubles, sanitaires, jardin, véranda, escaliers",
+      "items": {
+       "type": "object",
+       "properties": {
+        "modele": {
+         "type": "string",
+         "description": "Clé du catalogue, ou nom en français"
+        },
+        "piece": {
+         "type": "string",
+         "description": "Nom exact de la pièce"
+        },
+        "mur": {
+         "type": "string",
+         "description": "Côté de la pièce",
+         "enum": [
+          "nord",
+          "est",
+          "sud",
+          "ouest"
+         ]
+        },
+        "position": {
+         "type": "number",
+         "description": "Place le long du mur, de 0 (gauche ou haut) à 1 (droite ou bas)"
+        },
+        "x": {
+         "type": "number",
+         "description": "Mètres depuis la gauche, si vous connaissez la place exacte"
+        },
+        "y": {
+         "type": "number",
+         "description": "Mètres depuis le haut"
+        },
+        "rotation": {
+         "type": "number",
+         "description": "Degrés, sens des aiguilles d’une montre. 0 : dos contre le mur nord"
+        },
+        "largeur": {
+         "type": "number",
+         "description": "Largeur"
+        },
+        "profondeur": {
+         "type": "number",
+         "description": "Profondeur"
+        },
+        "hauteur": {
+         "type": "number",
+         "description": "Hauteur de l’objet"
+        },
+        "couleur": {
+         "type": "string",
+         "description": "#rrggbb"
+        }
+       },
+       "required": [
+        "modele"
+       ]
+      }
+     },
+     "equipements": {
+      "type": "array",
+      "description": "Prises, éclairages, caméras, détecteurs, enceintes…",
+      "items": {
+       "type": "object",
+       "properties": {
+        "type": {
+         "type": "string",
+         "description": "Clé du catalogue"
+        },
+        "piece": {
+         "type": "string",
+         "description": "Nom exact de la pièce"
+        },
+        "mur": {
+         "type": "string",
+         "description": "Côté de la pièce",
+         "enum": [
+          "nord",
+          "est",
+          "sud",
+          "ouest"
+         ]
+        },
+        "position": {
+         "type": "number",
+         "description": "Place le long du mur, de 0 (gauche ou haut) à 1 (droite ou bas)"
+        },
+        "x": {
+         "type": "number",
+         "description": "Mètres depuis la gauche, si vous connaissez la place exacte"
+        },
+        "y": {
+         "type": "number",
+         "description": "Mètres depuis le haut"
+        },
+        "rotation": {
+         "type": "number",
+         "description": "Degrés, sens des aiguilles d’une montre. 0 : dos contre le mur nord"
+        },
+        "hauteur": {
+         "type": "number",
+         "description": "Hauteur de pose"
+        },
+        "nombre": {
+         "type": "number",
+         "description": "Quantité dans la pièce"
+        },
+        "nom": {
+         "type": "string",
+         "description": "Nom"
+        }
+       },
+       "required": [
+        "type"
+       ]
+      }
+     }
+    },
+    "required": [
+     "pieces"
+    ]
+   }
+  },
+  "toit": {
+   "type": "object",
+   "properties": {
+    "forme": {
+     "type": "string",
+     "description": "Forme",
+     "enum": [
+      "aucun",
+      "deux pans",
+      "quatre pans",
+      "un pan",
+      "plat",
+      "terrasse",
+      "mansarde",
+      "papillon",
+      "shed"
+     ]
+    },
+    "pente": {
+     "type": "number",
+     "description": "Degrés"
+    },
+    "debord": {
+     "type": "number",
+     "description": "Débord"
+    },
+    "couverture": {
+     "type": "string",
+     "description": "Matière",
+     "enum": [
+      "tuile",
+      "brune",
+      "canal",
+      "noire",
+      "ardoise",
+      "zinc",
+      "bac",
+      "cuivre",
+      "bardeau",
+      "chaume",
+      "vegetal",
+      "solaire",
+      "membrane",
+      "gravier"
+     ]
+    }
+   }
+  },
+  "facade": {
+   "type": "object",
+   "properties": {
+    "matiere": {
+     "type": "string",
+     "description": "Matière",
+     "enum": [
+      "enduit",
+      "creme",
+      "ocre",
+      "gris",
+      "brique",
+      "briqueb",
+      "pierre",
+      "moellon",
+      "meuliere",
+      "bois",
+      "boisg",
+      "boisb",
+      "metal",
+      "beton",
+      "colomb"
+     ]
+    },
+    "couleur": {
+     "type": "string",
+     "description": "#rrggbb"
+    }
+   }
+  },
+  "automatique": {
+   "type": "array",
+   "description": "Métiers qu’ArchiTor doit équiper tout seul dans les pièces dessinées",
+   "items": {
+    "type": "string",
+    "enum": [
+     "electricite",
+     "fluides",
+     "video",
+     "alarme",
+     "domotique",
+     "audio",
+     "reseau"
+    ]
+   }
+  },
+  "reseau": {
+   "type": "object",
+   "properties": {
+    "nom": {
+     "type": "string",
+     "description": "Nom"
+    },
+    "vlans": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "number",
+        "description": "1 à 4094"
+       },
+       "nom": {
+        "type": "string",
+        "description": "Nom"
+       },
+       "ipv4": {
+        "type": "string",
+        "description": "Préfixe"
+       },
+       "ipv6": {
+        "type": "string",
+        "description": "Préfixe"
+       }
+      },
+      "required": [
+       "id"
+      ]
+     }
+    },
+    "equipements": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "description": "Identifiant unique"
+       },
+       "type": {
+        "type": "string",
+        "description": "Clé du catalogue réseau, ou nom en français"
+       },
+       "nom": {
+        "type": "string",
+        "description": "Nom affiché"
+       },
+       "modele": {
+        "type": "string",
+        "description": "Marque et modèle"
+       },
+       "ip": {
+        "type": "string",
+        "description": "Adresse/masque"
+       },
+       "vlan": {
+        "type": "string",
+        "description": "VLAN"
+       },
+       "role": {
+        "type": "string",
+        "description": "Rôle"
+       },
+       "site": {
+        "type": "string",
+        "description": "Pièce ou local"
+       },
+       "note": {
+        "type": "string",
+        "description": "Remarque"
+       }
+      },
+      "required": [
+       "id",
+       "type"
+      ]
+     }
+    },
+    "liaisons": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "de": {
+        "type": "string",
+        "description": "Identifiant"
+       },
+       "vers": {
+        "type": "string",
+        "description": "Identifiant"
+       },
+       "type": {
+        "type": "string",
+        "description": "Clé de liaison"
+       },
+       "port_de": {
+        "type": "string",
+        "description": "Port"
+       },
+       "port_vers": {
+        "type": "string",
+        "description": "Port"
+       },
+       "debit": {
+        "type": "string",
+        "description": "Débit"
+       },
+       "vlan": {
+        "type": "string",
+        "description": "VLAN transportés"
+       },
+       "longueur": {
+        "type": "number",
+        "description": "Mètres"
+       }
+      },
+      "required": [
+       "de",
+       "vers"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "required": [
+  "architor"
+ ]
+}

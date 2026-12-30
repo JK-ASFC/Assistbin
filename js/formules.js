@@ -7,7 +7,7 @@ export const FORM={
 'video/disque':[['Débit (Mbit/s) = mégapixels × 0,12 × facteur de mouvement, ou × 0,067 en H.265.',ES],['Espace (Go) = débit × 10,8 × jours × part enregistrée. 1 Mbit/s pendant 24 h fait 10,8 Go.','Conversion']],
 'video/solaire':[['Consommation = événements × durée × 3 W ÷ 3 600 + 0,25 Wh de veille.',ES],['Production = puissance du panneau × ensoleillement du pire mois × 0,5 de rendement réel.',ES]],
 'video/secours':[['Durée = capacité × 0,8 ÷ puissance. Le facteur 0,8 compte les pertes de l’onduleur.',PH]],
-'video/note':[['Somme des critères, chacun compté selon son poids et plafonné à son objectif.','Barème Assistbin']],
+'video/note':[['Somme des critères, chacun compté selon son poids et plafonné à son objectif.','Barème ArchiTor']],
 'video/nuit':[['Une case est visible si une lampe l’éclaire ou si elle est dans la portée infrarouge de la caméra, sans mur entre les deux.','Géométrie'],['Portée infrarouge.',CONS]],
 'video/retention':[['Espace = débit × 10,8 Go par jour × jours × part du temps enregistrée.','Conversion'],['Un mois de conservation au plus.','CNIL']],
 'video/double':[['Envoi moyen = débit total × part du temps avec détection. Place = envoi × 10,8 × jours.','Conversion']],
@@ -124,5 +124,5 @@ export const FORM={
 'video/optimal':[['À chaque étape, la caméra qui couvre le plus de points encore invisibles est ajoutée.','Algorithme glouton']],
 'plan/travaux':[['Coût = surface de murs × prix au m². Gravats = volume × 1,4.','Prix saisis']],
 'budget/devises':[['Montant × taux saisi. 1 € = 655,957 F CFA.','Parité fixe']],
-'electro/allumage':[['Tensions et courants au repos, résolus par l’analyse nodale.','Simulation Assistbin']]
+'electro/allumage':[['Tensions et courants au repos, résolus par l’analyse nodale.','Simulation ArchiTor']]
 };

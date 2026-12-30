@@ -7,7 +7,7 @@ RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 RewriteRule ^(\.git|\.github|android|tests|tools|serveur)(/|$) - [F,L]
 RewriteRule (^|/)\.(?!well-known) - [F,L]
-RewriteRule \.md$ - [F,L]
+RewriteRule ^(?!ia/consignes\.md$).*\.md$ - [F,L]
 </IfModule>
 AddType application/wasm .wasm
 AddType application/manifest+json .webmanifest

@@ -54,9 +54,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-/** Assistbin complet dans une application : le site est embarqué, rien n'est chargé depuis Internet. */
+/** ArchiTor complet dans une application : le site est embarqué, rien n'est chargé depuis Internet. */
 public class MainActivity extends Activity {
-    private static final String TAG = "Assistbin", HOTE = "appassets.androidplatform.net", ACCUEIL = "https://" + HOTE + "/site/index.html";
+    private static final String TAG = "ArchiTor", HOTE = "appassets.androidplatform.net", ACCUEIL = "https://" + HOTE + "/site/index.html";
     private static final int FICHIER = 1, DROITS = 2, MAX_RECU = 60_000_000;
 
     private FrameLayout racine;
@@ -299,19 +299,19 @@ public class MainActivity extends Activity {
                     ContentValues v = new ContentValues();
                     v.put(MediaStore.Downloads.DISPLAY_NAME, nom);
                     v.put(MediaStore.Downloads.MIME_TYPE, type);
-                    v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Assistbin");
+                    v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/ArchiTor");
                     Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
                     if (u == null) throw new IOException("refusé");
                     try (InputStream in = new FileInputStream(f); OutputStream o = getContentResolver().openOutputStream(u)) { verser(in, o); }
                 } else {
-                    @SuppressWarnings("deprecation") File d = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Assistbin");
+                    @SuppressWarnings("deprecation") File d = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "ArchiTor");
                     d.mkdirs();
                     try (InputStream in = new FileInputStream(f); OutputStream o = new FileOutputStream(new File(d, nom))) { verser(in, o); }
                 }
                 Log.i(TAG, "enregistré : " + nom + ", " + f.length() + " octets");
                 runOnUiThread(() -> {
                     if (isFinishing()) return;
-                    new AlertDialog.Builder(this).setTitle("Fichier enregistré").setMessage(nom + "\n\nDans Téléchargements, dossier Assistbin.")
+                    new AlertDialog.Builder(this).setTitle("Fichier enregistré").setMessage(nom + "\n\nDans Téléchargements, dossier ArchiTor.")
                             .setPositiveButton("Ouvrir", (a, b) -> ouvrir(f, type)).setNeutralButton("Partager", (a, b) -> partager(f, type)).setNegativeButton("Fermer", null).show();
                 });
             } catch (Exception e) {
