@@ -28,6 +28,12 @@ ArchiTor n'a ni compte, ni serveur, ni base de données : les projets restent da
 
 Les liens de partage suivent l'adresse du site. Pour l'application Android, changez aussi `SITE` dans `js/pages/partage.js` et l'adresse dans `MainActivity.java` et `AndroidManifest.xml`.
 
+## Plans écrits par une IA et connecteur
+
+- Un plan collé, importé ou reçu par un lien n'est jamais ouvert tout seul : il est contrôlé, montré, puis la personne choisit. Il passe ensuite par `js/safe.js`, comme tout fichier.
+- Un lien de plan ne se déploie pas au-delà de 2 Mo. Le plan est après le « # » : il n'est pas envoyé au serveur du site.
+- Le connecteur n'enregistre rien, ne lit aucun fichier et n'appelle aucun service. En ligne, il limite la taille et le nombre des demandes et refuse les pages web non autorisées. Il ne demande pas de compte : ne lui ajoutez aucune donnée privée.
+
 ## Limites connues
 
 - Sur GitHub Pages, tous les sites d'un même compte partagent la même adresse, donc le même stockage : une faille dans un autre site du compte pourrait lire les projets d'ArchiTor. Un domaine à part règle ce point.
