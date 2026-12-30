@@ -59,6 +59,7 @@ Les annotations du plan (terrain, réseaux, notes, photos, état des murs, zones
 
 ## Organisation
 
+- `js/volants.js` : objets 3D animés de l'accueil et des pages d'espace. Après un changement, `node tools/accueil3d.cjs` refait les images fixes de `img/accueil`, montrées en attendant la 3D ou à sa place
 - `js/espaces.js`, `js/pages/accueil.js` : espaces et accueil ; `js/pages/legal.js` : mentions légales, CGU, RGPD, risques cyber, à revoir à chaque changement d'hébergeur
 - `js/modeles.js` : modèles 3D, une ligne chacun ; `js/objets3d.js` : appareils en 3D ; `js/toits.js`, `js/finitions.js`, `js/textures.js` : toits, façades, sols, matières
 - `js/maison.js`, `js/pages/maison.js` : pose d'un schéma réseau ou d'une salle de cinéma dans la maison ; `js/topo/ipam.js` : échanges avec les IPAM
