@@ -63,6 +63,14 @@ Les annotations du plan (terrain, réseaux, notes, photos, état des murs, zones
 - `js/dangers.js` : dangers entre métiers et clarté du plan ; `js/simul.js`, `js/tools/archi2.js` : simulations ; `js/data/materiaux.js` : matériaux
 - `js/tools/pro.js` : outils d'entreprise, de résidence et d'immeuble, onglet par onglet (contrôlés par `tests/pro.test.mjs`)
 - `js/pages/isol.js`, `js/tools/isol.js` : onglet Isolation (coupe de la maison, épaisseurs, choix, dangers, bruit) ; `js/data/repertoire.js` : répertoire des normes, avec la source de chaque liste
+- `js/poche.js` : outil de poche (ajout par menus déroulants, plein écran, réglages à portée de pouce, déplacement au centimètre), pour le plan, les implantations et les schémas
+- `js/pages/topo.js`, `js/pages/topolog.js`, `js/tools/topo.js` : onglet Réseau (éditeur de schémas physiques et logiques, équipements, liaisons, 16 outils)
+- `js/topo/catalogue.js` : équipements et liaisons, une ligne chacun ; `js/topo/modele.js` : modèles personnels et vues ; `js/topo/dessin.js` : dessin
+- `js/topo/routage.js` : adresses IPv4 et IPv6, VLAN, VRF, tables de routage, chemin d'un paquet, budget optique. Les tables sont calculées par un modèle simplifié (OSPF, IS-IS et BGP réduits à des coûts), pas relevées sur du matériel
+- `js/topo/conseils.js` : conseils et configurations Cisco IOS, Junos, FRRouting et FortiOS, à relire avant usage
+- `js/topo/echange.js`, `js/topo/pkt.js` : lecture de GNS3, EVE-NG, Packet Tracer et configurations Cisco, écriture GNS3 et EVE-NG. Les mots de passe trouvés ne sont jamais gardés, les activités `.pka` sont refusées
+- `js/topo/operateur.js` : générateur de réseau d'opérateur
+- `js/topo/catalogue.js` : une ligne par équipement ou par liaison, à compléter librement ; `js/topo/glyphes.js` : pictogrammes ; `js/topo/modele.js` : vues, chemin, panne et contrôles, sans lien avec l’écran ; `js/topo/dessin.js` : dessin et exports ; `js/topo/exemples.js` : schémas d’exemple. Contrôlés par `tests/topo.test.mjs`
 - `js/niveau.js` : mode Simple ou Expert
 - `js/laser.js` : télémètres Bluetooth
 - `js/fluplan.js` : les mêmes calculs appliqués au plan (tracés, débits, pertes par pièce)
@@ -91,9 +99,12 @@ Les prix sont indicatifs. Les études électriques doivent être validées par u
 - `js/safe.js` vérifie tout projet ou toute baie avant utilisation (clés, nombres, textes, images, types). Un nouveau champ du projet doit y être ajouté, sinon il est retiré au chargement.
 - Une politique de sécurité du contenu (dans `index.html`) interdit les scripts étrangers au site et tout envoi vers un autre domaine.
 - Le site refuse de s'afficher dans une autre page. La taille des fichiers importés est limitée.
-- Les bibliothèques sont hébergées dans `vendor/` : jsPDF 4.2.1, PDF.js 4.10.38, three.js r170, qrcode.js, jsQR (Apache 2.0), fflate, dxf-parser, web-ifc, svg2pdf. Contrôlez-les de temps en temps avec `npm audit`.
+- Les bibliothèques sont hébergées dans `vendor/` : jsPDF 4.2.1, PDF.js 4.10.38, three.js r170, qrcode.js, jsQR (Apache 2.0), fflate, dxf-parser, web-ifc, svg2pdf. Contrôlez-les de temps en temps avec `npm audit` (dernier contrôle : 30/12/2026, aucune faille connue).
 
-Pour signaler une faille, utilisez l'onglet Security du dépôt plutôt qu'un ticket public.
+- `tests/attaques.cjs` remplit chaque champ d'un projet de code piégé puis parcourt tout le site ; `tests/securite.test.mjs` et `tests/securite-navigateur.cjs` couvrent le reste.
+- Hébergement hors de GitHub Pages : `.htaccess`, `serveur/nginx.conf` et `_headers` contiennent les en-têtes à activer.
+
+Le détail, les limites et la façon de signaler une faille sont dans [SECURITY.md](SECURITY.md).
 
 ## Électronique
 

@@ -1,5 +1,5 @@
 /* Circuit imprimé : liaisons, placement, routage, plan de masse, contrôles, Gerber, perçage, KiCad. Cotes en mm, y vers le bas. */
-import {nets,pins} from './sch.js';import {lib,glob,padOf,fpOf,customs} from './symtron.js';import {fp,pads,body,court,strokes} from './fp.js';import {sum,clamp} from './util.js';
+import {nets,pins} from './sch.js';import {lib,glob,padOf,fpOf,customs} from './symtron.js';import {fp,pads,body,court,strokes} from './fp.js';import {neutre,sum,clamp} from './util.js';
 export const LN=['Cuivre dessus','Cuivre dessous','Interne 1','Interne 2'],LC=['#c8352f','#2553c9','#b97a00','#16803f'];
 export const blankPCB=()=>({w:60,h:40,rc:2,th:1.6,lay:2,ru:{cl:.2,tw:.3,pw:.8,vd:.7,vh:.35,ed:.3},pt:[],tr:[],vi:[],zo:[],tx:[],ho:[],col:'vert'});
 const F=n=>fp(n,customs().filter(c=>c.f).map(c=>({name:c.fp,f:c.f})));export const foot=F;
@@ -96,7 +96,7 @@ export function gerbers(B,nl,name='carte'){const Y=y=>B.h-y,A=placed(B,nl),o={},
   const dr=(L,pl)=>{const T=new Map();for(const[d,x,y]of L){const k=d.toFixed(3);if(!T.has(k))T.set(k,[]);T.get(k).push([x,y])}const K=[...T.keys()].sort();return['M48',`; TYPE=${pl?'PLATED':'NON_PLATED'}`,'FMAT,2','METRIC',...K.map((k,i)=>`T${i+1}C${k}`),'%','G90','G05',...K.flatMap((k,i)=>[`T${i+1}`,...T.get(k).map(p=>`X${p[0].toFixed(3)}Y${Y(p[1]).toFixed(3)}`)]),'M30',''].join('\n')};o[`${name}-PTH.drl`]=dr([...A.filter(a=>a.d).map(a=>[a.d,a.x,a.y]),...B.vi.map(v=>[v.h,v.x,v.y])],1);if(B.ho.length)o[`${name}-NPTH.drl`]=dr(B.ho.map(h=>[h.d,h.x,h.y]),0);return o}
 /* quatre ponts thermiques entre une pastille et le plan */
 export const spokes=(a,cl)=>{const m=cl+.25;return[[a.x,a.y,a.x+a.w/2+m,a.y],[a.x,a.y,a.x-a.w/2-m,a.y],[a.x,a.y,a.x,a.y+a.h/2+m],[a.x,a.y,a.x,a.y-a.h/2-m]]};
-export const csv=R=>'\ufeff'+R.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""').replace(/^([=+\-@])(?!\d)/,"'$1")}"`).join(',')).join('\r\n');
+export const csv=R=>'\ufeff'+R.map(r=>r.map(c=>`"${neutre(c??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
 export function bomRows(nl){const m=new Map();for(const e of nl.P){const k=[e.val,e.fp,e.i.s,e.i.lib||''].join('|'),q=m.get(k)||{v:e.val,fp:e.fp,n:lib(e.i)?.n||'',r:[],e};q.r.push(e.ref);m.set(k,q)}return[...m.values()].sort((a,b)=>a.r[0].localeCompare(b.r[0],'fr',{numeric:true}))}
 export const cpl=(B,nl)=>[['Designator','Val','Package','Mid X','Mid Y','Rotation','Layer'],...B.pt.filter(p=>nl.by.get(p.id)?.f).map(p=>{const e=nl.by.get(p.id);return[e.ref,e.val,e.fp,p.x.toFixed(3),(B.h-p.y).toFixed(3),String((360-(p.r||0)*90)%360),p.b?'Bottom':'Top']})];
 /* ---------- KiCad ---------- */
