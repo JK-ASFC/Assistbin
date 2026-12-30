@@ -42,6 +42,7 @@ import androidx.webkit.WebViewAssetLoader;
 
 import org.json.JSONObject;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -50,6 +51,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 /** Assistbin complet dans une application : le site est embarqué, rien n'est chargé depuis Internet. */
@@ -116,13 +118,16 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-                return local.shouldInterceptRequest(r.getUrl());
+                WebResourceResponse x = local.shouldInterceptRequest(r.getUrl());
+                /* tout est dans l'application : ce qui n'en vient pas est refusé, jamais demandé à Internet */
+                String p = r.getUrl().getScheme();
+                return x != null || !("http".equals(p) || "https".equals(p)) ? x : new WebResourceResponse("text/plain", "utf-8", 403, "Refuse", new HashMap<>(), new ByteArrayInputStream(new byte[0]));
             }
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
-                if (HOTE.equals(u.getHost())) return false;
+                if (cheznous(u)) return false;
                 if (estLeSite(u)) { ouvrirAncre(u.getEncodedFragment()); return true; }
                 dehors(u);
                 return true;
@@ -140,8 +145,13 @@ public class MainActivity extends Activity {
         web.loadUrl(adresse);
     }
 
+    /** L'hôte ne suffit pas : en http, un réseau piégé pourrait répondre à sa place et recevoir les fonctions natives. */
+    private static boolean cheznous(Uri u) {
+        return "https".equals(u.getScheme()) && HOTE.equals(u.getHost()) && (u.getPort() == -1 || u.getPort() == 443);
+    }
+
     private static boolean estLeSite(Uri u) {
-        return "https".equals(u.getScheme()) && "jk-asfc.github.io".equals(u.getHost()) && u.getPath() != null && u.getPath().startsWith("/Assistbin");
+        return "https".equals(u.getScheme()) && "jk-asfc.github.io".equals(u.getHost()) && u.getPath() != null && (u.getPath().equals("/Assistbin") || u.getPath().startsWith("/Assistbin/"));
     }
 
     private String ancre(Intent i) {
@@ -361,7 +371,7 @@ public class MainActivity extends Activity {
         @Override
         public void onPermissionRequest(PermissionRequest p) {
             List<String> d = new ArrayList<>(), r = new ArrayList<>();
-            if (!HOTE.equals(p.getOrigin().getHost())) { p.deny(); return; }
+            if (!cheznous(p.getOrigin())) { p.deny(); return; }
             for (String x : p.getResources()) {
                 if (x.equals(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) { d.add(Manifest.permission.CAMERA); r.add(x); }
                 if (x.equals(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) { d.add(Manifest.permission.RECORD_AUDIO); r.add(x); }

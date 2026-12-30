@@ -16,7 +16,7 @@ jobs:
       # ce dépôt utilise des empreintes SHA-256, que l'action de copie habituelle ne sait pas lire
       - name: Copier le dépôt
         run: git clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY" . && git fetch --quiet --depth 1 origin "$GITHUB_REF" && git checkout --quiet FETCH_HEAD
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with: { node-version: 22 }
       - run: node --test tests/*.test.mjs
       - name: La liste hors ligne est à jour
@@ -38,8 +38,22 @@ jobs:
       # ce dépôt utilise des empreintes SHA-256, que l'action de copie habituelle ne sait pas lire
       - name: Copier le dépôt
         run: git clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY" . && git fetch --quiet --depth 1 origin "$GITHUB_REF" && git checkout --quiet FETCH_HEAD
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with: { node-version: 22 }
       - run: npm install --no-save --no-package-lock playwright@1.63.0
       - run: npx playwright install --with-deps ${{ matrix.moteur }}
       - run: node tests/navigateurs.cjs ${{ matrix.profil }}
+  attaques:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # ce dépôt utilise des empreintes SHA-256, que l'action de copie habituelle ne sait pas lire
+      - name: Copier le dépôt
+        run: git clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY" . && git fetch --quiet --depth 1 origin "$GITHUB_REF" && git checkout --quiet FETCH_HEAD
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: Projet piégé dans toutes les pages
+        run: node tests/attaques.cjs
+      - name: Cache, cadre et liaison entre appareils
+        run: node tests/securite-navigateur.cjs

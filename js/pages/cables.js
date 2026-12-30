@@ -1,5 +1,5 @@
 /* Onglet Câbles : trajets, carnet, étiquettes */
-import {$,$$,esc,num,ic,plural,sum,toast,modal,download,uid} from '../util.js';import {S,snap,changed,save} from '../store.js';import {C} from '../data/catalog.js';
+import {neutre,$,$$,esc,num,ic,plural,sum,toast,modal,download,uid} from '../util.js';import {S,snap,changed,save} from '../store.js';import {C} from '../data/catalog.js';
 import {Plan,T,items,lvlOf,cable} from '../plan.js';import {circuits,panel,roomOf,rname} from '../logic.js';import {wired,route,chain,trip,number,cid} from '../routes.js';import {exportDialog,planSVG,pdf} from '../io.js';
 const TUBE={'1.5':'ICTA 16','2.5':'ICTA 20','4':'ICTA 25','6':'ICTA 25','10':'ICTA 32','16':'ICTA 40'};
 const nm=i=>i.label||(T[i.type][0]+(i.use?' '+i.use:'')),place=i=>rname(roomOf(i))+(S.p.levels.length>1?', '+lvlOf(i).name:'');
@@ -30,7 +30,7 @@ export function viewCables(k,b){let all=false,hi=null;const tr=()=>all?['video',
     else if(q('[data-exp]'))book(tr());else if(q('[data-lab]'))labels(tr())};
   draw();return{refresh:draw,destroy(){save();pl.destroy()}}}
 const COLS=[['Repère',.09],['De',.15],['Vers',.24],['Lieu',.2],['Câble',.12],['Long.',.07,1],['Gaine',.13]];
-function book(tr){const R=cableRows(tr),q=s=>`"${String(s).replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")}"`,T2=['commun',...tr],lv=()=>S.p.levels.filter(l=>l.rooms.length||l.walls.length);
+function book(tr){const R=cableRows(tr),q=s=>`"${neutre(s).replace(/"/g,'""')}"`,T2=['commun',...tr],lv=()=>S.p.levels.filter(l=>l.rooms.length||l.walls.length);
   exportDialog({title:'Carnet de câbles',slug:'cables',pages:()=>[...lv().map(l=>({svg:planSVG(l,T2,{cables:true,zones:false,ids:true}).svg,title:'Passages de câbles, '+l.name})),{table:R.map(r=>[r.id,r.from,r.to,r.at,r.kind,r.len+' m',r.tube]),cols:COLS,title:'Carnet de câbles',note:'Longueurs estimées sur plan, à vérifier avant de couper'}],svgs:()=>lv().map(l=>['cables-'+l.name,planSVG(l,T2,{cables:true,zones:false,ids:true}).svg]),
     extra:[['csv','Tableau (CSV)',()=>download('carnet-de-cables.csv','\ufeff'+['Repère;De;Vers;Lieu;Câble;Longueur (m);Gaine',...R.map(r=>[r.id,r.from,r.to,r.at,r.kind,r.len,r.tube].map(q).join(';'))].join('\r\n'),'text/csv'),'Pour Excel, LibreOffice ou le logiciel d’une étiqueteuse Brother ou Dymo.']]})}
 /* largeur, hauteur, colonnes, rangées, marge gauche, marge haute, pas horizontal, pas vertical (mm) */

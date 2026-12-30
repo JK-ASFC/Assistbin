@@ -21,6 +21,10 @@
 
     <application
         android:allowBackup="true"
+        android:dataExtractionRules="@xml/copie"
+        android:fullBackupContent="@xml/copie_ancienne"
+        android:usesCleartextTraffic="false"
+        tools:targetApi="s"
         android:icon="@mipmap/ic_launcher"
         android:label="Assistbin"
         android:supportsRtl="false"

@@ -1,5 +1,7 @@
 export const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* tableur : une case qui commence comme une formule est neutralisée (injection de formule), un nombre signé reste un nombre */
+export const neutre=s=>String(s??'').replace(/^(?=[\s\0]*[=+\-@|%\uff1d\uff0b\uff0d\uff20])(?!\s*[+-]?\d[\d\s.,]*$)/,"'");
 export const uid=()=>Math.random().toString(36).slice(2,9);
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const eur=n=>(Math.abs(n)<10&&n%1?(+n).toFixed(2).replace('.',','):(Math.round(n)||0).toLocaleString('fr-FR'))+' €';

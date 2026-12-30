@@ -17,21 +17,21 @@ jobs:
       # ce dépôt utilise des empreintes SHA-256, que l'action de copie habituelle ne sait pas lire
       - name: Copier le dépôt
         run: git clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY" . && git fetch --quiet --depth 1 origin "$GITHUB_REF" && git checkout --quiet FETCH_HEAD
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with: { distribution: temurin, java-version: 17 }
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
         with: { gradle-version: 8.11.1 }
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with: { node-version: 22 }
       # sans clé personnelle, la même clé d'essai est gardée d'une construction à l'autre
       - name: Clé d'essai
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with: { path: ~/.android/debug.keystore, key: cle-essai-1 }
       - name: Construire
         env:
           NUMERO: ${{ github.run_number }}
-          CLE_BASE64: ${{ secrets.ANDROID_CLE_BASE64 }}
-          CLE_MOT_DE_PASSE: ${{ secrets.ANDROID_CLE_MOT_DE_PASSE }}
+          CLE_BASE64: ${{ github.ref == 'refs/heads/main' && secrets.ANDROID_CLE_BASE64 || '' }}
+          CLE_MOT_DE_PASSE: ${{ github.ref == 'refs/heads/main' && secrets.ANDROID_CLE_MOT_DE_PASSE || '' }}
           CLE_ALIAS: ${{ secrets.ANDROID_CLE_ALIAS || 'assistbin' }}
         run: |
           mkdir -p ~/.android
@@ -40,13 +40,13 @@ jobs:
           cd android && gradle --no-daemon assembleRelease assembleDebug lintVitalRelease
           cp app/build/outputs/apk/release/app-release.apk ../assistbin.apk
           "$ANDROID_HOME"/build-tools/35.0.0/apksigner verify --print-certs ../assistbin.apk; ls -l ../assistbin.apk
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: assistbin-android, path: assistbin.apk, if-no-files-found: error }
       - name: Autoriser l'émulateur rapide
         run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - run: npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install android
       - name: Essayer sur un téléphone virtuel
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 34
           target: google_apis
@@ -55,7 +55,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
           script: adb install -r android/app/build/outputs/apk/debug/app-debug.apk && node tests/android.cjs captures
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: captures-android, path: captures }
   publier:
     if: github.ref == 'refs/heads/main'
@@ -64,7 +64,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         with: { name: assistbin-android }
       - name: Publier l'application
         env:
