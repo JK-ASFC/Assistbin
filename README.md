@@ -63,6 +63,9 @@ Les annotations du plan (terrain, réseaux, notes, photos, état des murs, zones
 - `js/dangers.js` : dangers entre métiers et clarté du plan ; `js/simul.js`, `js/tools/archi2.js` : simulations ; `js/data/materiaux.js` : matériaux
 - `js/tools/pro.js` : outils d'entreprise, de résidence et d'immeuble, onglet par onglet (contrôlés par `tests/pro.test.mjs`)
 - `js/pages/isol.js`, `js/tools/isol.js` : onglet Isolation (coupe de la maison, épaisseurs, choix, dangers, bruit) ; `js/data/repertoire.js` : répertoire des normes, avec la source de chaque liste
+- `js/poche.js` : outil de poche (ajout par menus déroulants, plein écran, réglages à portée de pouce, déplacement au centimètre), pour le plan, les implantations et les schémas
+- `js/pages/topo.js`, `js/tools/topo.js` : onglet Réseau (éditeur de schémas physiques et logiques, équipements, liaisons, 16 outils)
+- `js/topo/catalogue.js` : une ligne par équipement ou par liaison, à compléter librement ; `js/topo/glyphes.js` : pictogrammes ; `js/topo/modele.js` : vues, chemin, panne et contrôles, sans lien avec l’écran ; `js/topo/dessin.js` : dessin et exports ; `js/topo/exemples.js` : schémas d’exemple. Contrôlés par `tests/topo.test.mjs`
 - `js/niveau.js` : mode Simple ou Expert
 - `js/laser.js` : télémètres Bluetooth
 - `js/fluplan.js` : les mêmes calculs appliqués au plan (tracés, débits, pertes par pièce)

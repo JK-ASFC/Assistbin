@@ -3,7 +3,7 @@
 const {chromium, firefox, webkit, devices} = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const qui = process.argv[2] || 'chromium', racine = path.join(__dirname, '..'), TY = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml', '.wasm':'application/wasm', '.woff2':'font/woff2', '.webmanifest':'application/manifest+json'};
 const PROFIL = {chromium:[chromium, {viewport:{width:1280, height:900}}], firefox:[firefox, {viewport:{width:1280, height:900}}], webkit:[webkit, {viewport:{width:1280, height:900}}], iphone:[webkit, devices['iPhone 13']], android:[chromium, devices['Pixel 5']], ancien:[chromium, {viewport:{width:360, height:640}, deviceScaleFactor:1.5, isMobile:true, hasTouch:true}]};
-const ONGLETS = ['plan','archi','video','alarme','elec','electro','cinema','rack','ha','fluide','systemd','isol','bati','normes','budget'];
+const ONGLETS = ['plan','archi','video','alarme','elec','electro','cinema','rack','topo','ha','fluide','systemd','isol','bati','normes','budget'];
 (async () => {
   const srv = http.createServer((q, r) => {const u = path.normalize(decodeURIComponent(q.url.split('?')[0])).replace(/^(\.\.[/\\])+/, ''), f = path.join(racine, u === '/' ? 'index.html' : u); fs.readFile(f, (e, d) => {r.writeHead(e ? 404 : 200, {'content-type': TY[path.extname(f)] || 'application/octet-stream'}); r.end(e ? '' : d)})}).listen(0);
   const base = `http://localhost:${srv.address().port}/`, [moteur, opt] = PROFIL[qui], b = await moteur.launch(), c = await b.newContext({...opt, serviceWorkers:'block'}), p = await c.newPage(), E = [];let ou = 'accueil';
