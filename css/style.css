@@ -215,4 +215,4 @@ body.plein .addb{padding:.4rem .5rem 0;margin-bottom:.4rem}body.plein .work{grid
 @media(max-width:820px){body.sansnav{padding-bottom:0}.esps{grid-template-columns:minmax(0,1fr)}.plusl a{border-right:0;border-bottom:1px solid var(--line)}.pig{grid-template-columns:1fr 1fr}.pig>div{grid-column:1/-1}#esp{margin-left:auto;padding:.4rem .6rem;overflow:hidden}.pied li a{padding:.6rem 0}}
 @media(max-width:400px){.logo span{font-size:1rem}#esp span{max-width:92px;overflow:hidden;text-overflow:ellipsis}}
 @media print{.pied,#esp{display:none!important}}body.ro #esp{display:none}body.plein .pied{display:none}
-#esp[hidden]{display:none}.espc .intro .flow,.band[class*=e-] .intro .flow{stroke:var(--c)}.espc .cone,.espc .beam,.band[class*=e-] .cone,.band[class*=e-] .beam{fill:var(--c)}.loi h2+.tdef{margin-top:.5rem}
+#esp[hidden]{display:none}.espc .intro .flow{stroke:var(--c)}.espc .cone,.espc .beam{fill:var(--c)}.loi h2+.tdef{margin-top:.5rem}
