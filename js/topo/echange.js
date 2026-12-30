@@ -1,5 +1,5 @@
 /* Échanges avec les autres logiciels : GNS3 et EVE-NG (lecture et écriture), configurations Cisco IOS en texte (lecture),
-   et le format propre d'Assistbin. Un fichier reçu ne donne que des textes et des nombres : safeTopo contrôle tout ensuite. */
+   et le format propre d'ArchiTor. Un fichier reçu ne donne que des textes et des nombres : safeTopo contrôle tout ensuite. */
 import {EQ,a as fl} from './catalogue.js';import {vide,nom,li,voir,pos} from './modele.js';import * as R from './routage.js';
 export const LIM={fichier:6e7,texte:8e7,noeuds:5000,liens:12000};
 /* ---------- petit lecteur XML : ni entité, ni document externe, ni DOCTYPE ---------- */

@@ -16,23 +16,23 @@ const verifie = (ok, t) => {console.log((ok ? 'ok   ' : 'RATÉ ') + t); if (!ok)
   /* projet reçu d'une autre application */
   await p.evaluate(async () => {const {S} = await import('./js/store.js'), o = JSON.parse(JSON.stringify(S.p)); o.name = 'Reçu'; await assistbinOuvre(btoa(unescape(encodeURIComponent(JSON.stringify(o)))))}); await dors(1500); verifie(await p.evaluate(async () => (await import('./js/store.js')).S.p.name) === 'Reçu', 'un projet reçu s’ouvre');
   /* un fichier créé par la page arrive dans Téléchargements */
-  await p.evaluate(async () => {(await import('./js/util.js')).download('essai été.json', JSON.stringify({essai: 'é'.repeat(900000)}))}); await dors(6000); photo('5-fichier'); const l = sh('adb shell ls -l /sdcard/Download/Assistbin/').trim(); console.log(l); verifie(/essai/.test(l) && /18000\d\d/.test(l), 'fichier enregistré en entier');
+  await p.evaluate(async () => {(await import('./js/util.js')).download('essai été.json', JSON.stringify({essai: 'é'.repeat(900000)}))}); await dors(6000); photo('5-fichier'); const l = sh('adb shell ls -l /sdcard/Download/ArchiTor/').trim(); console.log(l); verifie(/essai/.test(l) && /18000\d\d/.test(l), 'fichier enregistré en entier');
   /* l'application propose alors « Partager, Fermer, Ouvrir » : on touche Fermer, sinon le retour ne ferait que fermer cette fenêtre */
   const lire = c => {try {return sh(c)} catch (e) {return String(e.message)}}, ecran = () => lire('adb exec-out uiautomator dump /dev/tty'), textes = x => [...x.matchAll(/ text="([^"]+)"/g)].map(m => m[1]).slice(0, 25).join(' | ');
   const devant = () => (lire('adb shell dumpsys input').match(/FocusedWindows:\s*\n.*/) || [''])[0].includes(PKG);
-  const fenetres = () => 'à l’écran : ' + textes(ecran()) + '\n' + (lire('adb shell dumpsys input').match(/FocusedApplications:[\s\S]{0,400}/) || [''])[0] + '\njournal : ' + lire('adb logcat -d -v time').split('\n').filter(x => /ANR in|Assistbin *\(/.test(x)).slice(-15).join('\n');
+  const fenetres = () => 'à l’écran : ' + textes(ecran()) + '\n' + (lire('adb shell dumpsys input').match(/FocusedApplications:[\s\S]{0,400}/) || [''])[0] + '\njournal : ' + lire('adb logcat -d -v time').split('\n').filter(x => /ANR in|ArchiTor *\(/.test(x)).slice(-15).join('\n');
   let x = '', b; for (let i = 0; i < 10 && !b; i++) {x = ecran(); b = x.match(/text="fermer"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/i); if (!b) await dors(1000)}
   verifie(/Fichier enregistré/.test(x) && b, 'l’application propose d’ouvrir ou de partager le fichier'); if (b) sh(`adb shell input tap ${(+b[1] + +b[3]) >> 1} ${(+b[2] + +b[4]) >> 1}`); await dors(1500);
   const ferme = devant() && !/Fichier enregistré/.test(ecran()); if (!ferme) console.log(fenetres()); verifie(ferme, 'la fenêtre du fichier se ferme et l’application revient devant');
   /* retour : la page précédente, pas la sortie */
   /* on touche vraiment les onglets : Android ignore, au retour, les pages ouvertes sans aucun geste */
   const etat = () => p.evaluate(() => `${location.hash}, ${document.querySelectorAll('dialog[open]').length} fenêtre, historique ${history.length}`), va = async k => {await p.locator(`a[href="#/${k}"]:visible`).first().click(); await p.waitForFunction(k => location.hash === '#/' + k, k, {timeout:20000}); await dors(800)};
-  console.log('avant : ' + await etat()); await va('elec'); await va('alarme'); console.log('après deux touches : ' + await etat()); sh('adb shell input keyevent 4');
+  console.log('avant : ' + await etat()); await va('elec'); await va('fluide'); console.log('après deux touches : ' + await etat()); sh('adb shell input keyevent 4');
   await p.waitForFunction(() => location.hash === '#/elec', null, {timeout:15000}).catch(() => {}); const revenu = await p.evaluate(() => location.hash) === '#/elec'; console.log('après retour : ' + await etat());
   if (!revenu) {photo('6-retour'); console.log(fenetres())}
   verifie(revenu, 'le bouton retour revient à la page précédente');
   /* lien ou code QR du site */
   sh(`adb shell "am start -W -a android.intent.action.VIEW -d 'https://jk-asfc.github.io/Assistbin/#/glossaire' ${PKG}"`); await dors(2000); verifie(/glossaire/.test(await p.evaluate(() => location.hash)), 'un lien du site s’ouvre dans l’application');
   verifie(await p.evaluate(() => !!AssistbinNatif.ble && isSecureContext && !!navigator.mediaDevices), 'caméra et Bluetooth accessibles à la page');
-  const J = sh('adb logcat -d -s Assistbin:E AndroidRuntime:E ActivityManager:E').split('\n').filter(x => /page :|FATAL/.test(x) || (/ANR in/.test(x) && x.includes(PKG))); verifie(!J.length && !E.length, 'aucune erreur ' + [...J, ...E].join('\n').slice(0, 1500)); await tel.close(); process.exit();
+  const J = sh('adb logcat -d -s ArchiTor:E AndroidRuntime:E ActivityManager:E').split('\n').filter(x => /page :|FATAL/.test(x) || (/ANR in/.test(x) && x.includes(PKG))); verifie(!J.length && !E.length, 'aucune erreur ' + [...J, ...E].join('\n').slice(0, 1500)); await tel.close(); process.exit();
 })().catch(e => {console.error(e); try {console.log(sh('adb logcat -d -t 200'))} catch {} process.exit(1)});

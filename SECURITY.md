@@ -1,4 +1,4 @@
-# Sécurité d'Assistbin
+# Sécurité d'ArchiTor
 
 ## Signaler une faille
 
@@ -6,7 +6,7 @@ Utilisez l'onglet **Security** du dépôt, puis « Report a vulnerability ». N'
 
 ## Ce que le site protège
 
-Assistbin n'a ni compte, ni serveur, ni base de données : les projets restent dans l'appareil. L'attaque réaliste est donc un **fichier, un lien ou un code QR piégé** envoyé à l'utilisateur.
+ArchiTor n'a ni compte, ni serveur, ni base de données : les projets restent dans l'appareil. L'attaque réaliste est donc un **fichier, un lien ou un code QR piégé** envoyé à l'utilisateur.
 
 | Attaque | Protection | Essai |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ Les liens de partage suivent l'adresse du site. Pour l'application Android, chan
 
 ## Limites connues
 
-- Sur GitHub Pages, tous les sites d'un même compte partagent la même adresse, donc le même stockage : une faille dans un autre site du compte pourrait lire les projets d'Assistbin. Un domaine à part règle ce point.
+- Sur GitHub Pages, tous les sites d'un même compte partagent la même adresse, donc le même stockage : une faille dans un autre site du compte pourrait lire les projets d'ArchiTor. Un domaine à part règle ce point.
 - GitHub Pages ne permet pas d'ajouter les en-têtes ci-dessus.
 - Les projets sont enregistrés sans chiffrement dans le navigateur. Le fichier « coffre », lui, est chiffré (AES-256-GCM, 600 000 tours de PBKDF2).
 - Aucun essai ne prouve l'absence de faille. Si des comptes ou un serveur sont ajoutés un jour, il faudra un nouvel audit.

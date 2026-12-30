@@ -1,4 +1,4 @@
-/* Attaque Assistbin comme le ferait un fichier piégé : chaque champ d'un projet reçoit du code HTML, puis tout le site est parcouru.
+/* Attaque ArchiTor comme le ferait un fichier piégé : chaque champ d'un projet reçoit du code HTML, puis tout le site est parcouru.
    Le moindre élément injecté, script lancé ou refus de la politique de sécurité fait échouer l'essai.
    Usage : node tests/attaques.cjs */
 const {chromium} = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
