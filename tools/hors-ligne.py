@@ -2,7 +2,7 @@
 """Met à jour la liste des fichiers gardés hors ligne dans sw.js. À lancer avant chaque publication."""
 import glob,hashlib,json,re,os
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
-F=sorted(f for p in('js/**/*.js','js/**/*.json','css/*','fonts/*','vendor/*','img/*.*')for f in glob.glob(p,recursive=True) if os.path.isfile(f))+['manifest.webmanifest']
+F=sorted(f for p in('js/**/*.js','js/**/*.json','css/*','fonts/*','vendor/*','img/*.*','img/accueil/*')for f in glob.glob(p,recursive=True) if os.path.isfile(f))+['manifest.webmanifest']
 h=hashlib.sha256()
 for f in F+['index.html']:h.update(f.encode());h.update(open(f,'rb').read())
 s=open('sw.js').read()
