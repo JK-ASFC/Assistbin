@@ -248,7 +248,7 @@ zbf|Zone de sécurité|zone|ZONE|Un groupe d’interfaces qui suivent les mêmes
 qosp|Politique de qualité|filtre|QoS|Elle fait passer la voix avant le reste.|DSCP, files, limitation et mise en forme.|v
 rpol|Politique de routage|filtre|RPOL|Elle choisit les routes acceptées et annoncées.|Route map, listes de préfixes, communautés.|v
 `],
-['voix','Téléphonie et cuivre','#7a5a00',`
+['voix','Téléphonie IP et centraux','#7a5a00',`
 nra|Central téléphonique|central|NRA|Le bâtiment où arrivent les lignes de téléphone.|Nœud de raccordement d’abonnés, répartiteur et DSLAM.|
 dslam|DSLAM|rackmount|DSL|Il fournit l’ADSL à tout un quartier.|ADSL2+ ou VDSL2 avec vectoring, remontée en fibre.|b
 sr|Sous-répartiteur|armoire|SR|L’armoire de rue du téléphone.|Point de flexibilité transport et distribution.|p
@@ -271,6 +271,68 @@ svi|Serveur vocal|casque|SVI|« Tapez 1, tapez 2. »|SVI, VoiceXML, reconnaissan
 cc|Centre d’appels|groupe|ACD|L’équipe qui répond aux clients.|Distribution des appels, couplage téléphonie informatique.|
 interph|Interphone IP|badge|SIP|L’interphone relié au réseau.|SIP, ONVIF, relais d’ouverture, PoE.|te
 stp7|Point de transfert SS7|stp|STP|Il aiguille les messages entre centraux.|MTP3, SCCP, SIGTRAN.|
+ata|Adaptateur pour téléphone ancien|convert|ATA|Il branche un ancien téléphone ou un fax sur Internet.|1 à 8 ports FXS, SIP, T.38 pour la télécopie.|
+gwfxo|Passerelle vers lignes analogiques|convert|FXO|Elle relie le standard IP aux anciennes lignes de l’opérateur.|Ports FXO : elle se comporte comme un téléphone.|
+gwt0|Passerelle RNIS T0|convert|T0/SIP|Elle relie un accès numérique de base au monde IP.|1 à 8 BRI, 2 appels par accès, côté réseau ou terminal.|
+gwt2|Passerelle RNIS T2|rackmount|T2/SIP|Elle relie trente lignes numériques au monde IP.|PRI E1, Q.931 vers SIP, transcodage par DSP.|
+gwgsm|Passerelle mobile|sim|GSM|Elle passe les appels du standard par une carte SIM.|SIP vers 4G VoLTE, soumise aux conditions de l’opérateur.|
+survie|Survie locale du site|bouclier|SRST|Elle garde les appels du site quand le lien vers le siège est coupé.|Enregistrement SIP de secours, sortie locale, numéros d’urgence.|
+prov|Serveur de configuration des postes|dossier|PROV|Il règle les téléphones tout seul au premier branchement.|DHCP option 66 ou 160, HTTPS, certificat du poste.|v
+vmail|Messagerie vocale|bande|VM|Elle garde les messages quand personne ne répond.|Dépôt par renvoi, envoi par courriel, voyant MWI.|v
+enregv|Enregistreur d’appels|micro|REC|Il garde une copie des conversations.|SIPREC ou port miroir ; information des personnes obligatoire.|v
+taxa|Taxation des appels|courbe|CDR|Il compte les appels et leur coût.|Tickets CDR, par service ou par poste.|v
+centrex|Standard hébergé (Centrex)|nuage|CTX|Le standard est chez l’opérateur, il ne reste que les postes.|IP Centrex : SIP par Internet ou lien dédié.|v
+ucaas|Téléphonie dans la messagerie|nuage|UCaaS|Le téléphone est dans l’outil de réunion de l’entreprise.|Routage direct par SBC ou forfait de l’éditeur.|v
+softsw|Commutateur logiciel|central|SSW|Le cerveau d’un opérateur de téléphonie IP.|Softswitch classe 4 ou 5, IMS, ENUM.|v
+mgw|Passerelle média d’opérateur|convert|MGW|Elle transforme la voix numérique en paquets.|TDM vers RTP, commandée en H.248 ou MGCP.|
+pieuvre|Téléphone de conférence|pieuvre|CONF|Le téléphone au milieu de la table de réunion.|PoE, micros d’extension, G.722.|te
+telvideo|Téléphone vidéo|visio|VIDÉO|Un téléphone avec écran et caméra.|H.264, PoE ou PoE+, interphone possible.|te
+hpsip|Haut-parleur SIP|onde|SIP|Il diffuse une annonce dans tout le bâtiment.|Multicast RTP, PoE, sonneries et alertes.|te
+telwifi|Téléphone Wi-Fi|mobile|VoWi|Un téléphone sans fil qui passe par les bornes Wi-Fi.|802.11r, k et v, WMM, puce de localisation.|t
+popc|Poste de standardiste|casque|POPC|L’écran de la personne qui accueille les appels.|Supervision des postes, transfert, annuaire.|t
+pti|Alarme de travailleur isolé|bipeur|PTI|Il prévient si une personne tombe ou ne bouge plus.|DATI, perte de verticalité, DECT ou 4G.|t
+`],
+['telh','Téléphonie analogique, RNIS et Minitel','#8a4b1f',`
+s63|Téléphone à cadran|cadran|S63|Le téléphone à cadran des années 1960 à 1980.|Numérotation décimale par ouverture de boucle, 48 V.|t
+repond|Répondeur|bande|RÉP|Il décroche et enregistre un message.|Sur la même paire que le téléphone, en parallèle.|t
+publi|Téléphone public|cabine|PUBLI|La cabine téléphonique à carte.|Publiphone, ligne analogique, télétaxe 12 kHz.|t
+minitel|Minitel 1|minitel||Le terminal qui donnait l’annuaire et les services en ligne.|Vidéotex, modem V.23 (1200 et 75 bauds), 40 colonnes sur 25 lignes, 7 bits, parité paire.|t
+minitel1b|Minitel 1B|minitel|1B|Un Minitel qui affiche aussi 80 colonnes.|Bistandard Télétel et ASCII, prise péri-informatique jusqu’à 4800 bauds.|t
+minitel2|Minitel 2|minitel|M2|Un Minitel avec mots de passe et polices dessinées.|DRCS, protection par mot de passe, prise péri-informatique jusqu’à 9600 bauds.|t
+magis|Minitel à carte|minitel|CARTE|Un Minitel qui lit une carte à puce pour payer.|Magis, lecteur de carte intégré.|t
+impmini|Imprimante de Minitel|imprim|IMP|Elle garde une page de Minitel sur papier.|Prise péri-informatique, recopie d’écran.|t
+ponmini|Pont Minitel vers Internet|passiot|WS|Une petite carte qui relie un Minitel aux services d’aujourd’hui.|Série 1200 7E1 vers WebSocket, souvent un ESP32 avec adaptation de niveau.|
+pavi|Point d’accès vidéotex|central|PAVI|La porte entre le téléphone et les services Minitel.|Il répondait au 3613, 3614 ou 3615 et ouvrait un appel X.25.|
+transpac|Réseau Transpac|nuage|X.25|Le réseau de données qui portait le Minitel.|Commutation de paquets X.25, circuits virtuels, facturation au volume.|c
+servmini|Centre serveur Minitel|rackmount|3615|L’ordinateur qui envoyait les pages du service.|Accès X.25, une voie logique par visiteur, pages vidéotex.|
+pad|Assembleur de paquets|convert|PAD|Il fait parler un simple terminal sur un réseau X.25.|X.3, X.28 et X.29.|
+telex|Télex|telexm|TLX|Il écrivait à distance, lettre par lettre, avant la télécopie.|50 bauds, code Baudot ITA2, boucle de courant, réseau séparé.|t
+centtlx|Central télex|central|TLX|Il reliait les télex entre eux.|Commutation à 50 bauds, indicatif de réponse.|
+telnum|Poste numérique|telip|NUM|Le téléphone à écran d’un standard d’entreprise.|Liaison propriétaire Up0 ou UA, une paire, propre à chaque marque.|t
+tels0|Téléphone RNIS|telip|S0|Un téléphone branché en numérique sur le bus S0.|DSS1 (Q.931), numéro MSN ou SDA.|t
+tarnis|Adaptateur RNIS|convert|TA|Il relie un ordinateur ou un ancien appareil au RNIS.|V.110, V.120 ou 64 kb/s transparents, un ou deux canaux B.|
+tnr0|Terminaison numérique T0|boitier|TNR|Le boîtier de l’opérateur : deux appels à la fois.|2 canaux B à 64 kb/s et un canal D à 16 kb/s, interface S0 côté client.|
+tnr2|Terminaison numérique T2|boitier|TNL|Le boîtier de l’opérateur : jusqu’à trente appels à la fois.|30 canaux B et un canal D à 64 kb/s, 2,048 Mb/s, G.703.|
+cartez|Carte de postes analogiques|carte|Z|La carte du standard où l’on branche les téléphones simples.|8 à 32 ports FXS, sonnerie et 48 V.|
+cartel|Carte de lignes analogiques|carte|LR|La carte du standard qui reçoit les lignes de l’opérateur.|Ports FXO, détection de sonnerie et de tonalité.|
+cartet|Carte T0 ou T2|carte|RNIS|La carte du standard qui reçoit les lignes numériques.|Synchronisation du standard sur l’horloge de l’opérateur.|
+repart|Répartiteur téléphonique|reglette|RG|Le mur de fils où l’on croise lignes et postes.|Réglettes à couteaux ou autodénudantes, jarretières, côté réseau et côté postes.|p
+reglet|Réglette de 10 paires|reglette|10P|Dix paires à portée d’outil.|Modules coupables pour isoler et mesurer une ligne.|p
+parafou|Parafoudre de ligne|bouclier|PF|Il protège la ligne de la foudre.|Éclateur à gaz et fusible, à relier à la terre.|p
+priset|Prise téléphonique en T|prise|T|La prise murale en forme de T des anciens logements.|Prise gigogne à 8 contacts, paire sur 1 et 3.|p
+prisej|Prise RJ11|prise|RJ11|La petite prise du téléphone.|Paire sur les contacts 3 et 4.|p
+filtre|Filtre ADSL|filtre|FILTRE|Il sépare la voix et l’Internet sur la même ligne.|Passe-bas sous 4 kHz, un par téléphone.|p
+caa|Commutateur d’abonnés|central|CAA|Le central qui connaît votre numéro et vous donne la tonalité.|Commutation à autonomie d’acheminement, cartes d’abonnés, 64 kb/s par voie.|
+cts|Commutateur de transit|central|CTS|Il relie les centraux des grandes villes.|Centre de transit secondaire, faisceaux de circuits, SS7.|
+cti|Commutateur international|globe|CTI|La sortie du réseau téléphonique vers les autres pays.|Échange de circuits internationaux, conversion de signalisation.|
+urad|Concentrateur d’abonnés|armoire|URAD|Il rapproche le central des quartiers éloignés.|Unité de raccordement distante, MIC à 2 Mb/s vers le CAA.|
+telalarm|Transmetteur d’alarme|sirene|RTC|Il appelle la télésurveillance par la ligne.|Contact ID ou FSK, à remplacer par IP et 4G.|t
+ascens|Téléalarme d’ascenseur|telip|ASC|Le bouton d’appel de la cabine d’ascenseur.|Appel automatique, secours sur batterie, test tous les trois jours (EN 81-28).|t
+tpertc|Terminal de paiement sur ligne|tpe|TPE|Il paie par la ligne de téléphone.|Modem V.22bis, à remplacer par IP ou 4G.|t
+portier|Portier à deux fils|porte|2F|L’interphone de l’immeuble relié au téléphone.|Bus 2 fils ou port de poste, gâche commandée par touche.|t
+bipeur|Récepteur de messages|bipeur|PAGER|Le petit boîtier qui sonne et affiche un numéro.|POCSAG ou ERMES, réception seule.|t
+bibop|Bi-Bop|talkie|CT2|Le téléphone de ville des années 1990.|CT2, 864 à 868 MHz, près des bornes seulement.|t
+rad2000|Radiocom 2000|voiture|R2000|Le premier téléphone de voiture grand public.|Analogique, bandes VHF et 400 MHz, avant le GSM.|t
 `],
 ['mob','Réseau mobile','#a02a8c',`
 bts|Antenne 2G|pylone|2G|L’antenne des premiers téléphones portables.|BTS GSM 900 et 1800, reliée au BSC (Abis).|
@@ -501,6 +563,12 @@ poe|RJ45 avec PoE|#c98a00|3.5|Le câble réseau qui donne aussi le courant.|802.
 dac|DAC (cuivre direct)|#3b4a63|4.5|Un câble court et rapide, dans la même baie.|Twinax passif SFP+, SFP28 ou QSFP28, quelques mètres.|7|10 Gb/s|cu
 croise|RJ45 croisé|#5b7fd1|3-|Un câble pour relier deux appareils identiques.|T568A vers T568B, inutile avec Auto MDI-X.|100|100 Mb/s|cu
 console|Câble console|#29a3c4|2.5-|Le câble pour régler un équipement en direct.|RS-232 9600 8N1 ou USB, RJ45 inversé.|15|9,6 kb/s|cu
+s0|Bus S0 (RNIS)|#a3541a|3|Huit téléphones numériques sur le même câble.|2B+D, 4 fils, résistances de 100 ohms au bout, bus court de 100 à 200 m.|1000|144 kb/s|cu
+t0|Accès de base T0|#b8651f|2.5=|La ligne numérique d’un petit bureau : deux appels.|2 canaux B et un canal D à 16 kb/s.|1000|144 kb/s|cu
+upn|Ligne de poste numérique|#9a6b3a|2.5-|La paire d’un poste numérique d’entreprise.|Up0 ou UA, une paire, longueur donnée par la marque.|1000|144 kb/s|cu
+perite|Prise péri-informatique|#5f6b4a|2-|Le câble entre le Minitel et un autre appareil.|DIN 5 broches, collecteur ouvert, 1200 bauds, 7 bits, parité paire.|10|1200 b/s|cu
+x25|Liaison X.25|#4a6b7a|3-|Un ancien lien de données entre entreprises.|LAPB, 9,6 à 64 kb/s, V.35 ou V.24.|5000|64 kb/s|cu
+telexl|Ligne télex|#6b5a3a|2.|La ligne séparée du télex.|Boucle de courant, 50 bauds.|10000|50 b/s|cu
 spe|Ethernet sur une paire|#4d6db3|2.5|Un câble réseau à deux fils, pour l’usine.|10BASE-T1L, jusqu’à 1000 m, PoDL.|1000|10 Mb/s|cu
 paire|Paire téléphonique|#8a6d3b|2|La ligne de téléphone.|SYT ou 88 series, analogique 48 V.|5000|64 kb/s|cu
 xdsl|Ligne ADSL ou VDSL|#a5661a|2.5-|Internet sur la ligne de téléphone.|ADSL2+ jusqu’à 24 Mb/s, VDSL2 jusqu’à 100 Mb/s près du DSLAM.|5000|20 Mb/s|cu
@@ -587,6 +655,10 @@ vpnv4|MP-BGP VPN|#6b3fa0|2.5.|Les routes des clients voyagent sans se mélanger.
 evpn|Session EVPN|#8a3fb0|2.5.|Les switchs s’échangent leurs carnets d’adresses.|MP-BGP, famille L2VPN EVPN, types 2, 3 et 5.|||log
 ospf|Voisinage OSPF ou IS-IS|#16803f|2.5.|Les routeurs se racontent les chemins.|OSPFv2, OSPFv3 ou IS-IS, zones et coûts.|||log
 sip|Appels (SIP et RTP)|#7a5a00|2.5.|Le chemin des conversations.|SIP 5060 ou 5061, RTP en UDP.|||log
+appel|Appel téléphonique|#8a4b1f|2.5.|Une conversation de bout en bout.|Circuit commuté à 64 kb/s ou flux RTP.|||log
+ttel|Session Minitel|#4d7a3a|2.5.|Les pages que le Minitel échange avec un service.|Vidéotex sur V.23, puis X.25.||1200 b/s|log
+ss7l|Signalisation SS7|#7a2f5a|2.5.|Les centraux préparent les appels par un réseau à part.|ISUP, MTP, 64 kb/s par canal sémaphore.|||log
+h248|Commande de passerelle|#5a4b8a|2.5.|Le cerveau commande les passerelles de voix.|H.248 ou MGCP.|||log
 app|Flux d’application|#54637a|2.5-|Qui parle à qui.|Port et protocole à noter.|||log
 ha|Secours (HA)|#c98a00|3.|Deux appareils qui se surveillent.|Battement de cœur, VRRP, synchronisation d’état.|||log
 rep|Réplication|#8a4b2d|3-|Une copie permanente vers un autre lieu.|Synchrone ou asynchrone.|||log
