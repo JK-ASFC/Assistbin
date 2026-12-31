@@ -1,9 +1,9 @@
 /* Essaie l'application installée sur un téléphone virtuel. Usage : node tests/android.cjs dossier-des-captures */
 const {_android} = require('playwright'), {execSync} = require('child_process'), fs = require('fs');
-const PKG = 'io.github.jkasfc.assistbin', dir = process.argv[2] || '.', sh = c => execSync(c, {encoding:'utf8', maxBuffer:5e7}), dors = ms => new Promise(r => setTimeout(r, ms));
+const PKG = 'io.github.jkasfc.assistbin', dir = process.argv[2] || '.', /* limite de temps : une commande adb bloquée se nomme au lieu d'arrêter l'essai sans un mot */ sh = c => {const t = Date.now(); try {return execSync(c, {encoding:'utf8', maxBuffer:5e7, timeout:120000})} finally {if (Date.now() - t > 20000) console.log(`lent, ${Math.round((Date.now() - t) / 1000)} s : ${c}`)}}, dors = ms => new Promise(r => setTimeout(r, ms));
 const verifie = (ok, t) => {console.log((ok ? 'ok   ' : 'RATÉ ') + t); if (!ok) process.exitCode = 1};
 (async () => {
-  fs.mkdirSync(dir, {recursive:true}); sh('adb logcat -c'); const photo = n => fs.writeFileSync(`${dir}/${n}.png`, execSync('adb exec-out screencap -p', {maxBuffer:5e7}));
+  fs.mkdirSync(dir, {recursive:true}); sh('adb logcat -c'); const photo = n => fs.writeFileSync(`${dir}/${n}.png`, execSync('adb exec-out screencap -p', {maxBuffer:5e7, timeout:120000}));
   sh('adb shell settings put global hide_error_dialogs 1'); /* l'émulateur est lent : les alertes de ses autres applications ne doivent pas cacher la nôtre */
   sh('adb shell svc wifi disable'); sh('adb shell svc data disable');
   const [tel] = await _android.devices(); tel.setDefaultTimeout(90000); sh(`adb shell am start -W -n ${PKG}/.MainActivity`);
