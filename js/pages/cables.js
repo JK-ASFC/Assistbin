@@ -1,6 +1,6 @@
 /* Onglet Câbles : trajets, carnet, étiquettes */
 import {neutre,$,$$,esc,num,ic,plural,sum,toast,modal,download,uid} from '../util.js';import {S,snap,changed,save} from '../store.js';import {C} from '../data/catalog.js';
-import {Plan,T,items,lvlOf,cable} from '../plan.js';import {circuits,panel,roomOf,rname} from '../logic.js';import {wired,route,chain,trip,number,cid} from '../routes.js';import {exportDialog,planSVG,pdf} from '../io.js';
+import {Plan,T,items,lvlOf,cable} from '../plan.js';import {circuits,panel,roomOf,rname} from '../logic.js';import {clicPlan} from '../poche.js';import {wired,route,chain,trip,number,cid} from '../routes.js';import {exportDialog,planSVG,pdf} from '../io.js';
 const TUBE={'1.5':'ICTA 16','2.5':'ICTA 20','4':'ICTA 25','6':'ICTA 25','10':'ICTA 32','16':'ICTA 40'};
 const nm=i=>i.label||(T[i.type][0]+(i.use?' '+i.use:'')),place=i=>rname(roomOf(i))+(S.p.levels.length>1?', '+lvlOf(i).name:'');
 export function cableRows(trades){const L=[];
@@ -15,7 +15,7 @@ export function viewCables(k,b){let all=false,hi=null;const tr=()=>all?['video',
   if(!S.p.items.some(i=>T[i.type][3]===k||k==='reso'&&wired(i)==='Cat6')){b.innerHTML='<div class="empty big"><h2>Aucun câble pour l’instant</h2><p>Posez des appareils dans l’onglet Implantation : leurs câbles apparaîtront ici.</p></div>';return}
   number();
   b.innerHTML=`<div class="tool"><div class="lv"></div><button class="btn tog" data-all>Tous les métiers</button><button class="btn" data-ps>${ic('passage')} Poser un passage entre étages</button><button class="btn" data-exp>${ic('up')} Carnet de câbles</button><button class="btn" data-lab>${ic('etiq')} Étiquettes</button><button class="btn ico" data-undo aria-label="Annuler">${ic('undo')}</button></div><div class="work"><div class="cv"></div><aside class="side"></aside></div><div class="ct"></div>`;
-  const show={cable:true,zone:false,ids:true},pl=new Plan($('.cv',b),{trades:['commun',...tr().filter(t=>t!=='reseau')],also:k==='reso'?['rj45']:null,show,onSelect:()=>pick(),onTool:()=>{}});pl.show=show;
+  const show={cable:true,zone:false,ids:true},pl=new Plan($('.cv',b),{trades:['commun',...tr().filter(t=>t!=='reseau')],also:k==='reso'?['rj45']:null,show,onSelect:()=>pick(),onTool:()=>{}});pl.show=show;clicPlan(pl,{racine:b,nom:'Câbles',titre:()=>$('.side h2',b)?.textContent.trim(),plus:()=>[{n:'Flux animés sur les câbles',i:'curve',on:!!show.flux,f:()=>{show.flux=!show.flux;pl.draw()}},{n:'Poser un passage entre étages',i:'passage',f:()=>pl.setTool('put:passage','Touchez l’endroit où les câbles montent.')}]});
   const pick=()=>{const i=S.p.items.find(x=>x.id===pl.sel);if(i){hi=i.id;if(T[i.type][3]==='elec'&&wired(i)!=='Cat6')hi=circuits().find(c=>c.items?.some(x=>x.id===i.id))?.id}draw()};
   const draw=()=>{number();const R=cableRows(tr()),x=R.find(r=>r.key===hi);pl.o.trades=['commun',...tr().filter(t=>t!=='reseau')];pl.hiLegs=x?.legs;pl.draw();
     $('.lv',b).innerHTML=S.p.levels.length>1?S.p.levels.map((l,i)=>`<button class="${i===S.p.lvl?'on':''}" data-lv="${i}">${esc(l.name)}</button>`).join(''):'';$('[data-all]',b).setAttribute('aria-pressed',all);

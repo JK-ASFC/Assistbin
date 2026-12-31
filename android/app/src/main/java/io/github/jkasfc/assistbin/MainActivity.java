@@ -217,6 +217,8 @@ public class MainActivity extends Activity {
 
     /* ---------- fonctions offertes à la page ---------- */
 
+    private Decouverte decouverte;
+
     private class Natif {
         private File fichier;
         private OutputStream flux;
@@ -281,6 +283,17 @@ public class MainActivity extends Activity {
         }
 
         /** Télémètre laser : la page reçoit assistbinBleEtat puis assistbinBle à chaque mesure. */
+        /* la page demande ses deux confirmations avant chaque appel */
+        @JavascriptInterface
+        public synchronized void decouvrir() {
+            arreterDecouverte();
+            decouverte = new Decouverte(getApplicationContext(), (p, t) -> js("window.architorDecouverte&&architorDecouverte(" + p + "," + (t == null ? "null" : JSONObject.quote(t)) + ")"));
+            decouverte.lancer();
+        }
+
+        @JavascriptInterface
+        public synchronized void arreterDecouverte() { if (decouverte != null) decouverte.arreter(); decouverte = null; }
+
         @JavascriptInterface
         public void ble() { runOnUiThread(() -> droits(Telemetre.droits(), telemetre::chercher, () -> telemetre.echec("Autorisez le Bluetooth pour connecter un télémètre."))); }
     }
@@ -478,6 +491,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         telemetre.fermer();
+        if (decouverte != null) decouverte.arreter();
         if (web != null) { racine.removeView(web); web.destroy(); web = null; }
         super.onDestroy();
     }

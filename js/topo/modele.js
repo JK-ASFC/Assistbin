@@ -2,7 +2,7 @@
 import {EQ,LI,ZN,a as fl} from './catalogue.js';
 /* modèles personnels du projet : la page les déclare, eq() les applique par-dessus l'équipement de base */
 const MODS=new Map();export const declarer=L=>{MODS.clear();for(const m of L||[]){const b=EQ[m.k]||EQ.srv;MODS.set(m.id,{...b,n:m.n,b:m.b||'',c:m.c||b.c,s:m.s||b.s,img:m.img||'',br:m.br||'',mod:m.id})}};
-export const PAS=20;export const eq=n=>n.m&&MODS.get(n.m)||EQ[n.k]||EQ.txt,li=l=>LI[l.k]||LI.rj6;
+export const PAS=20;const eq0=n=>n.m&&MODS.get(n.m)||EQ[n.k]||EQ.txt;/* une marque choisie met son logo sur la tuile, le type reste dans le coin */export const eq=n=>{const e=eq0(n);return n.mq&&!e.img&&e.logo!==n.mq?{...e,logo:n.mq,marque:1}:e},li=l=>LI[l.k]||LI.rj6;
 export const nom=n=>n.name||eq(n).n;const log=l=>li(l).fam==='log',en=l=>li(l).fam==='en';
 export const vide=(id,name='Mon schéma')=>({id,name,n:[],l:[],z:[]});
 export const pos=(n,v)=>v==='log'&&n.lx!=null?{x:n.lx,y:n.ly}:{x:n.x,y:n.y};
@@ -79,8 +79,8 @@ export function ranger(F,v='phy'){const V=voir(F,v),G={n:V.n,l:V.l.map(l=>({...l
   const ix=new Map(),num=()=>rg.forEach(r=>r.forEach((i,k)=>ix.set(i,(k+.5)/r.length)));num();for(let t=0;t<8;t++)(t%2?[...rg].reverse():rg).forEach(r=>{const m=new Map(r.map(i=>{const w=(vo.get(i)||[]).filter(j=>!r.includes(j)&&ix.has(j));return[i,w.length?w.reduce((s,j)=>s+ix.get(j),0)/w.length:ix.get(i)]}));r.sort((x,y)=>m.get(x)-m.get(y));num()});
   const M=9,W=160,H=170,rows=rg.flatMap(r=>{const o=[];for(let i=0;i<r.length;i+=M)o.push(r.slice(i,i+M));return o}),mx=Math.max(...rows.map(r=>r.length)),by=new Map(F.n.map(n=>[n.id,n]));rows.forEach((r,y)=>r.forEach((i,k)=>place(by.get(i),v,Math.round(((mx-r.length)/2+k)*W/PAS)*PAS+80,y*H+80)))}
 /* ---------- listes ---------- */
-export const CEQ=['Nom','Équipement','Famille','Modèle','Adresse IP','VLAN','Rôle','Emplacement','Remarque'];
-export const listeEq=(F,FA)=>F.n.filter(n=>n.k!=='txt').map(n=>[nom(n),eq(n).n,FA[eq(n).fam]?.n||'',n.model||'',n.ip||'',n.vlan||'',n.role||'',n.site||zoneDe(F,n),n.note||'']);
+export const CEQ=['Nom','Équipement','Famille','Modèle','Adresse IP','VLAN','Rôle','Emplacement','Remarque','Adresse MAC','DNS'];
+export const listeEq=(F,FA)=>F.n.filter(n=>n.k!=='txt').map(n=>[nom(n),eq(n).n,FA[eq(n).fam]?.n||'',n.model||'',n.ip||'',n.vlan||'',n.role||'',n.site||zoneDe(F,n),n.note||'',n.mac||'',n.dns||'']);
 export const CCB=['N°','De','Port','Vers','Port','Liaison','Longueur (m)','Débit','VLAN','Remarque'];
 export const listeCb=F=>{const N=new Map(F.n.map(n=>[n.id,n]));return F.l.filter(l=>!log(l)&&N.has(l.a)&&N.has(l.b)).map(l=>[l.lab||'',nom(N.get(l.a)),l.pa||'',nom(N.get(l.b)),l.pb||'',li(l).n,l.len||'',l.sp||li(l).v,l.vl||'',l.note||(l.lag?'Agrégat':'')])};
 export const zoneDe=(F,n)=>F.z.filter(z=>['site','etage','salle','baie'].includes(z.k)&&n.x>=z.x&&n.x<=z.x+z.w&&n.y>=z.y&&n.y<=z.y+z.h).sort((a,b)=>b.w*b.h-a.w*a.h).map(z=>z.name||ZN[z.k][0]).join(', ');
