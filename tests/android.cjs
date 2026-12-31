@@ -21,13 +21,15 @@ const verifie = (ok, t) => {console.log((ok ? 'ok   ' : 'RATÉ ') + t); if (!ok)
   const lire = c => {try {return sh(c)} catch (e) {return String(e.message)}}, ecran = () => lire('adb exec-out uiautomator dump /dev/tty'), textes = x => [...x.matchAll(/ text="([^"]+)"/g)].map(m => m[1]).slice(0, 25).join(' | ');
   const devant = () => (lire('adb shell dumpsys input').match(/FocusedWindows:\s*\n.*/) || [''])[0].includes(PKG);
   const fenetres = () => 'à l’écran : ' + textes(ecran()) + '\n' + (lire('adb shell dumpsys input').match(/FocusedApplications:[\s\S]{0,400}/) || [''])[0] + '\njournal : ' + lire('adb logcat -d -v time').split('\n').filter(x => /ANR in|ArchiTor *\(/.test(x)).slice(-15).join('\n');
-  let x = '', b; for (let i = 0; i < 10 && !b; i++) {x = ecran(); b = x.match(/text="fermer"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/i); if (!b) await dors(1000)}
+  /* une autre application de l'émulateur qui ne répond plus (l'écran d'accueil, souvent) met sa fenêtre par-dessus la nôtre : on la ferme. Un blocage d'ArchiTor, lui, reste un échec. */
+  const degage = async () => {for (let i = 0; i < 4; i++) {const e = ecran(), m = e.match(/text="([^"]*(?:isn.{1,6}t responding|keeps stopping|ne répond pas)[^"]*)"/i); if (!m) return e; if (/ArchiTor/i.test(m[1])) {verifie(false, 'ArchiTor ne répond plus'); return e} const q = e.match(/text="(?:close app|fermer l[^"]*application)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/i); if (!q) return e; console.log('fenêtre étrangère fermée : ' + m[1]); sh(`adb shell input tap ${(+q[1] + +q[3]) >> 1} ${(+q[2] + +q[4]) >> 1}`); await dors(1500)} return ecran()};
+  let x = '', b; for (let i = 0; i < 10 && !b; i++) {x = await degage(); b = x.match(/text="fermer"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/i); if (!b) await dors(1000)}
   verifie(/Fichier enregistré/.test(x) && b, 'l’application propose d’ouvrir ou de partager le fichier'); if (b) sh(`adb shell input tap ${(+b[1] + +b[3]) >> 1} ${(+b[2] + +b[4]) >> 1}`); await dors(1500);
-  const ferme = devant() && !/Fichier enregistré/.test(ecran()); if (!ferme) console.log(fenetres()); verifie(ferme, 'la fenêtre du fichier se ferme et l’application revient devant');
+  const apres = await degage(), ferme = devant() && !/Fichier enregistré/.test(apres); if (!ferme) console.log(fenetres()); verifie(ferme, 'la fenêtre du fichier se ferme et l’application revient devant');
   /* retour : la page précédente, pas la sortie */
   /* on touche vraiment les onglets : Android ignore, au retour, les pages ouvertes sans aucun geste */
   const etat = () => p.evaluate(() => `${location.hash}, ${document.querySelectorAll('dialog[open]').length} fenêtre, historique ${history.length}`), va = async k => {await p.locator(`a[href="#/${k}"]:visible`).first().click(); await p.waitForFunction(k => location.hash === '#/' + k, k, {timeout:20000}); await dors(800)};
-  console.log('avant : ' + await etat()); await va('elec'); await va('fluide'); console.log('après deux touches : ' + await etat()); sh('adb shell input keyevent 4');
+  console.log('avant : ' + await etat()); await va('elec'); await va('fluide'); console.log('après deux touches : ' + await etat()); await degage(); sh('adb shell input keyevent 4');
   await p.waitForFunction(() => location.hash === '#/elec', null, {timeout:15000}).catch(() => {}); const revenu = await p.evaluate(() => location.hash) === '#/elec'; console.log('après retour : ' + await etat());
   if (!revenu) {photo('6-retour'); console.log(fenetres())}
   verifie(revenu, 'le bouton retour revient à la page précédente');
