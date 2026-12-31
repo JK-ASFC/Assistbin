@@ -26,6 +26,10 @@ def lance(c, **k):
     return Resultat(FAUX.get(' '.join(c), ''))
 
 
+ENVOIS, HEURE = [], [0]
+REPONSES = [(b'\x00\x00\x84\x00\x0b_googlecast\x04_tcp\x05local', ('192.168.1.30', 5353)), (b'HTTP/1.1 200 OK\r\nLOCATION: http://192.168.1.1/x\r\nST: urn:schemas-upnp-org:device:InternetGatewayDevice:1\r\n', ('192.168.1.1', 1900))]
+
+
 class Prise:
     def __init__(self, *a):
         pass
@@ -38,6 +42,20 @@ class Prise:
 
     def close(self):
         pass
+
+    def bind(self, a):
+        pass
+
+    def settimeout(self, s):
+        pass
+
+    def sendto(self, x, a):
+        ENVOIS.append(a)
+
+    def recvfrom(self, n):
+        if REPONSES:
+            return REPONSES.pop()
+        raise socket.timeout()
 
     def __enter__(self):
         return self
@@ -58,8 +76,16 @@ def nomme(a):
     raise OSError('inconnu')
 
 
-import shutil
+import shutil, time
 shutil.which = lambda c: None
+
+
+def heure():
+    HEURE[0] += 0.2
+    return HEURE[0]
+
+
+time.time = heure
 platform.system = lambda: SYSTEME
 subprocess.run = lance
 socket.socket = Prise

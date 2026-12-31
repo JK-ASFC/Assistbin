@@ -12,11 +12,17 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import java.io.IOException;
 import java.net.ConnectException;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.net.SocketTimeoutException;
+import java.nio.charset.StandardCharsets;
+import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentSkipListMap;
@@ -94,6 +100,7 @@ final class Decouverte {
         });
         finir(180);
         if (stop) return;
+        final Map<String, String> dit = annonces(voie, mienne.getAddress());
         faits.set(0);
         final int total = Math.max(1, vus.size());
         equipe = Executors.newFixedThreadPool(24);
@@ -104,7 +111,7 @@ final class Decouverte {
                 String texte = a.getHostAddress(), nom = a.getCanonicalHostName();
                 JSONArray ouverts = new JSONArray();
                 for (int p : PORTS) { if (stop) return; if (essai(voie, a, p, 350) == 1) ouverts.put(p); }
-                v.getValue().put("ip", texte).put("nom", nom.equals(texte) ? "" : nom).put("mac", "").put("ports", ouverts).put("moi", v.getKey() == moi);
+                v.getValue().put("ip", texte).put("nom", nom.equals(texte) ? "" : nom).put("mac", "").put("ann", dit.containsKey(texte) ? dit.get(texte) : "").put("ports", ouverts).put("moi", v.getKey() == moi);
             } catch (IOException | JSONException e) { /* appareil parti entre-temps */ }
             retour.suivi(70 + faits.incrementAndGet() * 29 / total, null);
         });
@@ -115,6 +122,38 @@ final class Decouverte {
         retour.suivi(100, new JSONObject().put("architor", "decouverte").put("v", 1).put("source", "android")
                 .put("reseau", new JSONObject().put("ip", ip).put("prefixe", mienne.getPrefixLength()).put("passerelle", passerelle).put("dns", dns))
                 .put("appareils", appareils).toString());
+    }
+
+    private static final String[] SERVICES = {"_googlecast._tcp", "_airplay._tcp", "_raop._tcp", "_sonos._tcp", "_ipp._tcp", "_printer._tcp", "_hap._tcp", "_hue._tcp", "_home-assistant._tcp", "_esphomelib._tcp", "_shelly._tcp", "_smb._tcp", "_rtsp._tcp", "_androidtvremote2._tcp", "_companion-link._tcp", "_meshcop._udp", "_plexmediasvr._tcp"};
+
+    /** Une question à tous (SSDP et mDNS) : chaque appareil dit ce qu'il est, s'il le veut. Trois secondes au plus. */
+    private Map<String, String> annonces(Network voie, InetAddress moi) {
+        Map<String, String> dit = new HashMap<>();
+        try (DatagramSocket s = new DatagramSocket(new InetSocketAddress(moi, 0))) {
+            voie.bindSocket(s);
+            s.setSoTimeout(300);
+            byte[] q = "M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\nST: ssdp:all\r\n\r\n".getBytes(StandardCharsets.US_ASCII);
+            s.send(new DatagramPacket(q, q.length, InetAddress.getByName("239.255.255.250"), 1900));
+            for (String service : SERVICES) {
+                ByteArrayOutputStream o = new ByteArrayOutputStream();
+                o.write(new byte[]{0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0});
+                for (String mot : (service + ".local").split("\\.")) { o.write(mot.length()); o.write(mot.getBytes(StandardCharsets.US_ASCII)); }
+                o.write(new byte[]{0, 0, 12, (byte) 0x80, 1});
+                s.send(new DatagramPacket(o.toByteArray(), o.size(), InetAddress.getByName("224.0.0.251"), 5353));
+            }
+            byte[] tampon = new byte[9000];
+            long fin = System.currentTimeMillis() + 3000;
+            while (!stop && System.currentTimeMillis() < fin) {
+                DatagramPacket r = new DatagramPacket(tampon, tampon.length);
+                try { s.receive(r); } catch (SocketTimeoutException e) { continue; }
+                String a = r.getAddress().getHostAddress(), avant = dit.containsKey(a) ? dit.get(a) : "";
+                if (avant.length() > 600 || dit.size() > 1000) continue;
+                String x = new String(r.getData(), 0, r.getLength(), StandardCharsets.ISO_8859_1).replaceAll("(?im)^(HTTP/1.1 200 OK|CACHE-CONTROL|DATE|LOCATION|EXT).*$", "").replaceAll("[^\\x20-\\x7e]+", " ");
+                x = (avant + " " + x).trim();
+                dit.put(a, x.substring(0, Math.min(600, x.length())));
+            }
+        } catch (IOException e) { /* le réseau refuse ces questions : les autres indices suffisent */ }
+        return dit;
     }
 
     private void finir(int secondes) throws InterruptedException {

@@ -1,6 +1,8 @@
 /* Programmes de découverte du réseau, à lancer par la personne sur son ordinateur : un site web n'a pas le droit de regarder un réseau.
    Ils ne lisent que le réseau local, n'envoient rien à ArchiTor, n'enregistrent rien : le résultat va dans le presse-papiers. Le texte est montré en entier avant l'usage. */
 export const PORTS=[22,25,53,80,88,139,443,445,515,554,631,902,1433,1521,1880,1883,3306,3389,5000,5060,5432,6379,8006,8007,8009,8080,8096,8123,8443,9100,9443,27017,32400,62078];
+/* services demandés à tous (mDNS) : chaque appareil répond s'il le veut */
+export const ANNONCES=['_googlecast._tcp','_airplay._tcp','_raop._tcp','_sonos._tcp','_ipp._tcp','_printer._tcp','_hap._tcp','_hue._tcp','_home-assistant._tcp','_esphomelib._tcp','_shelly._tcp','_smb._tcp','_rtsp._tcp','_androidtvremote2._tcp','_companion-link._tcp','_meshcop._udp','_plexmediasvr._tcp'];
 export const WINDOWS=String.raw`& {
   # ArchiTor : decouverte du reseau local. A utiliser seulement sur un reseau qui est le votre ou avec l'accord de son responsable.
   # Rien n'est envoye a ArchiTor, rien n'est enregistre : le resultat est place dans le presse-papiers. Les noms sont demandes au DNS de votre reseau.
@@ -46,7 +48,26 @@ export const WINDOWS=String.raw`& {
     try { [void][Threading.Tasks.Task]::WaitAll([Threading.Tasks.Task[]]@($lot | ForEach-Object { $_.t }), 700) } catch { }
     foreach ($e in $lot) { if ("$($e.t.Status)" -eq 'RanToCompletion' -and $e.c.Connected) { $ouverts[$e.a] = @($ouverts[$e.a]) + $e.p }; $e.c.Close() }
   }
-  $appareils = @(foreach ($a in @($vus.Keys)) { @{ ip = $a; nom = "$($noms[$a])"; mac = "$($vus[$a])"; ports = @($ouverts[$a] | Where-Object { $_ }); moi = ($a -eq $carte.ip) } })
+  $dit = @{}
+  try {
+    $nl = "$([char]13)$([char]10)"
+    $ssdp = [Text.Encoding]::ASCII.GetBytes((@('M-SEARCH * HTTP/1.1', 'HOST: 239.255.255.250:1900', 'MAN: "ssdp:discover"', 'MX: 2', 'ST: ssdp:all', '', '') -join $nl))
+    $questions = @(, @('239.255.255.250', 1900, $ssdp))
+    foreach ($s in @(${ANNONCES.map(a=>`'${a}'`).join(', ')})) {
+      $o = @(0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0); foreach ($x in "$s.local".Split('.')) { $o += $x.Length; $o += [Text.Encoding]::ASCII.GetBytes($x) }; $o += @(0, 0, 12, 128, 1)
+      $questions += , @('224.0.0.251', 5353, [byte[]]$o)
+    }
+    $u = New-Object Net.Sockets.UdpClient((New-Object Net.IPEndPoint([Net.IPAddress]$carte.ip, 0)))
+    foreach ($q in $questions) { [void]$u.Send($q[2], $q[2].Length, $q[0], $q[1]) }
+    $fin = (Get-Date).AddSeconds(3)
+    while ((Get-Date) -lt $fin) {
+      if ($u.Available -eq 0) { Start-Sleep -Milliseconds 40; continue }
+      $de = New-Object Net.IPEndPoint([Net.IPAddress]::Any, 0); $x = [Text.Encoding]::ASCII.GetString($u.Receive([ref]$de)); $a = "$($de.Address)"
+      if ($vus.ContainsKey($a) -and "$($dit[$a])".Length -lt 600) { $dit[$a] = "$($dit[$a]) " + (($x -replace '(?i)(HTTP/1.1 200 OK|CACHE-CONTROL.*|DATE:.*|LOCATION:.*|EXT:.*)', '') -replace '[^\x20-\x7E]+', ' ') }
+    }
+    $u.Close()
+  } catch { }
+  $appareils = @(foreach ($a in @($vus.Keys)) { $d = "$($dit[$a])".Trim(); if ($d.Length -gt 600) { $d = $d.Substring(0, 600) }; @{ ip = $a; ann = $d; nom = "$($noms[$a])"; mac = "$($vus[$a])"; ports = @($ouverts[$a] | Where-Object { $_ }); moi = ($a -eq $carte.ip) } })
   $r = @{ architor = 'decouverte'; v = 1; source = 'windows'; reseau = @{ ip = $carte.ip; prefixe = $prefixe; passerelle = $carte.passerelle; dns = @($carte.dns); domaine = $carte.domaine }; appareils = $appareils }
   $texte = ConvertTo-Json $r -Depth 5 -Compress; $texte | Set-Clipboard
   if (-not $?) { $texte }
@@ -55,10 +76,11 @@ export const WINDOWS=String.raw`& {
 `;
 export const PYTHON=String.raw`# ArchiTor : decouverte du reseau local. A utiliser seulement sur un reseau qui est le votre ou avec l'accord de son responsable.
 # Rien n'est envoye a ArchiTor, rien n'est enregistre : le resultat est place dans le presse-papiers. Les noms sont demandes au DNS de votre reseau.
-import ipaddress, json, platform, re, shutil, socket, subprocess, sys
+import ipaddress, json, platform, re, shutil, socket, struct, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 PORTES = [${PORTS.join(', ')}]
+SERVICES = [${ANNONCES.map(a=>`'${a}'`).join(', ')}]
 MAC = platform.system() == 'Darwin'
 
 
@@ -129,6 +151,30 @@ def nom(a):
         return ''
 
 
+def annonces(ip):
+    # une question a tous, comme le font les telephones et les televiseurs ; chacun repond s'il le veut
+    dit = {}
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.bind((ip, 0))
+            s.settimeout(0.3)
+            s.sendto(b'M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: "ssdp:discover"\r\nMX: 2\r\nST: ssdp:all\r\n\r\n', ('239.255.255.250', 1900))
+            for service in SERVICES:
+                q = b''.join(bytes([len(x)]) + x.encode() for x in (service + '.local').split('.'))
+                s.sendto(struct.pack('>6H', 0, 0, 1, 0, 0, 0) + q + struct.pack('>BHH', 0, 12, 0x8001), ('224.0.0.251', 5353))
+            fin = time.time() + 3
+            while time.time() < fin:
+                try:
+                    x, (a, _) = s.recvfrom(9000)
+                except socket.timeout:
+                    continue
+                x = re.sub(r'(?im)^(HTTP/1.1 200 OK|CACHE-CONTROL|DATE|LOCATION|EXT).*$', '', x.decode('ascii', 'replace'))
+                dit[a] = (dit.get(a, '') + ' ' + re.sub(r'[^\x20-\x7e]+', ' ', x))[:600]
+    except OSError:
+        pass
+    return dit
+
+
 ip, prefixe, passerelle, mac, dns = reseau()
 plage = ipaddress.ip_network(f'{ip}/{max(prefixe, 22)}', strict=False)
 adresses = [str(a) for a in plage.hosts()]
@@ -146,9 +192,10 @@ with ThreadPoolExecutor(96) as t:
     for (a, p), ok in zip(paires, t.map(ouverte, paires)):
         if ok:
             libres.setdefault(a, []).append(p)
+dit = annonces(ip)
 texte = json.dumps({'architor': 'decouverte', 'v': 1, 'source': platform.system().lower(),
                     'reseau': {'ip': ip, 'prefixe': prefixe, 'passerelle': passerelle, 'dns': dns},
-                    'appareils': [{'ip': a, 'nom': noms.get(a, ''), 'mac': m, 'ports': libres.get(a, []), 'moi': a == ip} for a, m in vus.items()]})
+                    'appareils': [{'ip': a, 'nom': noms.get(a, ''), 'mac': m, 'ann': dit.get(a, '').strip(), 'ports': libres.get(a, []), 'moi': a == ip} for a, m in vus.items()]})
 for c in (['pbcopy'], ['wl-copy'], ['xclip', '-selection', 'clipboard'], ['xsel', '-ib']):
     if shutil.which(c[0]) and subprocess.run(c, input=texte, text=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
         print(f'{len(vus)} appareils trouves. Revenez sur ArchiTor et touchez Coller le resultat.')
@@ -157,3 +204,5 @@ else:
     print(texte)
     print('Copiez la ligne ci-dessus, puis collez-la dans ArchiTor.')
 `;
+/* le même programme dans un fichier à double-cliquer : une ligne de commande lit la suite du fichier. Aucun réglage de Windows n'est contourné. */
+export const WINDOWS_CMD=['@echo off','title ArchiTor, decouverte du reseau','echo A utiliser seulement sur votre reseau, ou avec l\'accord de son responsable.','choice /C ON /M "Lancer la decouverte (O pour oui, N pour non)"','if errorlevel 2 exit /b','set "ARCHITOR=%~f0"','powershell -NoProfile -Command "$t = [IO.File]::ReadAllText($env:ARCHITOR); Invoke-Expression $t.Substring($t.LastIndexOf(\'#PROGRAMME\') + 10)"','pause','exit /b','#PROGRAMME',WINDOWS].join('\r\n').replace(/\r?\n/g,'\r\n');

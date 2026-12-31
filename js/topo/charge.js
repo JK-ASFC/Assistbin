@@ -1,0 +1,21 @@
+/* Pannes et charge : ce qui est coupé, ce qui sature, ce qui reste. Chiffres d'usage = ordres de grandeur, modifiables. */
+import {a as fl} from './catalogue.js';import {depart,li} from './modele.js';import {gbs,reels} from './atelier/base.js';
+const phy=l=>!['log','en'].includes(li(l).fam);
+export const graphe=F=>{const A=new Map(reels(F).map(n=>[n.id,[]]));for(const l of F.l)if(phy(l)&&l.a!==l.b&&A.has(l.a)&&A.has(l.b)){A.get(l.a).push([l.b,l]);A.get(l.b).push([l.a,l])}return A};
+const tour=(A,D,sans)=>{const P=new Map();for(const d of D)if(A.has(d)&&!sans.has(d))P.set(d,null);const Q=[...P.keys()];for(let i=0;i<Q.length;i++)for(const[b,l]of A.get(Q[i]))if(!P.has(b)&&!sans.has(b)&&!sans.has(l.id)){P.set(b,[Q[i],l]);Q.push(b)}return P};
+const RIEN=new Set();
+/* appareils coupés quand tous ces éléments s'arrêtent ensemble */
+export function coupes(F,ids,A=graphe(F),D=depart(F),avant=tour(A,D,RIEN)){const s=new Set(ids),ap=tour(A,D,s);return[...avant.keys()].filter(k=>!s.has(k)&&!ap.has(k))}
+const fin=n=>fl(n.k,'t')||fl(n.k,'s');
+export const candidats=F=>{const U=new Map();for(const l of F.l)if(phy(l))for(const i of[l.a,l.b])U.set(i,(U.get(i)||0)+1);return reels(F).filter(n=>!fl(n.k,'v')&&!fl(n.k,'c')&&(U.get(n.id)||0)>1)};
+export function classement(F){const A=graphe(F),D=depart(F),av=tour(A,D,RIEN),N=new Map(F.n.map(n=>[n.id,n])),O=[];for(const n of reels(F).filter(n=>av.has(n.id)&&!fl(n.k,'v'))){const C=coupes(F,[n.id],A,D,av).map(i=>N.get(i));if(C.length)O.push({id:n.id,n,c:C.length,t:C.filter(fin).length,C})}for(const l of F.l.filter(phy)){const C=coupes(F,[l.id],A,D,av).map(i=>N.get(i));if(C.length)O.push({id:l.id,l,c:C.length,t:C.filter(fin).length,C})}return{L:O.sort((a,b)=>b.t-a.t||b.c-a.c),total:av.size,fins:[...av.keys()].filter(i=>fin(N.get(i))).length,D}}
+export function doubles(F,max=70){const A=graphe(F),D=depart(F),av=tour(A,D,RIEN),seul=new Map(),C=candidats(F).map(n=>n.id).concat(F.l.filter(l=>phy(l)&&A.get(l.a)?.length>1&&A.get(l.b)?.length>1).map(l=>l.id));for(const i of C)seul.set(i,new Set(coupes(F,[i],A,D,av)));const L=C.sort((a,b)=>seul.get(a).size-seul.get(b).size).slice(0,max),O=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const c=coupes(F,[L[i],L[j]],A,D,av).filter(x=>!seul.get(L[i]).has(x)&&!seul.get(L[j]).has(x));if(c.length)O.push({a:L[i],b:L[j],c})}return O.sort((x,y)=>y.c.length-x.c.length)}
+/* trafic d'un appareil en service, en Mb/s : [reçu, émis] */
+const T={pc:[8,2],lap:[8,2],station:[15,5],leger:[2,.2],win11:[8,2],caisse:[.5,.1],tpe:[.01,.01],copieur:[1,.5],jeu:[20,2],equipe:[30,8],perso:[8,2],visiteur:[4,1],nomade:[6,2],tel_m:[4,1],tab:[5,1],soft:[.1,.1],telwifi:[.1,.1],telvideo:[2,2],pieuvre:[.1,.1],tel:[.1,.1],minitel:[.0012,.000075],telip:[.1,.1],dectb:[.4,.4],visio:[6,4],cam:[.1,4],dome:[.1,4],tv:[25,.2],tvpro:[25,.2],deco:[25,.2],impr:[1,.1],srvr:[10,60],srv:[10,60],nas:[10,60],bck:[60,5],nvr:[0,2],capt:[.01,.01]};
+export const trafic=n=>{const m=/(\d+(?:[.,]\d+)?)\s*(?:\/\s*(\d+(?:[.,]\d+)?))?/.exec(n.d?.deb||''),v=s=>parseFloat(String(s).replace(',','.'))||0;if(m)return[v(m[1]),v(m[2]??m[1])];return T[n.k]||(fl(n.k,'t')?[5,1]:[0,0])};
+const combien=n=>+(/×\s*(\d+)\s*$/.exec(n.name||'')?.[1]||1);
+/* charge de chaque câble, chaque appareil parlant avec le point de départ (Internet) par le chemin le plus court */
+export function charges(F,o={}){const A=graphe(F),D=depart(F),P=tour(A,D,new Set(o.sans||[])),M=new Map(),k=o.k??1;for(const n of reels(F)){if(D.includes(n.id)||!P.get(n.id))continue;const[r,e]=trafic(n);if(!r&&!e)continue;const q=combien(n)*k;let c=n.id;while(P.get(c)){const[p,l]=P.get(c),x=M.get(l.id)||{l,d:0,m:0,n:0,vers:c};x.d+=r*q;x.m+=e*q;x.n+=combien(n);M.set(l.id,x);c=p}}for(const x of M.values()){x.cap=gbs(x.l)*1000*(li(x.l).u==='air'?.5:1);x.p=x.cap?Math.max(x.d,x.m)/x.cap*100:null}return[...M.values()].sort((a,b)=>(b.p||0)-(a.p||0))}
+/* temps de trajet, en millisecondes, aller simple */
+export function delai(l){const k=li(l),km=(+l.len||0)/1000;if(l.k==='satg'||/geo/i.test(k.id))return 270;if(k.id==='satu')return 30;if(['m5'].includes(k.id))return 10;if(['m4'].includes(k.id))return 25;if(['rtc','analog','v23'].includes(k.id))return 2+km*.005;if(k.u==='air')return 2;return km*.005+.005}
+export {fin,tour,phy};

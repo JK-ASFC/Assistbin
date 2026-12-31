@@ -87,6 +87,10 @@ Les annotations du plan (terrain, réseaux, notes, photos, état des murs, zones
 - `js/topo/oui.js` : fabricants d'après l'adresse MAC, produit par `node tools/oui.mjs <oui-data/index.json>`
 - `js/topo/decouverte.js` : lecture du résultat d'une découverte et schéma ; `js/topo/programmes.js` : programmes PowerShell et Python que la personne lance elle-même ; `Decouverte.java` : la même chose dans l'application Android. Toujours après deux confirmations (`js/pages/topo-plus.js`)
 - `js/topo/hyperviseur.js` : schéma d'un hyperviseur et de ses services
+- `js/pages/atelier.js`, `js/topo/atelier/` : l'Atelier, 139 outils qui lisent et modifient le schéma ouvert, un fichier par thème. Un outil = un appel `at(groupe, clé, titre, phrase, champs, calcul)`, sans accès à la page
+- `js/pages/topo-edit.js`, `js/topo/edition.js` : gestes de l'éditeur (copier, aimant, croquis, blocs, présentation, code QR, fiche) ; `js/topo/vue3d.js` : le schéma en volume, par étages ou par sites
+- `js/topo/exemples2.js` : exemples de téléphonie (du Minitel à la voix IP) et de lieux ; `js/topo/lexique.js` : mots français et anglais ; `js/topo/batir.js` : schéma d'après un questionnaire ; `js/topo/versions.js` : versions et différences
+- `js/topo/visio.js`, `js/topo/texte.js`, `js/topo/tableur.js`, `js/topo/yaml.js`, `js/topo/lirecfg.js`, `js/topo/lectures.js`, `js/topo/conteneurs.js`, `js/topo/nuages.js`, `js/topo/supervision.js` : échanges avec Visio, draw.io, Mermaid, PlantUML, containerlab, tableurs, configurations, tables de switchs, Docker, Kubernetes, nuages et supervision. Contrôlés par `tests/atelier.test.mjs`, l'écran par `tests/atelier.cjs [dossier de captures]`
 - `js/clic.js` : menu du clic droit et de l'appui long, sur tous les plans ; `js/flux.js` : points animés le long des câbles
 - `js/topo/catalogue.js` : une ligne par équipement ou par liaison, à compléter librement ; `js/topo/glyphes.js` : pictogrammes ; `js/topo/modele.js` : vues, chemin, panne et contrôles, sans lien avec l’écran ; `js/topo/dessin.js` : dessin et exports ; `js/topo/exemples.js` : schémas d’exemple. Contrôlés par `tests/topo.test.mjs`
 - `js/niveau.js` : mode Simple ou Expert
