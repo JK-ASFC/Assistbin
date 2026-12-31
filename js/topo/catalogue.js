@@ -1,6 +1,7 @@
 /* Catalogue des équipements des schémas réseau. Pour en ajouter un, une ligne suffit :
    clé|nom|pictogramme|pastille|explication simple|précision d'expert|drapeaux
    drapeaux : v virtuel ou logiciel, p passif (absent de la vue logique), e alimenté en PoE, P fournit du PoE, s stockage SAN, t terminal, r routeur, b commutateur */
+import {SERVICES} from './services.js';
 export const FAM=[
 ['lan','Commutation (LAN)','#2553c9',`
 sw|Switch simple|switch||Une multiprise pour le réseau : il relie les appareils entre eux.|Commutateur non administrable, une seule zone de diffusion, sans VLAN ni STP.|b
@@ -483,9 +484,9 @@ faas|Fonction sans serveur|fonction|FaaS|Un petit programme lancé à la demande
 saas|Logiciel en ligne|appli|SaaS|Un logiciel utilisé par Internet.|SSO, SCIM, sortie locale conseillée.|v
 vip|Adresse virtuelle|equilibre|VIP|Une adresse partagée par deux appareils.|VRRP (RFC 9568), HSRP ou CARP.|v
 txt|Texte libre|texte||Un titre ou une remarque.||v
-`]];
+`],...SERVICES];
 export const EQ={};export const FA={};
-for(const[k,n,c,s]of FAM){FA[k]={k,n,c,L:[]};for(const l of s.trim().split('\n')){const[id,nom,g,b,s1,x,f='']=l.split('|');EQ[id]={id,n:nom,g,b,s:s1,x,f,fam:k,c};FA[k].L.push(EQ[id])}}
+for(const[k,n,c,s]of FAM){FA[k]={k,n,c,L:[]};for(const l of s.trim().split('\n')){const[id,nom,g,b,s1,x,f='',logo='']=l.split('|');EQ[id]={id,n:nom,g,b,s:s1,x,f,fam:k,c,...(logo?{logo}:{})};FA[k].L.push(EQ[id])}}
 export const a=(k,f)=>!!EQ[k]?.f.includes(f);
 /* Liaisons : clé|nom|couleur|trait|explication simple|précision|longueur maximale (m)|débit habituel|support
    trait : épaisseur, puis - tirets, . pointillés, z onde radio, = double */
@@ -598,4 +599,4 @@ pe|Mise à la terre|#5b8f1f|2.5-|Elle protège les personnes et le matériel.|Ve
 `]];
 export const LI={};for(const[k,,s]of LFAM)for(const l of s.trim().split('\n')){const[id,n,c,t,s1,x,m,v,u]=l.split('|');LI[id]={id,n,c,w:parseFloat(t),t:t.replace(/[\d.]*\d/,''),s:s1,x,m:+m||0,v,u,fam:k}}
 /* zones : clé, nom, couleur, explication */
-export const ZN={site:['Site ou bâtiment','#54637a','Tout ce qui se trouve au même endroit.'],etage:['Étage ou local','#7d8798','Une partie du bâtiment.'],salle:['Salle technique','#3b4a63','La pièce des équipements.'],baie:['Baie','#17263c','Une armoire de matériel.'],vlan:['VLAN ou sous-réseau','#2553c9','Un réseau séparé des autres.'],vrf:['VRF','#6b3fa0','Une table de routage séparée.'],vdom:['VDOM','#a8385a','Un pare-feu virtuel.'],vni:['Réseau VXLAN','#7a3fa8','Un même réseau étiré sur plusieurs lieux.'],coeurm:['Cœur MPLS ou SR','#0b7a80','Les routeurs qui portent les étiquettes de l’opérateur.'],pop:['Point de présence','#0c5f8a','Un lieu où l’opérateur rassemble ses équipements.'],dmz:['Zone exposée (DMZ)','#c42d52','Une zone tampon entre Internet et l’intérieur.'],confiance:['Zone de confiance','#16803f','Le réseau protégé.'],cloud:['Cloud ou région','#2a6f97','Des serveurs loués ailleurs.'],as:['Système autonome (AS)','#0b7a80','Un réseau dirigé par une seule organisation.'],ospf:['Zone de routage','#8a4b2d','Des routeurs qui partagent la même carte.'],couv:['Zone de couverture','#6a3fa3','L’endroit où la radio fonctionne.'],ot:['Zone industrielle','#0f7a4f','Le réseau des machines, séparé des bureaux.']};
+export const ZN={site:['Site ou bâtiment','#54637a','Tout ce qui se trouve au même endroit.'],etage:['Étage ou local','#7d8798','Une partie du bâtiment.'],salle:['Salle technique','#3b4a63','La pièce des équipements.'],baie:['Baie','#17263c','Une armoire de matériel.'],vlan:['VLAN ou sous-réseau','#2553c9','Un réseau séparé des autres.'],vrf:['VRF','#6b3fa0','Une table de routage séparée.'],vdom:['VDOM','#a8385a','Un pare-feu virtuel.'],vni:['Réseau VXLAN','#7a3fa8','Un même réseau étiré sur plusieurs lieux.'],coeurm:['Cœur MPLS ou SR','#0b7a80','Les routeurs qui portent les étiquettes de l’opérateur.'],pop:['Point de présence','#0c5f8a','Un lieu où l’opérateur rassemble ses équipements.'],dmz:['Zone exposée (DMZ)','#c42d52','Une zone tampon entre Internet et l’intérieur.'],confiance:['Zone de confiance','#16803f','Le réseau protégé.'],hote:['Hyperviseur','#e06a00','Un serveur qui en contient plusieurs, virtuels.'],conteneurs:['Hôte Docker','#1d63ed','Les conteneurs qui tournent sur une même machine.'],grappe:['Grappe Kubernetes ou d’hyperviseurs','#326ce5','Plusieurs machines qui travaillent ensemble.'],cloud:['Cloud ou région','#2a6f97','Des serveurs loués ailleurs.'],as:['Système autonome (AS)','#0b7a80','Un réseau dirigé par une seule organisation.'],ospf:['Zone de routage','#8a4b2d','Des routeurs qui partagent la même carte.'],couv:['Zone de couverture','#6a3fa3','L’endroit où la radio fonctionne.'],ot:['Zone industrielle','#0f7a4f','Le réseau des machines, séparé des bureaux.']};

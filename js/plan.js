@@ -1,3 +1,4 @@
+import {points} from './flux.js';
 import {$,$$,esc,uid,clamp,ic,icPath,area,center,bbox,inPoly,segDist,dist,rayHit,toast,modal,num,sum,dessus} from './util.js';
 import {srcOf,wired,route,powerLegs} from './routes.js';import {S,level,snap,changed,save} from './store.js';
 import {C} from './data/catalog.js';
@@ -95,12 +96,13 @@ export function drawHouse(l,{sel,names=true,bg=true,k=1,evite=[],vus,sous}={}){
 export function drawItem(i,k,sel,col){const t=T[i.type],r=clamp(11*k,9,34),c=col||GRP[i.grp]?.[1]||COL[t[3]];
   return`<g transform="translate(${i.x} ${i.y})" data-item="${i.id}" class="it"><circle r="${r*1.55}" fill="transparent"/>${sel?`<circle r="${r*1.45}" fill="none" stroke="${c}" stroke-width="${2*k}" stroke-dasharray="${5*k} ${3*k}"/>`:''}<circle r="${r}" fill="#fff" stroke="${c}" stroke-width="${1.7*k}"/><path transform="scale(${r/16}) translate(-12 -12)" d="${icPath(tIcon(i.type))}" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>${i.lock?`<g transform="translate(${r*.95} ${-r*.95}) scale(${r/16})"><circle r="7" fill="${c}"/><path d="M-3 0h6v4h-6zM-2 0v-2a2 2 0 0 1 4 0v2" fill="#fff" stroke="#fff" stroke-width=".6"/></g>`:""}</g>`}
 /* tracé des câbles d'un niveau : l'épaisseur suit le nombre de câbles qui passent au même endroit */
-export function drawRoutes(l,trades,k,hi){const B=new Map(),add=(legs,c,dash)=>{for(const g of legs)if(g.lvl===l.id)for(let i=0;i<g.pts.length-1;i++){let a=g.pts[i],b=g.pts[i+1];if(dist(a,b)<2)continue;const q=[a,b].map(p=>Math.round(p.x/6)+','+Math.round(p.y/6)).sort().join('|')+c,e=B.get(q);if(e)e.n++;else B.set(q,{a,b,c,dash,n:1})}};
+export function drawRoutes(l,trades,k,hi,flux){const B=new Map(),add=(legs,c,dash)=>{for(const g of legs)if(g.lvl===l.id)for(let i=0;i<g.pts.length-1;i++){let a=g.pts[i],b=g.pts[i+1];if(dist(a,b)<2)continue;const q=[a,b].map(p=>Math.round(p.x/6)+','+Math.round(p.y/6)).sort().join('|')+c,e=B.get(q);if(e)e.n++;else B.set(q,{a,b,c,dash,n:1})}};
   for(const i of S.p.items)if((trades.includes(T[i.type][3])||trades.includes('reso')&&wired(i)==='Cat6')&&/^(Cat6|HP|DMX)$/.test(wired(i))){const r=route(i);if(r)add(r.legs,wired(i)==='Cat6'?COL[T[i.type][3]]:wired(i)==='HP'?'#a13a5a':'#7a5a00',1)}
   if(trades.includes('elec'))for(const legs of powerLegs())add(legs,COL.elec,0);
   let s=[...B.values()].sort((a,b)=>a.dash-b.dash).map(e=>`<path d="M${e.a.x.toFixed(1)} ${e.a.y.toFixed(1)}L${e.b.x.toFixed(1)} ${e.b.y.toFixed(1)}" stroke="${e.c}" stroke-width="${((1.5+Math.min(5,(e.n-1)*.45))*k).toFixed(2)}" ${e.dash?`stroke-dasharray="${6*k} ${3.5*k}"`:''}/>`).join('');
   s=[...B.values()].map(e=>`<path d="M${e.a.x.toFixed(1)} ${e.a.y.toFixed(1)}L${e.b.x.toFixed(1)} ${e.b.y.toFixed(1)}" stroke="#fff" stroke-opacity="1" stroke-linecap="round" stroke-width="${((4.6+Math.min(5,(e.n-1)*.45))*k).toFixed(2)}"/>`).join('')+s;
   for(const g of hi||[])if(g.lvl===l.id)s+=`<path d="M${g.pts.map(p=>p.x.toFixed(1)+' '+p.y.toFixed(1)).join('L')}" stroke="#d6246e" stroke-width="${5*k}" stroke-linejoin="round" stroke-linecap="round" stroke-opacity=".85"/>`;
+  if(flux){const R=[...B.values()],M=new Map();for(const e of R){const q=M.get(e.c)||[];q.push(`M${e.a.x.toFixed(1)} ${e.a.y.toFixed(1)}L${e.b.x.toFixed(1)} ${e.b.y.toFixed(1)}`);M.set(e.c,q)}for(const[c,q]of M){s+=points(q.join(''),'#fff',7*k,30*k,1.1)+points(q.join(''),c,4.6*k,30*k,1.1)}}
   return`<g fill="none" stroke-opacity="1" pointer-events="none">${s}</g>`}
 
 /* garde portes et fenêtres accrochées à leur mur quand il bouge ou se courbe */
@@ -140,9 +142,11 @@ export class Plan{
     for(const w of level().walls)for(const a of[w.a,w.b]){if(Math.abs(a.x-p.x)<bx){bx=Math.abs(a.x-p.x);q.x=a.x}if(Math.abs(a.y-p.y)<by){by=Math.abs(a.y-p.y);q.y=a.y}}return q}
   key(e){if((e.key==='Delete'||e.key==='Backspace')&&this.sel){e.preventDefault();this.del()}if(e.key==='Escape')this.setTool('select');if(e.key==='Enter'&&this.isPoly)this.endPoly();
     const d={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,-5],ArrowDown:[0,5]}[e.key],i=S.p.items.find(x=>x.id===this.sel);if(d&&i&&!i.lock){e.preventDefault();i.x+=d[0];i.y+=d[1];changed()}}
-  del(){const l=level(),id=this.sel;if(!id)return;if(S.p.items.find(i=>i.id===id)?.lock)return toast('Déverrouillez cette caméra avant de la supprimer.');snap();S.p.items=S.p.items.filter(i=>i.id!==id);l.rooms=l.rooms.filter(i=>i.id!==id);l.walls=l.walls.filter(i=>i.id!==id);l.openings=l.openings.filter(i=>i.id!==id);l.st=structs(l).filter(i=>i.id!==id);l.ann=anns(l).filter(i=>i.id!==id);this.select(null);changed()}
+  del(){const l=level(),id=this.sel;if(!id)return;if(S.p.items.find(i=>i.id===id)?.lock)return toast('Cet élément est verrouillé. Déverrouillez-le avant de le supprimer.');snap();S.p.items=S.p.items.filter(i=>i.id!==id);l.rooms=l.rooms.filter(i=>i.id!==id);l.walls=l.walls.filter(i=>i.id!==id);l.openings=l.openings.filter(i=>i.id!==id);l.st=structs(l).filter(i=>i.id!==id);l.ann=anns(l).filter(i=>i.id!==id);this.select(null);changed()}
   endPoly(){if(this.annK&&this.pts.length>(this.isLine?1:2)){snap();const a=addAnn(level(),this.annK,{pts:this.pts.filter((p,i,q)=>!i||dist(p,q[i-1])>4).map(p=>({x:p.x,y:p.y}))});this.setTool('select');this.select(a.id);changed();return}if(this.pts.length>2){snap();if(this.tool==='terrain'){S.p.terrain=this.pts.map(p=>({x:p.x,y:p.y}));this.setTool('select');changed();toast('Limite du terrain enregistrée.');return}const r={id:uid(),type:this.o.roomType?.()||'sejour',name:'',pts:this.pts.filter((p,i,a)=>!i||dist(p,a[i-1])>4)};level().rooms.push(r);this.setTool('select');this.select(r.id);changed()}else this.setTool('select')}
-  down(e){this.doigt=e.pointerType==='touch';if(S.mark){S.mark=null;this.draw()}this.svg.focus({preventScroll:true});try{this.svg.setPointerCapture(e.pointerId)}catch{}this.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  /* ce qui se trouve sous le pointeur, avec les mêmes règles qu'un appui */
+  sous(e){const f=(s,k)=>e.target.closest?.(s)?.dataset[k],id=f('[data-item]','item')||(this.o.build?f('[data-st]','st')||f('[data-open]','open')||f('[data-wall]','wall')||f('[data-ann]','ann')||f('[data-room]','room'):f('[data-ann]','ann'));return id||this.proche(this.at(e))}
+  down(e){if(e.button===2)return;this.doigt=e.pointerType==='touch';if(S.mark){S.mark=null;this.draw()}this.svg.focus({preventScroll:true});try{this.svg.setPointerCapture(e.pointerId)}catch{}this.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(this.ptr.size===2){const[a,b]=[...this.ptr.values()];this.pin={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2};this.drag=null;this.ghost=null;return}
     const p=this.at(e),l=level(),t=this.tool;this.moved=false;this.fin=p;this.start={x:e.clientX,y:e.clientY};
     if(t==='select'||e.button===1){
@@ -215,7 +219,7 @@ export class Plan{
     if(this.o.build)for(const x of l.walls)s+=`<path data-wall="${x.id}" d="M${arc(x.a,x.b,x.arc).map(q=>q.x+' '+q.y).join('L')}" fill="none" stroke="${this.sel===x.id?'#2553c9':'transparent'}" stroke-opacity=".6" stroke-width="${Math.max(24,16*k)}"/>`;
     if(this.o.under)s+=this.o.under(l,k,this);
     const list=(this.o.trades||[]).flatMap(t=>items(t,l)).concat(this.o.also?items(null,l).filter(i=>this.o.also.includes(i.type)&&!this.o.trades.includes(T[i.type][3])):[]);
-    if(this.show.cable||this.hiLegs)s+=drawRoutes(l,this.show.cable?this.o.trades||[]:[],k,this.hiLegs);
+    if(this.show.cable||this.hiLegs)s+=drawRoutes(l,this.show.cable?this.o.trades||[]:[],k,this.hiLegs,this.show.flux);
     for(const i of list)s+=drawItem(i,k,this.sel===i.id);
     if(this.show.ids)for(const i of list)if(i.cn&&wired(i)==='Cat6')s+=`<text x="${i.x}" y="${i.y-17*k}" text-anchor="middle" class="dim" font-size="${11*k}">R${String(i.cn).padStart(3,'0')}</text>`;
     const it=list.find(i=>i.id===this.sel);

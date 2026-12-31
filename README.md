@@ -83,6 +83,11 @@ Les annotations du plan (terrain, réseaux, notes, photos, état des murs, zones
 - `js/topo/conseils.js` : conseils et configurations Cisco IOS, Junos, FRRouting et FortiOS, à relire avant usage
 - `js/topo/echange.js`, `js/topo/pkt.js` : lecture de GNS3, EVE-NG, Packet Tracer et configurations Cisco, écriture GNS3 et EVE-NG. Les mots de passe trouvés ne sont jamais gardés, les activités `.pka` sont refusées
 - `js/topo/operateur.js` : générateur de réseau d'opérateur
+- `js/topo/services.js` : services, nuages, systèmes et logiciels, une ligne chacun ; `js/topo/logos.js` : leurs logos, produits par `node tools/logos.mjs <simple-icons> <simple-icons 9>` (Simple Icons, CC0 ; les marques restent à leurs propriétaires)
+- `js/topo/oui.js` : fabricants d'après l'adresse MAC, produit par `node tools/oui.mjs <oui-data/index.json>`
+- `js/topo/decouverte.js` : lecture du résultat d'une découverte et schéma ; `js/topo/programmes.js` : programmes PowerShell et Python que la personne lance elle-même ; `Decouverte.java` : la même chose dans l'application Android. Toujours après deux confirmations (`js/pages/topo-plus.js`)
+- `js/topo/hyperviseur.js` : schéma d'un hyperviseur et de ses services
+- `js/clic.js` : menu du clic droit et de l'appui long, sur tous les plans ; `js/flux.js` : points animés le long des câbles
 - `js/topo/catalogue.js` : une ligne par équipement ou par liaison, à compléter librement ; `js/topo/glyphes.js` : pictogrammes ; `js/topo/modele.js` : vues, chemin, panne et contrôles, sans lien avec l’écran ; `js/topo/dessin.js` : dessin et exports ; `js/topo/exemples.js` : schémas d’exemple. Contrôlés par `tests/topo.test.mjs`
 - `js/niveau.js` : mode Simple ou Expert
 - `js/laser.js` : télémètres Bluetooth

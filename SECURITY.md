@@ -34,6 +34,13 @@ Les liens de partage suivent l'adresse du site. Pour l'application Android, chan
 - Un lien de plan ne se déploie pas au-delà de 2 Mo. Le plan est après le « # » : il n'est pas envoyé au serveur du site.
 - Le connecteur n'enregistre rien, ne lit aucun fichier et n'appelle aucun service. En ligne, il limite la taille et le nombre des demandes et refuse les pages web non autorisées. Il ne demande pas de compte : ne lui ajoutez aucune donnée privée.
 
+## Découverte du réseau
+
+- Un site web ne peut pas regarder un réseau local. La personne lance elle-même un programme affiché en entier, puis colle son résultat ; l'application Android le fait seule.
+- Deux confirmations à chaque usage, la seconde en rouge avec une case à cocher. Rien n'est mémorisé.
+- 1 024 adresses au plus, une liste fixe de ports, aucune connexion à un compte, aucun mot de passe essayé, rien n'est écrit sur le disque.
+- Le résultat collé est traité comme une donnée hostile : taille limitée, adresses, noms et ports contrôlés un par un (`js/topo/decouverte.js`, puis `js/safe.js`).
+
 ## Limites connues
 
 - Sur GitHub Pages, tous les sites d'un même compte partagent la même adresse, donc le même stockage : une faille dans un autre site du compte pourrait lire les projets d'ArchiTor. Un domaine à part règle ce point.
