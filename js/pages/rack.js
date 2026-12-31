@@ -8,7 +8,7 @@ const PR={'ubiquiti-unifi-dream-machine-pro':430,'ubiquiti-unifi-dream-machine-p
 export const CAB=[['Digitus','Coffret mural 6U',6,600,450,20,75],['Digitus','Coffret mural 9U',9,600,450,60,95],['Digitus','Coffret mural 12U',12,600,600,60,140],['Digitus','Coffret mural 15U',15,600,600,60,170],['Legrand','Linkeo coffret 9U',9,600,450,52,210],['Legrand','Linkeo coffret 12U',12,600,600,70,270],['Legrand','Linkeo baie 24U',24,600,800,600,720],['Legrand','Linkeo baie 42U',42,600,800,1000,950],['StarTech','Baie ouverte 12U',12,560,740,540,190],['StarTech','Baie ouverte 25U',25,560,1000,680,330],['Ubiquiti','Toolless Mini Rack 6U',6,500,450,90,230],['Digitus','Baie 22U',22,600,800,600,380],['Digitus','Baie 32U',32,600,800,600,480],['Digitus','Baie 42U',42,600,1000,1000,680],['Rittal','VX IT 42U',42,800,1000,1500,1500],['APC','NetShelter SX 24U',24,600,1070,1000,1400],['APC','NetShelter SX 42U',42,600,1070,1700,1700]].map(c=>({b:c[0],n:c[1],u:c[2],w:c[3],d:c[4],max:c[5],p:c[6]}));
 const K={switch:'Switchs',firewall:'Routeurs et pare-feu',patch:'Brassage',nas:'NAS',server:'Serveurs',nvr:'Enregistreurs',ups:'Onduleurs',pdu:'Alimentation',wifi:'Wi-Fi',mini:'Mini PC',camera:'Caméras',accessoire:'Accessoires',autre:'Autres'};
 export async function loadDB(){if(DB)return DB;const r=await fetch('js/data/rack-devices.json');DB=[...GEN,...await r.json()];DB.forEach(d=>IX[d.id]=d);return DB}
-export const dev=id=>IX[id];
+export const dev=id=>IX[id],DBx=()=>DB||[];
 export const dprice=d=>S.p.prices['r:'+d.id]??d.p??PR[d.id]??null;
 const uh=(v)=>v.h||Math.max(1,Math.ceil(IX[v.did]?.u||1));
 export const cur=()=>S.p.racks[S.p.rk||0];
