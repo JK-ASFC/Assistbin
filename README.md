@@ -62,6 +62,8 @@ Les annotations du plan (terrain, réseaux, notes, photos, état des murs, zones
 - `js/volants.js` : objets 3D animés de l'accueil et des pages d'espace. Après un changement, `node tools/accueil3d.cjs` refait les images fixes de `img/accueil`, montrées en attendant la 3D ou à sa place
 - `js/espaces.js`, `js/pages/accueil.js` : espaces et accueil ; `js/pages/legal.js` : mentions légales, CGU, RGPD, risques cyber, à revoir à chaque changement d'hébergeur
 - `js/modeles.js` : modèles 3D, une ligne chacun ; `js/objets3d.js` : appareils en 3D ; `js/toits.js`, `js/finitions.js`, `js/textures.js` : toits, façades, sols, matières
+- `js/salle.js` : forme, murs, ouvertures et meubles de la salle de cinéma ; `js/pages/salle.js` : son éditeur ; `js/conseil.js` : choix de l’écran et du son selon la pièce, l’usage, la lumière et le budget
+- `js/essais/`, `js/pages/essais.js` : images calculées jusqu’à la 16K, sons du 2.1 au 7.1.4 ; les vidéos de `essais/` sont refaites par `node tools/videos.cjs 4K|8K 0 144 essais/video-4k.mp4`
 - `js/maison.js`, `js/pages/maison.js` : pose d'un schéma réseau ou d'une salle de cinéma dans la maison ; `js/topo/ipam.js` : échanges avec les IPAM
 - `js/plan.js` : éditeur de plan, champs de vision, câblage
 - `js/logic.js` : propositions d'implantation, circuits et tableau NF C 15-100, nomenclatures

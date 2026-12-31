@@ -249,6 +249,8 @@ add('cinema','image',[
 ['Sony','BRAVIA Projector 8',13990,3,'proj',2700,1.35,2.84,'4K natif'],
 ['Hisense','PX3-Pro (ultracourte)',2190,2,'ust',3000,.22,.25,'Contre le mur, 80 à 150″'],
 ['Formovie','Theater Premium (ultracourte)',2999,3,'ust',2200,.23,.24,'Tri-laser, bon contraste'],
+['LG','OLED evo C5 55″',1100,1,'tv',0,55,55,'Petite pièce ou chambre'],
+['LG','OLED evo C5 65″',1500,2,'tv',0,65,65,'Pièce moyenne'],
 ['LG','OLED evo C5 77″',2200,2,'tv',0,77,77,'Noir absolu, sans travaux','best'],
 ['Samsung','QD-OLED S95F 77″',3300,3,'tv',0,77,77,'Antireflet mat'],
 ['TCL','C7K 85″',1500,1,'tv',0,85,85,'Mini-LED très lumineuse'],

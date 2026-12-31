@@ -10,7 +10,7 @@ const pile=()=>`${vol('pile',1200,1071,'Le plan d’une maison et, au-dessus, un
 /* étiquette posée en pour cent, sans jamais sortir du cadre */
 const place=(a,x,y)=>{const L=a.offsetParent?.clientWidth||0,m=L?(L-a.offsetWidth-10)/L*100:100;a.style.left=Math.min(x,m).toFixed(2)+'%';a.style.top=y.toFixed(2)+'%'};
 /* La 3D attend que la page soit affichée. Sans elle (animations réduites, économie de données, petit appareil, pas de WebGL), les images suffisent. */
-function anime(root){const E=[...root.querySelectorAll('[data-pos]')],pose=()=>E.forEach(a=>place(a,...a.dataset.pos.split(' ').map(Number)));if(E.length)new ResizeObserver(pose).observe(E[0].parentNode);
+export function anime(root){const E=[...root.querySelectorAll('[data-pos]')],pose=()=>E.forEach(a=>place(a,...a.dataset.pos.split(' ').map(Number)));if(E.length)new ResizeObserver(pose).observe(E[0].parentNode);
   let fin=null,mort=false;if(!reduced()&&!navigator.connection?.saveData&&(navigator.deviceMemory||4)>2){const go=()=>!mort&&import('../volants.js').then(m=>{if(!mort&&root.isConnected)fin=m.animer(root,place)}).catch(()=>{});window.requestIdleCallback?requestIdleCallback(go,{timeout:1500}):setTimeout(go,300)}
   return()=>{mort=true;fin?.()}}
 const voir=k=>!(simple()&&HIDE.includes(k));

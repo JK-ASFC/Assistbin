@@ -4,7 +4,7 @@ plugins { id 'com.android.application' }
 def siteDir = layout.buildDirectory.dir('site')
 tasks.register('copierSite', Sync) {
     from(rootProject.file('..')) {
-        include 'index.html', 'manifest.webmanifest', 'js/**', 'css/**', 'fonts/**', 'vendor/**', 'img/**'
+        include 'index.html', 'manifest.webmanifest', 'js/**', 'css/**', 'fonts/**', 'vendor/**', 'img/**','essais/**'
         into 'site'
     }
     into siteDir
