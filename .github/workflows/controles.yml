@@ -57,3 +57,5 @@ jobs:
         run: node tests/attaques.cjs
       - name: Cache, cadre et liaison entre appareils
         run: node tests/securite-navigateur.cjs
+      - name: Éditeur de schémas et atelier
+        run: node tests/atelier.cjs
