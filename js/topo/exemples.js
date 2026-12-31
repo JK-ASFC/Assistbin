@@ -467,3 +467,7 @@ c-t mer 3300000
 t-d wdm 60000
 a-q os2 2000 100 Gb/s
 r-n os2 5000 100 Gb/s`]];
+
+import {VOIX,LIEUX} from './exemples2.js';
+/* sixième case : la famille, pour ranger la liste */
+EX.forEach(e=>{e[4]=e[4]||'phy';e[5]=e[5]||'Pour commencer'});EX.push(...VOIX,...LIEUX);
