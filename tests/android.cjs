@@ -36,5 +36,6 @@ const verifie = (ok, t) => {console.log((ok ? 'ok   ' : 'RATÉ ') + t); if (!ok)
   /* lien ou code QR du site */
   sh(`adb shell "am start -W -a android.intent.action.VIEW -d 'https://jk-asfc.github.io/Assistbin/#/glossaire' ${PKG}"`); await dors(2000); verifie(/glossaire/.test(await p.evaluate(() => location.hash)), 'un lien du site s’ouvre dans l’application');
   verifie(await p.evaluate(() => !!AssistbinNatif.ble && isSecureContext && !!navigator.mediaDevices), 'caméra et Bluetooth accessibles à la page');
-  const J = sh('adb logcat -d -s ArchiTor:E AndroidRuntime:E ActivityManager:E').split('\n').filter(x => /page :|FATAL/.test(x) || (/ANR in/.test(x) && x.includes(PKG))); verifie(!J.length && !E.length, 'aucune erreur ' + [...J, ...E].join('\n').slice(0, 1500)); await tel.close(); process.exit();
+  /* un plantage n'est le nôtre que si Android nomme notre application juste après (« Process: … ») : l'outil de lecture d'écran de l'essai peut planter tout seul */
+  const JL = sh('adb logcat -d -s ArchiTor:E AndroidRuntime:E ActivityManager:E').split('\n'), J = JL.filter((x, i) => /page :/.test(x) || (/FATAL/.test(x) && JL.slice(i, i + 4).some(y => y.includes(PKG))) || (/ANR in/.test(x) && x.includes(PKG))); for (const x of JL) if (/FATAL/.test(x) && !J.includes(x)) console.log('plantage étranger à ArchiTor : ' + x); verifie(!J.length && !E.length, 'aucune erreur ' + [...J, ...E].join('\n').slice(0, 1500)); await tel.close(); process.exit();
 })().catch(e => {console.error(e); try {console.log(sh('adb logcat -d -t 200'))} catch {} process.exit(1)});
