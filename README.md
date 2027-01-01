@@ -77,7 +77,7 @@ Les annotations du plan (terrain, réseaux, notes, photos, état des murs, zones
 - `js/tools/pro.js` : outils d'entreprise, de résidence et d'immeuble, onglet par onglet (contrôlés par `tests/pro.test.mjs`)
 - `js/pages/isol.js`, `js/tools/isol.js` : onglet Isolation (coupe de la maison, épaisseurs, choix, dangers, bruit) ; `js/data/repertoire.js` : répertoire des normes, avec la source de chaque liste
 - `js/poche.js` : outil de poche (ajout par menus déroulants, plein écran, réglages à portée de pouce, déplacement au centimètre), pour le plan, les implantations et les schémas
-- `js/pages/topo.js`, `js/pages/topolog.js`, `js/tools/topo.js` : onglet Réseau (éditeur de schémas physiques et logiques, équipements, liaisons, 16 outils)
+- `js/pages/topo.js`, `js/pages/topolog.js`, `js/pages/topo-bas.js` (tableau de bord sous le schéma), `js/tools/topo.js` : onglet Réseau (éditeur de schémas physiques et logiques, équipements, liaisons, 16 outils)
 - `js/topo/catalogue.js` : équipements et liaisons, une ligne chacun ; `js/topo/modele.js` : modèles personnels et vues ; `js/topo/dessin.js` : dessin
 - `js/topo/routage.js` : adresses IPv4 et IPv6, VLAN, VRF, tables de routage, chemin d'un paquet, budget optique. Les tables sont calculées par un modèle simplifié (OSPF, IS-IS et BGP réduits à des coûts), pas relevées sur du matériel
 - `js/topo/conseils.js` : conseils et configurations Cisco IOS, Junos, FRRouting et FortiOS, à relire avant usage
