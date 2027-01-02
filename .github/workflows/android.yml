@@ -3,7 +3,10 @@ on:
   push:
     branches: [main]
   pull_request:
+  # l'application n'est publiée que sur demande : Actions, Application Android, Run workflow, case « publier »
   workflow_dispatch:
+    inputs:
+      publier: { description: 'Publier la mise à jour de l’application', type: boolean, default: false }
 permissions:
   contents: read
 concurrency:
@@ -58,7 +61,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: captures-android, path: captures }
   publier:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && inputs.publier && github.ref == 'refs/heads/main'
     needs: construire
     runs-on: ubuntu-latest
     permissions:
