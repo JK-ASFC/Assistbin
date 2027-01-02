@@ -44,7 +44,8 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="jk-asfc.github.io" android:pathPrefix="/Assistbin" />
+                <data android:scheme="https" android:host="jk-asfc.github.io" android:pathPrefix="/ArchiTor" />
+                <data android:pathPrefix="/Assistbin" />
             </intent-filter>
             <!-- projet reçu par messagerie ou ouvert depuis les fichiers -->
             <intent-filter android:label="Ouvrir dans ArchiTor">

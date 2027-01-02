@@ -29,7 +29,8 @@ export async function start(){db=await open();let j=null;try{j=JSON.parse(ls.get
 export const hasDB=()=>!!db;
 export async function list(){if(!db)return[{id:cur.id,name:S.p.name,date:Date.now(),p:S.p}];return(await tx('proj','readonly',s=>s.getAll())).sort((a,b)=>b.date-a.date)}
 export async function versions(id=cur.id){if(!db)return[];return(await tx('hist','readonly',s=>s.index('pid').getAll(id))).sort((a,b)=>b.date-a.date)}
-const empty=p=>!p.items.length&&p.levels.every(l=>!l.rooms.length&&!l.walls.length&&!l.bg);
+/* un projet vide peut être remplacé sans prévenir : il ne doit contenir ni plan, ni schéma, ni baie */
+export const vide=p=>!p.items.length&&p.levels.every(l=>!l.rooms.length&&!l.walls.length&&!l.bg)&&!p.topo?.f?.some(f=>f.n.length)&&!p.racks?.some(r=>r.dev.length),empty=vide;
 /* ouvre un projet neuf ou importé sans toucher à celui en cours */
 export async function openNew(p){await flush();const reuse=empty(S.p);if(!db){use(cur.id||uid(),p)}else use(reuse&&cur.id?cur.id:uid()+uid(),p);dirty=true;await flush();changed();return true}
 export async function switchTo(id){if(id===cur.id)return;await flush();const q=await tx('proj','readonly',s=>s.get(id));if(!q)throw Error('absent');use(id,merge(q.p));dirty=true;copy();dirty=false;changed()}

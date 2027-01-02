@@ -41,13 +41,6 @@ cinema:[
 ['Placer les enceintes','Tweeters à hauteur d’oreille devant, un peu plus haut derrière.',['Avant gauche et droite à 30°','Surround entre 90° et 110°','Hauteurs au plafond à 45° devant et derrière la place']],
 ['Traiter l’acoustique','D’abord les basses dans les angles, puis les premières réflexions sur les côtés et au plafond.',['Méthode du miroir : si vous voyez l’enceinte dans un miroir posé au mur, mettez un panneau à cet endroit','Garder une pièce vivante : pas plus de 40 % de surface absorbante']],
 ['Régler','La correction automatique vient en dernier.',['Mesurer à 6 ou 8 positions autour de la place','Coupure des enceintes vers 80 Hz','Tester avec l’onglet Test du son puis avec un film connu']]],
-rack:[
-['Choisir l’emplacement','Un local sec, ventilé et proche du tableau électrique. Évitez la salle de bains et les combles non isolés.',['Température idéale entre 18 et 27 °C','Accès à l’arrière ou coffret pivotant','Une ligne 20 A dédiée']],
-['Dimensionner','Prévoyez un tiers de place libre. Vérifiez la profondeur : un serveur demande 80 à 100 cm, un coffret mural en offre 45 à 60.',['Coffret 9U à 12U pour une maison connectée','Baie 22U à 42U dès qu’il y a serveurs et onduleurs lourds']],
-['Ranger de haut en bas','Panneaux de brassage et switchs en haut, NAS et serveurs au milieu, onduleur tout en bas.',['Un passe-câble entre panneau et switch','Appareils lourds en bas pour la stabilité','Panneaux pleins sur les vides pour guider l’air']],
-['Câbler proprement','Chaque prise de la maison arrive sur un panneau numéroté.',['Numéro identique sur la prise et le panneau','Cordons courts de 25 à 50 cm','Velcro plutôt que colliers plastiques','Baie reliée à la terre']],
-['Alimenter et protéger','L’onduleur tient le temps d’éteindre proprement les machines.',['Charge de l’onduleur à 70 % au plus','Arrêt automatique du NAS configuré','Parafoudre au tableau électrique']],
-['Séparer les réseaux','Un VLAN par usage limite les dégâts si un objet est piraté.',['Maison, objets connectés, caméras, invités','Caméras sans accès à Internet','Sauvegarde de la configuration des équipements']]],
 ha:[
 ['Installer le serveur','Home Assistant tourne chez vous, sans abonnement. Le boîtier Green est le plus simple, un mini PC est le plus évolutif.',['Brancher en Ethernet, pas en Wi-Fi','Réserver son adresse IP dans la box','SSD plutôt que carte microSD']],
 ['Choisir les protocoles','Zigbee et Thread forment un maillage : chaque appareil sur secteur relaie les autres. Le Wi-Fi convient aux relais sur secteur.',['Antenne au centre de la maison, au bout d’une rallonge USB','Canal Zigbee éloigné de celui du Wi-Fi','Préférer les appareils « locaux »']],

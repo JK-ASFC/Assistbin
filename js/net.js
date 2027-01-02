@@ -1,5 +1,5 @@
 /* Plan réseau : VLAN, adresses, ports de switch et configurations, déduits de la baie et des appareils posés. */
-import {S} from './store.js';import {C} from './data/catalog.js';import {T,lvlOf} from './plan.js';import {roomOf,rname} from './logic.js';import {wired,number,cid} from './routes.js';import {dev} from './pages/rack.js';import {slug} from './util.js';
+import {S} from './store.js';import {C} from './data/catalog.js';import {T,lvlOf} from './plan.js';import {roomOf,rname} from './logic.js';import {wired,number,cid} from './routes.js';import {dev} from './baie.js';
 /* clé, n°, nom, rôle */
 export const DEF=[{id:10,n:'Maison',k:'home',d:'Ordinateurs, téléphones, télévisions de la famille'},{id:20,n:'Objets',k:'iot',d:'Domotique, alarme, appareils connectés'},{id:30,n:'Caméras',k:'cam',d:'Caméras, sonnette et enregistreur'},{id:40,n:'Invités',k:'guest',d:'Wi-Fi des visiteurs'},{id:50,n:'Serveurs',k:'srv',d:'NAS, Home Assistant, services hébergés'},{id:99,n:'Administration',k:'adm',d:'Switchs, bornes Wi-Fi, routeur, onduleur'}];
 export const COLV={home:'#2553c9',iot:'#16803f',cam:'#0b7a80',guest:'#b97a00',srv:'#6a3fa3',adm:'#54637a'};
@@ -29,35 +29,3 @@ export function build(){number();const N=ns(),by=k=>N.vl.find(v=>v.k===k)||N.vl[
   for(const s of S2)s.w=Object.values(s.ports).reduce((t,p)=>t+(p.e?.poe||0),0);
   const ssid=['home','iot','guest'].map(by).filter((v,i,a)=>a.indexOf(v)===i);
   return{N,E,sw:S2,gw,miss,ssid,ip,by}}
-/* échange de port : si le port visé est pris, les deux appareils permutent */
-export function setPort(X,e,sid,p){const s=X.sw.find(s=>s.id===sid);if(!s||p<1||p>s.copper||s.ports[p]?.up)return false;const o=s.ports[p]?.e,old={sw:e.a.sw,po:e.a.po};if(o&&o!==e){if(old.sw){o.a.sw=old.sw;o.a.po=old.po}else{delete o.a.sw;delete o.a.po}}e.a.sw=sid;e.a.po=p;return true}
-const nm=v=>slug(v.n).replace(/-/g,'_').slice(0,24)||'vlan'+v.id,asc=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7e]|["\\?$;#]/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
-const dsc=e=>asc([e.cable,e.nm,e.k==='rj45'?'':e.at].filter(Boolean).join(' ')),trunk=e=>e.k==='wifi';
-/* Cisco IOS */
-export function ios(X,s){const A=X.by('adm'),n=X.N.vl,me=X.E.find(e=>e.key===s.id),all=n.map(v=>v.id).join(','),o=['! Configuration proposee par ArchiTor pour '+asc(s.nm),'! A relire avant de coller. Les noms d\'interfaces varient selon le modele.','! Definissez vous-meme mots de passe et acces SSH.','hostname '+s.name,'!','spanning-tree mode rapid-pvst','!'];
-  for(const v of n)o.push('vlan '+v.id,' name '+nm(v));o.push('!');
-  for(let p=1;p<=s.copper;p++){const q=s.ports[p],I='interface GigabitEthernet1/0/'+p;o.push(I);if(!q)o.push(' description Libre',' shutdown');else if(q.up)o.push(' description '+asc(q.up),' switchport mode trunk',' switchport trunk native vlan '+A.id,' switchport trunk allowed vlan '+all);
-    else if(trunk(q.e))o.push(' description '+dsc(q.e),' switchport mode trunk',' switchport trunk native vlan '+A.id,' switchport trunk allowed vlan '+[...new Set([A.id,...X.ssid.map(v=>v.id)])].join(','),' spanning-tree portfast trunk');
-    else o.push(' description '+dsc(q.e),' switchport mode access',' switchport access vlan '+q.e.v.id,' spanning-tree portfast',' spanning-tree bpduguard enable');o.push('!')}
-  if(s.sfp)o.push('! Liaison montante : premier port SFP, nom a adapter au modele','interface GigabitEthernet1/1/1',' description Liaison montante',' switchport mode trunk',' switchport trunk native vlan '+A.id,' switchport trunk allowed vlan '+all,'!');
-  o.push('interface Vlan'+A.id,` ip address ${me?.ip||X.ip(A,2)} 255.255.255.0`,' no shutdown','!','ip default-gateway '+X.ip(A,1),'end');return o.join('\n')}
-/* MikroTik RouterOS 7, utilisé comme switch */
-export function rosSwitch(X,s){const A=X.by('adm'),me=X.E.find(e=>e.key===s.id),U=s.sfp?['sfp-sfpplus1']:s.up.map(p=>'ether'+p),o=['# Switch '+asc(s.nm)+', RouterOS 7, propose par ArchiTor','# A relire avant de coller. Gardez un acces de secours : le filtrage VLAN est active a la fin.','# Verifiez le nom des ports (ether, sfp-sfpplus) sur votre modele.','/system identity set name='+s.name,'/interface bridge add name=bridge vlan-filtering=no'];
-  const tag={},un={};for(const v of X.N.vl){tag[v.id]=new Set(U);un[v.id]=[]}tag[A.id]=new Set(['bridge']);un[A.id].push(...U);
-  for(const u of U)o.push(`/interface bridge port add bridge=bridge interface=${u} pvid=${A.id} comment="Liaison montante"`);
-  for(let p=1;p<=s.copper;p++){const q=s.ports[p],I='ether'+p;if(U.includes(I))continue;if(!q){o.push(`/interface set ${I} disabled=yes`);continue}
-    if(q.up||trunk(q.e)){const L=q.up?X.N.vl:X.ssid;for(const v of L)if(v!==A)tag[v.id].add(I);un[A.id].push(I);o.push(`/interface bridge port add bridge=bridge interface=${I} pvid=${A.id} comment="${(q.up?asc(q.up):dsc(q.e))}"`)}
-    else{un[q.e.v.id].push(I);o.push(`/interface bridge port add bridge=bridge interface=${I} pvid=${q.e.v.id} frame-types=admit-only-untagged-and-priority-tagged comment="${dsc(q.e)}"`)}}
-  for(const v of X.N.vl)o.push(`/interface bridge vlan add bridge=bridge vlan-ids=${v.id}${tag[v.id].size?' tagged='+[...tag[v.id]].join(','):''}${un[v.id].length?' untagged='+un[v.id].join(','):''}`);
-  o.push(`/interface vlan add interface=bridge name=vlan${A.id} vlan-id=${A.id}`,`/ip address add address=${me?.ip||X.ip(A,2)}/24 interface=vlan${A.id}`,`/ip route add gateway=${X.ip(A,1)}`,'/interface bridge set bridge vlan-filtering=yes');return o.join('\n')}
-/* MikroTik RouterOS 7, utilisé comme routeur : Internet sur ether1, switch sur ether2 */
-export function rosRouter(X){const n=X.N.vl,A=X.by('adm'),o=['# Routeur RouterOS 7, propose par ArchiTor','# Internet sur ether1, premier switch sur ether2. A relire avant de coller, sur un routeur remis a zero.','/interface list add name=WAN','/interface list add name=LAN','/interface list member add list=WAN interface=ether1','/ip dhcp-client add interface=ether1','/interface bridge add name=bridge vlan-filtering=no',`/interface bridge port add bridge=bridge interface=ether2 pvid=${A.id}`];
-  for(const v of n){const I='vlan'+v.id;o.push(`/interface bridge vlan add bridge=bridge vlan-ids=${v.id} tagged=${v===A?'bridge untagged=ether2':'bridge,ether2'}`,`/interface vlan add interface=bridge name=${I} vlan-id=${v.id} comment="${asc(v.n)}"`,`/ip address add address=${X.ip(v,1)}/24 interface=${I}`,`/interface list member add list=LAN interface=${I}`,`/ip pool add name=pool${v.id} ranges=${X.ip(v,100)}-${X.ip(v,249)}`,`/ip dhcp-server add name=dhcp${v.id} interface=${I} address-pool=pool${v.id} disabled=no`,`/ip dhcp-server network add address=${X.ip(v,0)}/24 gateway=${X.ip(v,1)} dns-server=${X.ip(v,1)}`)}
-  const F=s=>o.push('/ip firewall filter add '+s),I=v=>'vlan'+v.id;o.push('/ip dns set allow-remote-requests=yes','/ip firewall nat add chain=srcnat out-interface-list=WAN action=masquerade');
-  F('chain=input connection-state=established,related,untracked action=accept');F('chain=input connection-state=invalid action=drop');F('chain=input in-interface-list=LAN protocol=udp dst-port=53,67,123 action=accept comment="DNS, DHCP, heure"');F('chain=input in-interface-list=LAN protocol=tcp dst-port=53 action=accept');F('chain=input in-interface-list=LAN protocol=icmp action=accept');
-  for(const v of n)if(['home','adm'].includes(v.k))F(`chain=input in-interface=${I(v)} action=accept comment="Administration depuis ${asc(v.n)}"`);F('chain=input action=drop');
-  F('chain=forward connection-state=established,related,untracked action=accept');F('chain=forward connection-state=invalid action=drop');
-  for(const v of n){const f=FLOW[v.k]||{net:'ok'};for(const w of n)if(w!==v&&f[w.k]){if(v.k==='iot'&&w.k==='srv'){const h=X.E.find(e=>e.k==='hub'&&e.v===w);if(h)F(`chain=forward in-interface=${I(v)} dst-address=${h.ip} action=accept comment="${asc(v.n)} vers Home Assistant"`)}else F(`chain=forward in-interface=${I(v)} out-interface=${I(w)} action=accept comment="${asc(v.n)} vers ${asc(w.n)}"`)}if(f.net)F(`chain=forward in-interface=${I(v)} out-interface-list=WAN action=accept comment="${asc(v.n)} vers Internet"`)}
-  F('chain=forward action=drop comment="Tout le reste est refuse"');
-  for(const e of X.E)if(e.fix&&e!==X.gw&&!e.infra)o.push(`# Reservation a completer avec l'adresse MAC : /ip dhcp-server lease add server=dhcp${e.v.id} address=${e.ip} mac-address=00:00:00:00:00:00 comment="${dsc(e)}"`);
-  o.push('/interface bridge set bridge vlan-filtering=yes');return o.join('\n')}

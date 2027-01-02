@@ -1,5 +1,8 @@
 /* Aspect d'un schéma : calques, zones repliées, couleurs par thème, épaisseur, façades. Réglages dans F.af, rien ici ne change le schéma. */
-import {a as fl} from './catalogue.js';import {eq,li,nom,pos,voir,zoneDe} from './modele.js';import {teinte,numeros} from './routage.js';import {gbs} from './atelier/base.js';
+import {a as fl} from './catalogue.js';import {eq,li,nom,pos,voir,zoneDe} from './modele.js';import {teinte,numeros} from './routage.js';
+/* débit d'une liaison, en Gb/s */
+const debit=s=>{const m=/([\d.,]+)\s*([kmgt])?/i.exec(s||'');return m?parseFloat(m[1].replace(',','.'))*({k:1e-6,m:1e-3,g:1,t:1e3}[(m[2]||'').toLowerCase()]??1e-9):0};
+const gbs=l=>debit(l.sp||li(l).v)||0;
 export const STYLES={'':'Moderne',cisco:'Classique bleu',nb:'Noir et blanc',sombre:'Sombre'},PAR={'':'Par type de câble',vlan:'Par VLAN',site:'Par site',debit:'Par débit',etat:'Existant et travaux',zone:'Par niveau de confiance'};
 export const CALQ={cu:'Câbles cuivre',fo:'Fibres',san:'Stockage',cx:'Coaxial',air:'Sans fil',log:'Liens logiques',en:'Courant',tel:'Téléphonie',term:'Appareils des utilisateurs',iot:'Caméras et objets',zo:'Zones',an:'Dessins à main levée'};
 const VOIX=['voix','telh'],mots=s=>new Set(String(s||'').split(' ').filter(Boolean));

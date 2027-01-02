@@ -1,8 +1,10 @@
 # ArchiTor
 
-Site statique pour concevoir des plans en 2D et en 3D, en quatre espaces indépendants : Bâtiment, Sécurité, Réseau et Audiovisuel. Un atelier d'électronique complète l'ensemble. Le dépôt, l'adresse et l'identifiant Android gardent l'ancien nom, Assistbin, pour ne rien casser chez les personnes déjà équipées.
+Site statique pour concevoir des plans en 2D et en 3D, en trois espaces indépendants : Bâtiment, Sécurité et Audiovisuel. Un atelier d'électronique complète l'ensemble. L'identifiant Android et le rangement du navigateur gardent l'ancien nom, Assistbin, pour que les projets déjà enregistrés se retrouvent.
 
-En ligne : https://jk-asfc.github.io/Assistbin/
+Le réseau (schémas, baie, adresses, téléphonie) est dans un site à part : [Câblur](https://github.com/JK-ASFC/cablur). Les deux sites lisent les mêmes projets : `js/safe.js` doit rester identique dans les deux dépôts.
+
+En ligne : https://jk-asfc.github.io/ArchiTor/
 
 ## Lancer en local
 
@@ -39,7 +41,7 @@ Dans GitHub, Settings, Secrets and variables, Actions, ajoutez `ANDROID_CLE_BASE
 ## Import et export
 
 - Import : image, PDF, SVG, DXF, IFC, Sweet Home 3D (.sh3d), projet JSON
-- Export : PDF à l'échelle, PNG, SVG, DXF, IFC4, SH3D, GLB, OBJ, STL, STEP (cartes et boîtiers), jeu d'import NetBox, phpIPAM, Ansible, GNS3, EVE-NG, draw.io, partage WhatsApp. La page `#/formats` tient la liste à jour
+- Export : PDF à l'échelle, PNG, SVG, DXF, IFC4, SH3D, GLB, OBJ, STL, STEP (cartes et boîtiers), partage WhatsApp. La page `#/formats` tient la liste à jour
 - Le DWG et le SKP sont des formats propriétaires : passer par DXF ou IFC
 
 ## Plans écrits par une IA
@@ -64,7 +66,7 @@ Les annotations du plan (terrain, réseaux, notes, photos, état des murs, zones
 - `js/modeles.js` : modèles 3D, une ligne chacun ; `js/objets3d.js` : appareils en 3D ; `js/toits.js`, `js/finitions.js`, `js/textures.js` : toits, façades, sols, matières
 - `js/salle.js` : forme, murs, ouvertures et meubles de la salle de cinéma ; `js/pages/salle.js` : son éditeur ; `js/conseil.js` : choix de l’écran et du son selon la pièce, l’usage, la lumière et le budget
 - `js/essais/`, `js/pages/essais.js` : images calculées jusqu’à la 16K, sons du 2.1 au 7.1.4 ; les vidéos de `essais/` sont refaites par `node tools/videos.cjs 4K|8K 0 144 essais/video-4k.mp4`
-- `js/maison.js`, `js/pages/maison.js` : pose d'un schéma réseau ou d'une salle de cinéma dans la maison ; `js/topo/ipam.js` : échanges avec les IPAM
+- `js/maison.js`, `js/pages/maison.js` : pose d'un schéma réseau ou d'une salle de cinéma dans la maison
 - `js/plan.js` : éditeur de plan, champs de vision, câblage
 - `js/logic.js` : propositions d'implantation, circuits et tableau NF C 15-100, nomenclatures
 - `js/struct.js`, `js/solids.js` : murs courbes, escaliers, poutres, mobilier et volumes 3D
@@ -76,23 +78,10 @@ Les annotations du plan (terrain, réseaux, notes, photos, état des murs, zones
 - `js/dangers.js` : dangers entre métiers et clarté du plan ; `js/simul.js`, `js/tools/archi2.js` : simulations ; `js/data/materiaux.js` : matériaux
 - `js/tools/pro.js` : outils d'entreprise, de résidence et d'immeuble, onglet par onglet (contrôlés par `tests/pro.test.mjs`)
 - `js/pages/isol.js`, `js/tools/isol.js` : onglet Isolation (coupe de la maison, épaisseurs, choix, dangers, bruit) ; `js/data/repertoire.js` : répertoire des normes, avec la source de chaque liste
-- `js/poche.js` : outil de poche (ajout par menus déroulants, plein écran, réglages à portée de pouce, déplacement au centimètre), pour le plan, les implantations et les schémas
-- `js/pages/topo.js`, `js/pages/topolog.js`, `js/pages/topo-bas.js` (tableau de bord sous le schéma), `js/tools/topo.js` : onglet Réseau (éditeur de schémas physiques et logiques, équipements, liaisons, 16 outils)
-- `js/topo/catalogue.js` : équipements et liaisons, une ligne chacun ; `js/topo/modele.js` : modèles personnels et vues ; `js/topo/dessin.js` : dessin
-- `js/topo/routage.js` : adresses IPv4 et IPv6, VLAN, VRF, tables de routage, chemin d'un paquet, budget optique. Les tables sont calculées par un modèle simplifié (OSPF, IS-IS et BGP réduits à des coûts), pas relevées sur du matériel
-- `js/topo/conseils.js` : conseils et configurations Cisco IOS, Junos, FRRouting et FortiOS, à relire avant usage
-- `js/topo/echange.js`, `js/topo/pkt.js` : lecture de GNS3, EVE-NG, Packet Tracer et configurations Cisco, écriture GNS3 et EVE-NG. Les mots de passe trouvés ne sont jamais gardés, les activités `.pka` sont refusées
-- `js/topo/operateur.js` : générateur de réseau d'opérateur
-- `js/topo/services.js` : services, nuages, systèmes et logiciels, une ligne chacun ; `js/topo/logos.js` : leurs logos, produits par `node tools/logos.mjs <simple-icons> <simple-icons 9>` (Simple Icons, CC0 ; les marques restent à leurs propriétaires)
-- `js/topo/oui.js` : fabricants d'après l'adresse MAC, produit par `node tools/oui.mjs <oui-data/index.json>`
-- `js/topo/decouverte.js` : lecture du résultat d'une découverte et schéma ; `js/topo/programmes.js` : programmes PowerShell et Python que la personne lance elle-même ; `Decouverte.java` : la même chose dans l'application Android. Toujours après deux confirmations (`js/pages/topo-plus.js`)
-- `js/topo/hyperviseur.js` : schéma d'un hyperviseur et de ses services
-- `js/pages/atelier.js`, `js/topo/atelier/` : l'Atelier, 139 outils qui lisent et modifient le schéma ouvert, un fichier par thème. Un outil = un appel `at(groupe, clé, titre, phrase, champs, calcul)`, sans accès à la page
-- `js/pages/topo-edit.js`, `js/topo/edition.js` : gestes de l'éditeur (copier, aimant, croquis, blocs, présentation, code QR, fiche) ; `js/topo/vue3d.js` : le schéma en volume, par étages ou par sites
-- `js/topo/exemples2.js` : exemples de téléphonie (du Minitel à la voix IP) et de lieux ; `js/topo/lexique.js` : mots français et anglais ; `js/topo/batir.js` : schéma d'après un questionnaire ; `js/topo/versions.js` : versions et différences
-- `js/topo/visio.js`, `js/topo/texte.js`, `js/topo/tableur.js`, `js/topo/yaml.js`, `js/topo/lirecfg.js`, `js/topo/lectures.js`, `js/topo/conteneurs.js`, `js/topo/nuages.js`, `js/topo/supervision.js` : échanges avec Visio, draw.io, Mermaid, PlantUML, containerlab, tableurs, configurations, tables de switchs, Docker, Kubernetes, nuages et supervision. Contrôlés par `tests/atelier.test.mjs`, l'écran par `tests/atelier.cjs [dossier de captures]`
+- `js/poche.js` : outil de poche (ajout par menus déroulants, plein écran, réglages à portée de pouce, déplacement au centimètre), pour le plan et les implantations
+- `js/pages/cablur.js` : ce que montrent les anciennes adresses `#/topo` et `#/rack`, le passage vers Câblur et la pose d’un schéma dans la maison ; `js/baie.js` : calcul de la baie (prix, câbles, place)
+- `js/topo/` : seulement ce qu’il faut pour dessiner les schémas d’un projet. Ces fichiers viennent de Câblur, où ils se modifient (`aspect.js` et `dessin.js` sont allégés ici)
 - `js/clic.js` : menu du clic droit et de l'appui long, sur tous les plans ; `js/flux.js` : points animés le long des câbles
-- `js/topo/catalogue.js` : une ligne par équipement ou par liaison, à compléter librement ; `js/topo/glyphes.js` : pictogrammes ; `js/topo/modele.js` : vues, chemin, panne et contrôles, sans lien avec l’écran ; `js/topo/dessin.js` : dessin et exports ; `js/topo/exemples.js` : schémas d’exemple. Contrôlés par `tests/topo.test.mjs`
 - `js/niveau.js` : mode Simple ou Expert
 - `js/laser.js` : télémètres Bluetooth
 - `js/fluplan.js` : les mêmes calculs appliqués au plan (tracés, débits, pertes par pièce)
@@ -100,11 +89,11 @@ Les annotations du plan (terrain, réseaux, notes, photos, état des murs, zones
 - `js/data/diy.js` : mode Système D et services auto-hébergés
 - `js/pages/` : un fichier par onglet (`trade.js` regroupe vidéo, alarme, électricité et Home Assistant)
 - `js/data/catalog.js` : produits et prix indicatifs, à compléter librement
-- `js/data/rack-devices.json` et `img/rack/` : équipements réseau et photos avant/arrière
+- `js/data/rack-devices.json` : équipements de baie, pour le budget
 
 ## Sources
 
-Photos et caractéristiques des équipements réseau : [NetBox Device Type Library](https://github.com/netbox-community/devicetype-library), licence CC0. Bibliothèques incluses : three.js (MIT), PDF.js (Apache 2.0), jsPDF, svg2pdf.js, fflate et dxf-parser (MIT), web-ifc (MPL 2.0), police Archivo (OFL).
+Caractéristiques des équipements réseau : [NetBox Device Type Library](https://github.com/netbox-community/devicetype-library), licence CC0. Bibliothèques incluses : three.js (MIT), PDF.js (Apache 2.0), jsPDF, svg2pdf.js, fflate et dxf-parser (MIT), web-ifc (MPL 2.0), police Archivo (OFL).
 
 Les prix sont indicatifs. Les études électriques doivent être validées par un professionnel qualifié et le Consuel.
 

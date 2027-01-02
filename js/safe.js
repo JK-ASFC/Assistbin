@@ -30,7 +30,8 @@ const list=(a,f,max=5000)=>(Array.isArray(a)?a:[]).slice(0,max).map(f).filter(Bo
 const scal=o=>{const r={};for(const k in obj(o)?o:{})if(o[k]===null||typeof o[k]!=='object')r[k]=o[k];return r};
 /* tables de référence déclarées par les modules : types de pièces, d'ouvertures, d'équipements, marques… */
 export const known={};
-const is=(t,v)=>!known[t]||typeof v==='string'&&has(known[t],v);
+/* une liste que ce site ne connaît pas (ArchiTor et Câblur partagent leurs projets) : la valeur est gardée si sa forme est sans danger */
+const is=(t,v)=>typeof v==='string'&&(known[t]?has(known[t],v):/^[\w.-]{1,40}$/.test(v));
 export const MAXMB={json:40,dxf:80,ifc:300,sh3d:200,svg:20,pdf:100,img:60};
 export function tooBig(f,k){const m=MAXMB[k]||60;return f.size>m*1048576?`Fichier trop lourd : ${m} Mo au plus pour ce format.`:''}
 

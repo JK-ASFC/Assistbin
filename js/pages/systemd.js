@@ -1,4 +1,4 @@
-import {$,$$,esc,eur,num,ic,toast,download,sum,plural} from '../util.js';import {toolsPage} from '../outils.js';import {S,save,changed} from '../store.js';import {frigate,mosquitto} from '../frigate.js';import {loadDB} from './rack.js';import {STOCK,IDEAS,SVC} from '../data/diy.js';import {tabsHTML} from './trade.js';import {buyLink} from './trade.js';
+import {$,$$,esc,eur,num,ic,toast,download,sum,plural} from '../util.js';import {toolsPage} from '../outils.js';import {S,save,changed} from '../store.js';import {frigate,mosquitto} from '../frigate.js';import {loadDB} from '../baie.js';import {STOCK,IDEAS,SVC} from '../data/diy.js';import {tabsHTML} from './trade.js';import {buyLink} from './trade.js';
 const TN={video:'Vidéosurveillance',alarme:'Alarme',cinema:'Home cinéma',rack:'Réseau et serveur',ha:'Domotique'};
 export const MODES={neuf:['Tout neuf','Matériel neuf, garanti deux ans.'],reduit:['Prix réduit','Entrée de gamme et reconditionné quand c’est sans risque.'],systemd:['Système D','D’abord ce que vous avez, puis le strict nécessaire.']};
 const have=id=>S.p.own[id]>0,miss=i=>i.need.filter(g=>!g.some(have));
