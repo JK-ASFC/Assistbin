@@ -151,7 +151,7 @@ public class MainActivity extends Activity {
     }
 
     private static boolean estLeSite(Uri u) {
-        return "https".equals(u.getScheme()) && "jk-asfc.github.io".equals(u.getHost()) && u.getPath() != null && (u.getPath().equals("/Assistbin") || u.getPath().startsWith("/Assistbin/"));
+        return "https".equals(u.getScheme()) && "jk-asfc.github.io".equals(u.getHost()) && u.getPath() != null && u.getPath().matches("/(ArchiTor|Assistbin)(/.*)?");
     }
 
     private String ancre(Intent i) {
@@ -217,9 +217,6 @@ public class MainActivity extends Activity {
 
     /* ---------- fonctions offertes à la page ---------- */
 
-    private Decouverte decouverte;
-    private Veille veille;
-
     private class Natif {
         private File fichier;
         private OutputStream flux;
@@ -284,35 +281,6 @@ public class MainActivity extends Activity {
         }
 
         /** Télémètre laser : la page reçoit assistbinBleEtat puis assistbinBle à chaque mesure. */
-        /* la page demande ses deux confirmations avant chaque appel */
-        @JavascriptInterface
-        public synchronized void decouvrir() {
-            arreterDecouverte();
-            decouverte = new Decouverte(getApplicationContext(), (p, t) -> js("window.architorDecouverte&&architorDecouverte(" + p + "," + (t == null ? "null" : JSONObject.quote(t)) + ")"));
-            decouverte.lancer();
-        }
-
-        /* état en direct, temps de réponse et débit : réseau local seulement, arrêté quand la fenêtre se ferme */
-        private Veille neuve() {
-            arreterVeille();
-            return veille = new Veille(getApplicationContext(), (g, j) -> js("window.architorVeille&&architorVeille(" + JSONObject.quote(g) + "," + JSONObject.quote(j) + ")"));
-        }
-
-        @JavascriptInterface
-        public synchronized void veiller(String adresses) { neuve().suivre(adresses); }
-
-        @JavascriptInterface
-        public synchronized void mesurer(String ip) { neuve().mesurer(ip); }
-
-        @JavascriptInterface
-        public synchronized void debit(String ip, int port, String chemin) { neuve().debit(ip, port, chemin); }
-
-        @JavascriptInterface
-        public synchronized void arreterVeille() { if (veille != null) veille.arreter(); veille = null; }
-
-        @JavascriptInterface
-        public synchronized void arreterDecouverte() { if (decouverte != null) decouverte.arreter(); decouverte = null; }
-
         @JavascriptInterface
         public void ble() { runOnUiThread(() -> droits(Telemetre.droits(), telemetre::chercher, () -> telemetre.echec("Autorisez le Bluetooth pour connecter un télémètre."))); }
     }
@@ -502,7 +470,7 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onPause() { super.onPause(); if (veille != null) veille.arreter(); if (web != null) web.onPause(); }
+    protected void onPause() { super.onPause(); if (web != null) web.onPause(); }
 
     @Override
     protected void onResume() { super.onResume(); if (web != null) web.onResume(); }
@@ -510,8 +478,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         telemetre.fermer();
-        if (decouverte != null) decouverte.arreter();
-        if (veille != null) veille.arreter();
         if (web != null) { racine.removeView(web); web.destroy(); web = null; }
         super.onDestroy();
     }

@@ -9,7 +9,7 @@ const verifie = (ok, t) => {console.log((ok ? 'ok   ' : 'RATÉ ') + t); if (!ok)
   const [tel] = await _android.devices(); tel.setDefaultTimeout(90000); sh(`adb shell am start -W -n ${PKG}/.MainActivity`);
   const wv = await tel.webView({pkg:PKG}), p = await wv.page(), E = []; p.on('pageerror', e => E.push(e.message)); await p.waitForSelector('[data-demo]', {timeout:90000}); photo('1-accueil'); verifie(true, 'l’application s’ouvre sans Internet');
   await p.evaluate(() => document.querySelector('[data-demo]').click()); await p.waitForFunction(() => location.hash === '#/parcours', null, {timeout:90000}); await dors(1500); photo('2-parcours');
-  for (const h of ['plan', 'elec', 'fluide/outils/radiateurs', 'electro/montages', 'rack', 'budget']) {await p.evaluate(h => {location.hash = '#/' + h}, h); await dors(1500); const r = await p.evaluate(() => ({d: document.documentElement.scrollWidth - innerWidth, n: document.querySelector('#main').innerText.length})); verifie(r.d <= 1 && r.n > 60, 'page ' + h)} photo('3-budget');
+  for (const h of ['plan', 'elec', 'fluide/outils/radiateurs', 'electro/montages', 'reso', 'reseau', 'budget']) {await p.evaluate(h => {location.hash = '#/' + h}, h); await dors(1500); const r = await p.evaluate(() => ({d: document.documentElement.scrollWidth - Math.min(innerWidth, screen.width), n: document.querySelector('#main').innerText.length})); verifie(r.d <= 1 && r.n > 60, 'page ' + h)} photo('3-budget');
   await p.evaluate(() => {location.hash = '#/plan'}); await dors(1500); photo('4-plan');
   /* la page ne passe ni sous l'heure ni sous la barre du bas */
   const [, hp] = sh('adb shell wm size').match(/(\d+x\d+)\s*$/)[1].split('x').map(Number), hv = await p.evaluate(() => innerHeight * devicePixelRatio); console.log(`écran ${hp} px, page ${Math.round(hv)} px`); verifie(hv < hp - 60 && hv > hp * .8, 'la page laisse la place aux barres du téléphone');
@@ -34,7 +34,7 @@ const verifie = (ok, t) => {console.log((ok ? 'ok   ' : 'RATÉ ') + t); if (!ok)
   if (!revenu) {photo('6-retour'); console.log(fenetres())}
   verifie(revenu, 'le bouton retour revient à la page précédente');
   /* lien ou code QR du site */
-  sh(`adb shell "am start -W -a android.intent.action.VIEW -d 'https://jk-asfc.github.io/Assistbin/#/glossaire' ${PKG}"`); await dors(2000); verifie(/glossaire/.test(await p.evaluate(() => location.hash)), 'un lien du site s’ouvre dans l’application');
+  sh(`adb shell "am start -W -a android.intent.action.VIEW -d 'https://jk-asfc.github.io/ArchiTor/#/glossaire' ${PKG}"`); await dors(2000); verifie(/glossaire/.test(await p.evaluate(() => location.hash)), 'un lien du site s’ouvre dans l’application');
   verifie(await p.evaluate(() => !!AssistbinNatif.ble && isSecureContext && !!navigator.mediaDevices), 'caméra et Bluetooth accessibles à la page');
   /* un plantage n'est le nôtre que si Android nomme notre application juste après (« Process: … ») : l'outil de lecture d'écran de l'essai peut planter tout seul */
   const JL = sh('adb logcat -d -s ArchiTor:E AndroidRuntime:E ActivityManager:E').split('\n'), J = JL.filter((x, i) => /page :/.test(x) || (/FATAL/.test(x) && JL.slice(i, i + 4).some(y => y.includes(PKG))) || (/ANR in/.test(x) && x.includes(PKG))); for (const x of JL) if (/FATAL/.test(x) && !J.includes(x)) console.log('plantage étranger à ArchiTor : ' + x); verifie(!J.length && !E.length, 'aucune erreur ' + [...J, ...E].join('\n').slice(0, 1500)); await tel.close(); process.exit();

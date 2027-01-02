@@ -68,7 +68,7 @@ const court=(L,d)=>L.map(e=>`${e[0]} = ${e[1]}${d&&e[3]?` (${e[3]})`:''}`).join(
 export function consignes(c,o={}){const M=new Map();for(const e of c.meubles){const f=e[2]||'Structure';if(!M.has(f))M.set(f,[]);M.get(f).push(e)}
 return`# Écrire un plan pour ArchiTor
 
-ArchiTor (${o.site||'https://jk-asfc.github.io/Assistbin/'}) est un outil gratuit de plans de bâtiment, de sécurité, de réseau et d’audiovisuel. Il ouvre en 2D et en 3D le plan que vous écrivez.
+ArchiTor (${o.site||'https://jk-asfc.github.io/ArchiTor/'}) est un outil gratuit de plans de bâtiment, de sécurité et d’audiovisuel. Il ouvre en 2D et en 3D le plan que vous écrivez. Un schéma réseau joint se modifie dans Câblur (https://jk-asfc.github.io/cablur/).
 
 ## Votre réponse
 Posez au plus trois questions si une information essentielle manque (surface, nombre de pièces, terrain). Sinon, proposez directement.

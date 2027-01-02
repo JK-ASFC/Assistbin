@@ -56,7 +56,7 @@ function viewPlan(k,b){
   const arme=t=>{if(pl.tool==='put:'+t)pl.setTool('select');else{if(['tableau','baie'].includes(t)&&S.p.items.some(i=>i.type===t)){toast(T[t][0]+' déjà posé : déplacez-le sur le plan.');const i=S.p.items.find(i=>i.type===t);S.p.lvl=S.p.levels.indexOf(lvlOf(i));pl.fit();tool();pl.select(i.id);return}if(T[t][3]!=='commun'&&!S.p.sel[t]&&byType(t).length)S.p.sel[t]=(byType(t).find(p=>p.best)||byType(t)[0]).id;pl.setTool('put:'+t,`Touchez le plan pour poser : ${T[t][0].toLowerCase()}.`)}};
   b.onclick=async e=>{const q=s=>e.target.closest(s);let x;const an=pl.sel&&annById(pl.sel);if(an&&q('.side')&&await annClick(e,an))return;
     if(x=q('[data-ann-t]')){const t=x.dataset.annT;pl.tool==='ann:'+t?pl.setTool('select'):pl.setTool('ann:'+t,t==='zone'?'Touchez chaque coin de la zone, puis le premier point pour fermer.':'Touchez le début, puis la fin de la ligne, et Terminer.');return}
-    if(q('[data-schema]')){S.ajout='reseau-projet';location.hash='#/topo';return}
+    if(q('[data-schema]'))return import('./cablur.js').then(m=>m.schemaDuProjet());
     if(q('[data-goal]'))return goalDialog(()=>{pl.fit();side()});if(q('[data-probe]')){pl.sel=null;pl.tool==='probe'?pl.setTool('select'):pl.setTool('probe','Touchez un endroit : je vous dis quelles caméras le voient.');return}
     if(q('[data-num]')){snap();V.tour().forEach((i,n)=>{if(!i.label||/^Caméra \d+$/.test(i.label))i.label='Caméra '+(n+1)});changed();toast('Caméras numérotées en faisant le tour depuis l’entrée.');return}
     if(q('[data-copie]')){copyDialog(S.p.items.find(i=>i.id===pl.sel));return}

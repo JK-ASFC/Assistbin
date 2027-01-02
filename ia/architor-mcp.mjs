@@ -71,7 +71,7 @@ const court=(L,d)=>L.map(e=>`${e[0]} = ${e[1]}${d&&e[3]?` (${e[3]})`:''}`).join(
 function consignes(c,o={}){const M=new Map();for(const e of c.meubles){const f=e[2]||'Structure';if(!M.has(f))M.set(f,[]);M.get(f).push(e)}
 return`# Écrire un plan pour ArchiTor
 
-ArchiTor (${o.site||'https://jk-asfc.github.io/Assistbin/'}) est un outil gratuit de plans de bâtiment, de sécurité, de réseau et d’audiovisuel. Il ouvre en 2D et en 3D le plan que vous écrivez.
+ArchiTor (${o.site||'https://jk-asfc.github.io/ArchiTor/'}) est un outil gratuit de plans de bâtiment, de sécurité et d’audiovisuel. Il ouvre en 2D et en 3D le plan que vous écrivez. Un schéma réseau joint se modifie dans Câblur (https://jk-asfc.github.io/cablur/).
 
 ## Votre réponse
 Posez au plus trois questions si une information essentielle manque (surface, nombre de pièces, terrain). Sinon, proposez directement.
@@ -116,7 +116,7 @@ const CATALOGUE={"pieces":[["sejour","Séjour"],["cuisine","Cuisine"],["chambre"
      node architor-mcp.mjs --http     sur un hébergement (HTTPS devant), pour ChatGPT, Claude, Le Chat et Gemini en ligne
    Il n'enregistre rien, n'appelle aucun service et ne lit aucun fichier : il contrôle un plan et fabrique un lien. */
 const VERSIONS=['2025-11-25','2025-06-18','2025-03-26','2024-11-05'],MODERNE='2026-07-28',INFO={name:'architor',title:'ArchiTor',version:VERSION};
-const env=globalThis.process?.env||{},propre=u=>{try{const x=new URL(u);return x.protocol==='https:'||['localhost','127.0.0.1'].includes(x.hostname)?x.href.replace(/[#?].*$/,'').replace(/\/?$/,'/'):null}catch{return null}},SITE=propre(env.ARCHITOR_SITE)||'https://jk-asfc.github.io/Assistbin/';
+const env=globalThis.process?.env||{},propre=u=>{try{const x=new URL(u);return x.protocol==='https:'||['localhost','127.0.0.1'].includes(x.hostname)?x.href.replace(/[#?].*$/,'').replace(/\/?$/,'/'):null}catch{return null}},SITE=propre(env.ARCHITOR_SITE)||'https://jk-asfc.github.io/ArchiTor/';
 const LIRE={readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false};
 const OUTILS=[
 {name:'guide_architor',title:'Lire le format des plans',description:'Donne le format des plans ArchiTor, les règles de dessin et les clés acceptées. À lire une fois avant d’écrire un plan de maison, d’immeuble, de bureaux ou un schéma réseau.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:LIRE},
