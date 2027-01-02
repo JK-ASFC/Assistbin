@@ -27,7 +27,7 @@ GitHub les relance à chaque modification (`.github/workflows/controles.yml`), a
 
 `android/` contient l'application : le site entier est copié dedans à la construction, elle fonctionne donc sans Internet. `MainActivity.java` relie la page au téléphone (fichiers, caméra, micro, partage, liens et codes QR), `Telemetre.java` parle aux télémètres laser Bluetooth. Côté page, tout passe par `js/natif.js` et `window.AssistbinNatif`.
 
-`.github/workflows/android.yml` construit `architor.apk`, l'essaie sur un téléphone virtuel et, sur `main`, le publie dans les Releases.
+`.github/workflows/android.yml` construit `architor.apk`, l'essaie sur un téléphone virtuel. Il ne le publie dans les Releases que sur demande : Actions, Application Android, « Run workflow », case « publier ».
 
 **Clé de signature.** Android refuse une mise à jour signée avec une autre clé. Créez la vôtre une seule fois, sur votre ordinateur, et gardez-la en lieu sûr :
 
